@@ -32,5 +32,8 @@ AWS, built from aws/agent-toolkit-for-aws
 - aws-incident-response, cross-service AWS incident triage via CloudTrail/Config/CloudWatch
 - aws-iam-security-review, IAM policy review, least privilege, account security guardrails
 
+Delivery workflow, picked from local claude-code-skills repo
+- publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
+
 ## Planned skills
 - cost-optimization
