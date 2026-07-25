@@ -12,24 +12,25 @@ See `docs/skill-template.md` for the format to follow.
 
 ## Live skills
 
+Code review, converted from kubegrind/Claude-Code-Reviewing-Prompts
 - code-review-quality, architecture, SOLID, design patterns, naming, complexity, duplication, testing
 - code-review-resilience, error handling, exception flow, fault tolerance, retries, circuit breakers
 - code-review-security-auth, authentication, authorization, session, cookies, secrets management
 - code-review-security-data, input validation, database security, API and infrastructure, file handling, business logic
 - code-review-security-report, project mapping, executive report assembly, logging and monitoring
 
-Source material converted from kubegrind/Claude-Code-Reviewing-Prompts.
+Infrastructure and platform
+- kubernetes-troubleshooting, pod crashes, scheduling, networking, node pressure, RBAC
+- terraform-review, state safety, IAM least privilege, plan review, module design
+- argo-rollout-strategy, ArgoCD sync state, blue-green and canary rollouts, selfHeal behavior
+- incident-response, live incident triage and mitigation, postmortem writing
 
+AWS, built from aws/agent-toolkit-for-aws
 - aws-eks-ecs-ops, EKS/ECS scheduling, networking, autoscaling, rollout troubleshooting
 - aws-iac-cdk-cloudformation, CDK/CloudFormation authoring, review, deploy failures, drift
 - aws-observability-monitoring, CloudWatch alarms, dashboards, log-based alerting, X-Ray tracing
 - aws-incident-response, cross-service AWS incident triage via CloudTrail/Config/CloudWatch
 - aws-iam-security-review, IAM policy review, least privilege, account security guardrails
 
-Built from `aws/agent-toolkit-for-aws`.
-
 ## Planned skills
-- kubernetes-troubleshooting
-- terraform-review
-- argo-rollout-strategy
 - cost-optimization
