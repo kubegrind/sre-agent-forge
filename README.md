@@ -17,6 +17,20 @@ sre-agent-forge/
 
 Each skill lives in its own folder under `skills/` with a `SKILL.md` describing what it does, when it triggers, and how to use it. See `docs/skill-template.md` for the format.
 
+Code review:
+- `code-review-quality` — architecture, SOLID, complexity, test coverage
+- `code-review-resilience` — resilience and failure-handling review
+- `code-review-security-auth` — auth/authz security review
+- `code-review-security-data` — data and input security review
+- `code-review-security-report` — code review reporting and logging
+
+AWS (built from `aws/agent-toolkit-for-aws`):
+- `aws-eks-ecs-ops` — EKS/ECS troubleshooting: scheduling, networking, autoscaling, rollouts
+- `aws-iac-cdk-cloudformation` — CDK/CloudFormation authoring, review, deploy failures
+- `aws-observability-monitoring` — CloudWatch alarms, dashboards, log-based alerting, X-Ray
+- `aws-incident-response` — cross-service AWS incident triage using CloudTrail/Config/CloudWatch
+- `aws-iam-security-review` — IAM policy review and account security guardrails
+
 ## MCP Servers
 
 Each server is a standalone project under `mcp-servers/` with its own dependencies and README. Servers follow the FastMCP pattern used in `kubegrind/aol-mcp-server`.

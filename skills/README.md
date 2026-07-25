@@ -20,9 +20,16 @@ See `docs/skill-template.md` for the format to follow.
 
 Source material converted from kubegrind/Claude-Code-Reviewing-Prompts.
 
+- aws-eks-ecs-ops, EKS/ECS scheduling, networking, autoscaling, rollout troubleshooting
+- aws-iac-cdk-cloudformation, CDK/CloudFormation authoring, review, deploy failures, drift
+- aws-observability-monitoring, CloudWatch alarms, dashboards, log-based alerting, X-Ray tracing
+- aws-incident-response, cross-service AWS incident triage via CloudTrail/Config/CloudWatch
+- aws-iam-security-review, IAM policy review, least privilege, account security guardrails
+
+Built from `aws/agent-toolkit-for-aws`.
+
 ## Planned skills
 - kubernetes-troubleshooting
 - terraform-review
 - argo-rollout-strategy
-- incident-response
 - cost-optimization
