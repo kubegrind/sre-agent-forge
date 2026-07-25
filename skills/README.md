@@ -22,6 +22,7 @@ Code review, converted from kubegrind/Claude-Code-Reviewing-Prompts
 Infrastructure and platform
 - kubernetes-troubleshooting, pod crashes, scheduling, networking, node pressure, RBAC
 - terraform-review, state safety, IAM least privilege, plan review, module design
+- terraform-authoring, module scaffolding, testing strategy, state backend and CI/CD setup, built from antonbabenko/terraform-skill
 - argo-rollout-strategy, ArgoCD sync state, blue-green and canary rollouts, selfHeal behavior
 - incident-response, live incident triage and mitigation, postmortem writing
 

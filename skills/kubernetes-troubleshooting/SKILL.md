@@ -17,6 +17,8 @@ Use this skill to work through a Kubernetes problem systematically instead of gu
 ## When Not to Use
 - Question is about ArgoCD sync state or GitOps rollout strategy, use argo-rollout-strategy instead
 - Question is about Terraform provisioning of the cluster itself, use terraform-review instead
+- On EKS, once triage points to an AWS-managed cause (VPC CNI ENI exhaustion, IRSA role, Fargate profile, Cluster Autoscaler/Karpenter, ALB/NLB target health), switch to aws-eks-ecs-ops for the AWS-specific fix
+- Whole-cluster or multi-service outage needing a formal incident timeline/postmortem, use incident-response alongside this skill
 
 ## Steps
 

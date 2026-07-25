@@ -16,6 +16,7 @@ Use this skill to review Terraform or Terragrunt code before it gets applied, es
 ## When Not to Use
 - Question is about the Kubernetes objects a Terraform module creates once running, use kubernetes-troubleshooting instead
 - Question is about application code security, use code-review-security-data instead
+- Scaffolding a new module, choosing a test strategy, or setting up a Terraform CI/CD pipeline, use terraform-authoring instead
 
 ## Steps
 

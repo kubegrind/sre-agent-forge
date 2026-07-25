@@ -16,7 +16,7 @@ Use this skill for infrastructure-as-code work on AWS: writing new stacks, revie
 ## When Not to Use
 - Runtime troubleshooting of already-deployed container workloads, use aws-eks-ecs-ops instead
 - Pure IAM least-privilege audit, use aws-iam-security-review instead
-- Terraform-specific work outside this repo's Terraform skills, check for a dedicated Terraform skill first
+- The repo already uses Terraform/OpenTofu, or the user is choosing between Terraform and CDK/CloudFormation for a new project — use terraform-authoring for scaffolding or terraform-review for review; don't suggest switching IaC tools mid-project without being asked
 
 ## Steps
 

@@ -17,6 +17,10 @@ Use this skill to drive AWS production incidents from first alert to root cause,
 - Single-component troubleshooting with an obvious cause already known (crashing pod, failed stack), use aws-eks-ecs-ops or aws-iac-cdk-cloudformation directly
 - Setting up alarms/dashboards proactively (not during an active incident), use aws-observability-monitoring
 - Security-specific investigation (suspected compromise, unauthorized access), still start here for triage but hand off to aws-iam-security-review for the permissions/policy angle
+- Writing the final postmortem document, or the incident isn't AWS-specific (spans a non-AWS pipeline/vendor too), use incident-response for that framework — this skill feeds it the "what changed" evidence
+
+## Relationship to incident-response
+This skill is the AWS-specific evidence-gathering deep dive: CloudTrail/Config/CloudWatch/X-Ray correlation to find what changed and where the fault originated. incident-response is the general triage-mitigate-postmortem framework. Use incident-response to run the overall incident (impact, mitigation call, timeline, postmortem write-up), and drop into this skill for step 2's "what changed" investigation when the cause isn't obvious from deploy history alone.
 
 ## Steps
 
@@ -35,7 +39,7 @@ Use this skill to drive AWS production incidents from first alert to root cause,
 
 5. **Mitigate first, root-cause fully later** if the incident is still live: rollback, feature flag off, scale up, or fail over — whichever is fastest and safest — before pursuing a complete root cause. Confirm any mitigation action with the user before executing since these are production changes.
 
-6. **Produce a timeline** with UTC timestamps for the postmortem: detection, escalation, mitigation actions taken, and resolution, plus the root cause statement from step 4.
+6. **Hand the findings back to incident-response**: the causal chain from step 4 and a UTC-timestamped list of what changed/when becomes the root cause and timeline sections of that skill's postmortem — don't rebuild the postmortem structure here.
 
 ## Reference Material
 - `aws-agents-for-devsecops` plugin from `aws/agent-toolkit-for-aws` is built specifically for incident investigation and security scanning across the AWS API surface via the AWS MCP Server — prefer its live CloudTrail/Config/CloudWatch access over guessing.
