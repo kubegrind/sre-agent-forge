@@ -39,6 +39,9 @@ Use this skill for the SLO discipline specifically: picking the right SLI, setti
 
 6. **State the budget policy explicitly.** What happens when the budget is exhausted — feature freeze, mandatory reliability work, escalation to leadership? An SLO without a consequence for burning through the budget is a dashboard, not a contract.
 
+## Scripts
+- `scripts/error_budget_calculator.py` (stdlib only) — computes the error budget in absolute time/event terms for a given target and window, and derives fast-burn/slow-burn alert thresholds from stated budget-consumption percentages. Use this instead of hand-deriving the burn-rate math each time: `python scripts/error_budget_calculator.py --target 99.9 --window-days 30 --requests-per-day 1000000`
+
 ## Reference Material
 - Google SRE Workbook — SLO chapter, multi-window burn-rate alerting design
 - aws-observability-monitoring — for the underlying metric/alarm infrastructure once the SLO and burn-rate thresholds are defined

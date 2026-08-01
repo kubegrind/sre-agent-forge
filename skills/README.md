@@ -43,11 +43,11 @@ AWS, built from aws/agent-toolkit-for-aws
 - dotnet-data-access, EF Core review, N+1 detection, migration safety, query performance
 
 Platform engineering, picked from alirezarezvani/claude-skills
-- slo-architect, SLO/SLI definition, error budgets, multi-window burn-rate alerting
-- chaos-engineering, fault injection experiment design, blast radius, abort criteria, gamedays
+- slo-architect, SLO/SLI definition, error budgets, multi-window burn-rate alerting (ships error_budget_calculator.py)
+- chaos-engineering, fault injection experiment design, blast radius, abort criteria, gamedays (ships blast_radius_calculator.py)
 - kubernetes-operator, CRD design, reconcile loop patterns, operator capability levels
 - helm-chart-builder, chart scaffolding, values.yaml design, template helpers, chart security hardening
-- feature-flags-architect, flag taxonomy, rollout planning, kill switches, flag debt cleanup
+- feature-flags-architect, flag taxonomy, rollout planning, kill switches, flag debt cleanup (ships flag_debt_scanner.py)
 - docker-development, Dockerfile/compose optimization, multi-stage builds, image security hardening
 - llm-cost-optimizer, model selection, prompt caching, token budgets, per-feature cost tracking
 

@@ -54,12 +54,15 @@ Use this skill to scaffold a new skill correctly the first time, instead of hand
 
 5. **Update `README.md` at repo root only if it currently duplicates the skill list** — as of the last cleanup it should just point to `skills/README.md` instead of maintaining a second copy; if you find it's drifted back into a duplicate list, fix that instead of adding to both.
 
-6. **Sanity check before finishing**: does the `description` field actually contain trigger phrases a real user request would match, not just a mission statement? Does every "use X instead" reference an actual existing folder name (not a typo, not an aspirational skill)?
+6. **Add a `scripts/` subdirectory only if the skill needs a deterministic calculation** (error-budget math, threshold derivation, a debt/staleness scan over structured data) rather than judgment — stdlib-only Python, referenced from a `## Scripts` section with an example invocation. Most skills are judgment/analysis tasks and don't need one; don't add a script just to look thorough.
+
+7. **Sanity check before finishing**: does the `description` field actually contain trigger phrases a real user request would match, not just a mission statement? Does every "use X instead" reference an actual existing folder name (not a typo, not an aspirational skill)? If a script was added, does it actually run (smoke-test it) and avoid non-ASCII characters in `print()` output that garble on a default Windows console encoding?
 
 ## Reference Material
 - `docs/skill-template.md` — abstract format spec
 - `skills/README.md` — live index, source of truth for what exists
 - Any existing `SKILL.md` — the concrete style reference, more informative than the abstract template alone
+- `skills/slo-architect/scripts/` — a concrete example of the scripts/ convention
 
 ## Notes
 - Don't invent a new section structure — consistency across skills is what lets a full-repo audit be fast; a skill with a different shape is the thing that gets missed next time.

@@ -45,6 +45,9 @@ Use this skill for feature-flag-based progressive delivery and flag lifecycle ma
 
 6. **Remove flags deliberately, not just flip them off.** "Fully rolled out" means: remove the flag check from code (both branches collapse to the winning path), remove the flag definition from the provider, and confirm no lingering references. Leaving a flipped-on flag in place indefinitely is exactly how flag debt accumulates.
 
+## Scripts
+- `scripts/flag_debt_scanner.py` (stdlib only) — classifies exported flag records as OK or DEBT using type-specific staleness rules (release flags past a rollout grace period, concluded experiments, zero-evaluation flags). Takes a JSON export from whatever provider is in use — see the script's docstring for the expected record shape. Example: `python scripts/flag_debt_scanner.py flags.json --as-of 2026-08-01`
+
 ## Reference Material
 - Martin Fowler, "Feature Toggles" — flag taxonomy and lifecycle framing
 - Composes with chaos-engineering (kill switches as abort triggers) and argo-rollout-strategy (deployment-layer progressive delivery vs code-layer flag gating)

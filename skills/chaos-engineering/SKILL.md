@@ -35,6 +35,9 @@ Use this skill to design and run a deliberate failure-injection experiment safel
 
 6. **Compare against steady state and write it up.** Did the system degrade as hypothesized, better, or worse? If worse than hypothesized, that's the most valuable finding — a real resilience gap, not a confirmed assumption. Structure the writeup like a lightweight postmortem: hypothesis, what was injected, blast radius, observed vs expected behavior, gaps found, follow-up actions with owners.
 
+## Scripts
+- `scripts/blast_radius_calculator.py` (stdlib only) — two subcommands: `scope` converts a fleet size + target percentage into a concrete unit count and warns if a first-run experiment exceeds the recommended radius ceiling; `deviation` compares an observed metric against the steady-state baseline and reports whether abort criteria are met. Example: `python scripts/blast_radius_calculator.py scope --fleet-size 200 --radius-pct 5 --first-run`
+
 ## Reference Material
 - Principles of Chaos Engineering (chaosprinciples.org) — steady-state and hypothesis-driven experiment design
 - Tooling: Chaos Mesh and Litmus (Kubernetes-native), Gremlin (managed/commercial), AWS Fault Injection Simulator (AWS-native), Chaos Toolkit (tool-agnostic experiment format)
