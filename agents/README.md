@@ -12,6 +12,9 @@ For an actual invocable Claude Code subagent (one the `Agent` tool can pick up d
 
 Live subagents:
 - `kubernetes-troubleshooter` (`.claude/agents/kubernetes-troubleshooter.md`) — full read-investigate-report pass on a Kubernetes workload problem, loads `kubernetes-troubleshooting` and hands off to `aws-eks-ecs-ops`/`argo-rollout-strategy` as needed
+- `incident-responder` (`.claude/agents/incident-responder.md`) — runs a production incident end to end (triage, root cause, mitigation proposal, postmortem), loads `incident-response` + `aws-incident-response`, hands off Kubernetes-level diagnosis to `kubernetes-troubleshooter`
+- `terraform-engineer` (`.claude/agents/terraform-engineer.md`) — reviews or scaffolds Terraform/OpenTofu, loads `terraform-review` for pre-apply review and `terraform-authoring` for new module/pipeline work
+- `security-auditor` (`.claude/agents/security-auditor.md`) — orchestrates a full-codebase security audit across `code-review-security-auth`/`-data`/`-llm`/`-resilience` and assembles the executive report via `code-review-security-report`
 
 ## Planned agents
 - deployment-agent, checks ArgoCD sync status then reports drift
