@@ -54,6 +54,9 @@ Once findings exist (from this skill's mapping step or from code-review-security
 
 Use severity tiers consistently across the whole report. Every finding keeps its title, severity, CWE if applicable, exact evidence location, exploitability notes, and remediation. Close with a summary risk score 0 to 10 and the prioritized fix list.
 
+## Scripts
+- `scripts/risk_score_aggregator.py` (stdlib only) — takes a JSON array of finding-count records (severity, confidence, count) and computes the 0-10 risk score and fix-priority ordering deterministically, instead of eyeballing it. Example: `python scripts/risk_score_aggregator.py findings.json`
+
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.
 - Do not invent files, functions, or dependency names that are not present.

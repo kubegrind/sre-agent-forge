@@ -33,6 +33,9 @@ Use this skill for the cost architecture of an LLM integration — model selecti
 
 7. **Set usage caps and alerting**, not just after-the-fact cost dashboards: per-user/per-tenant rate limits on LLM-powered endpoints if abuse or runaway usage is plausible, and spend-based alerting (daily/weekly threshold) so a cost anomaly surfaces within hours, not at the end of a billing cycle.
 
+## Scripts
+- `scripts/token_cost_calculator.py` (stdlib only) — computes per-request and projected daily/monthly cost with and without prompt caching, given current provider pricing (pricing is passed as an argument, not hardcoded, since it changes). Example: `python scripts/token_cost_calculator.py --input-tokens 5000 --output-tokens 800 --cached-tokens 4000 --input-price-per-1m 3.00 --output-price-per-1m 15.00 --cached-input-price-per-1m 0.30 --requests-per-day 10000`
+
 ## Reference Material
 - Provider prompt-caching docs (Anthropic, OpenAI) — cache eligibility rules and TTL behavior differ by provider, check current specifics before assuming a caching strategy transfers directly
 - Composes with code-review-security-llm — LLM10 (Unbounded Consumption) in that skill covers the security angle of the same missing-timeout/missing-cap issues this skill covers from the cost angle; review both together on a real feature

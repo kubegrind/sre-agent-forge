@@ -17,7 +17,7 @@ Code review, converted from kubegrind/Claude-Code-Reviewing-Prompts
 - code-review-resilience, error handling, exception flow, fault tolerance, retries, circuit breakers
 - code-review-security-auth, authentication, authorization, session, cookies, secrets management
 - code-review-security-data, input validation, database security, API and infrastructure, file handling, business logic
-- code-review-security-report, project mapping, executive report assembly, logging and monitoring
+- code-review-security-report, project mapping, executive report assembly, logging and monitoring (ships risk_score_aggregator.py)
 - code-review-security-llm, OWASP LLM Top 10, prompt injection, excessive agency, output handling, picked from local claude-code-skills repo's security-audit
 
 Infrastructure and platform
@@ -45,11 +45,11 @@ AWS, built from aws/agent-toolkit-for-aws
 Platform engineering, picked from alirezarezvani/claude-skills
 - slo-architect, SLO/SLI definition, error budgets, multi-window burn-rate alerting (ships error_budget_calculator.py)
 - chaos-engineering, fault injection experiment design, blast radius, abort criteria, gamedays (ships blast_radius_calculator.py)
-- kubernetes-operator, CRD design, reconcile loop patterns, operator capability levels
+- kubernetes-operator, CRD design, reconcile loop patterns, operator capability levels (ships capability_level_classifier.py)
 - helm-chart-builder, chart scaffolding, values.yaml design, template helpers, chart security hardening
 - feature-flags-architect, flag taxonomy, rollout planning, kill switches, flag debt cleanup (ships flag_debt_scanner.py)
 - docker-development, Dockerfile/compose optimization, multi-stage builds, image security hardening
-- llm-cost-optimizer, model selection, prompt caching, token budgets, per-feature cost tracking
+- llm-cost-optimizer, model selection, prompt caching, token budgets, per-feature cost tracking (ships token_cost_calculator.py)
 
 Delivery workflow, picked from local claude-code-skills repo
 - publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval

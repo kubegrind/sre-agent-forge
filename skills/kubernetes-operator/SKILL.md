@@ -44,6 +44,9 @@ Use this skill for building Kubernetes Operators — the controller/CRD authorin
 
 6. **Assess capability level honestly** (OperatorHub's 5-level model): Level 1 (basic install) through Level 5 (auto-pilot: auto-scaling, auto-healing, auto-tuning). Most operators should target Level 2-3 (seamless upgrades, full lifecycle) — don't over-engineer toward Level 5 auto-pilot behavior the operational maturity doesn't yet support monitoring/rolling back safely.
 
+## Scripts
+- `scripts/capability_level_classifier.py` (stdlib only) — takes flags for which capabilities the operator actually has and reports the highest cumulative OperatorHub level satisfied, plus what's missing for the next one. Example: `python scripts/capability_level_classifier.py --seamless-upgrades --backup-restore --failure-recovery --metrics`
+
 ## Reference Material
 - Kubernetes API Conventions — `status.conditions` pattern, owner references, finalizers
 - controller-runtime documentation — reconcile loop contract and testing patterns (envtest)
