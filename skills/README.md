@@ -33,6 +33,13 @@ AWS, built from aws/agent-toolkit-for-aws
 - aws-incident-response, cross-service AWS incident triage via CloudTrail/Config/CloudWatch
 - aws-iam-security-review, IAM policy review, least privilege, account security guardrails
 
+.NET, ops-relevant subset built from dotnet/skills
+- dotnet-diagnostics, runtime performance investigation, dotnet-trace/dump/counters/gcdump, CPU/memory/hang/GC
+- dotnet-build-diagnostics, MSBuild failures and slow builds, binlog analysis
+- dotnet-dependency-management, NuGet version conflicts, vulnerability audit, central package management, lock files
+- dotnet-upgrade-migration, target framework upgrades, breaking change assessment, multi-project sequencing
+- dotnet-data-access, EF Core review, N+1 detection, migration safety, query performance
+
 Delivery workflow, picked from local claude-code-skills repo
 - publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
 

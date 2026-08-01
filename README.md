@@ -7,29 +7,15 @@ Claude skills, MCP servers, and AI agents built for real DevOps and SRE work. Th
 ```
 sre-agent-forge/
   skills/          Claude skills, one folder per skill, each with a SKILL.md
+  .claude/agents/  Invocable Claude Code subagents (thin orchestrators over skills/)
   mcp-servers/     MCP servers for internal tools and cloud APIs
-  agents/          Agent workflows combining skills and MCP tools
-  docs/            Architecture notes and setup guides
-  examples/        Reference infrastructure examples
+  agents/          Narrative agent workflow docs, may compose multiple .claude/agents/*.md
+  docs/            Architecture notes, setup guides, skill/agent templates
 ```
 
 ## Skills
 
-Each skill lives in its own folder under `skills/` with a `SKILL.md` describing what it does, when it triggers, and how to use it. See `docs/skill-template.md` for the format.
-
-Code review:
-- `code-review-quality` — architecture, SOLID, complexity, test coverage
-- `code-review-resilience` — resilience and failure-handling review
-- `code-review-security-auth` — auth/authz security review
-- `code-review-security-data` — data and input security review
-- `code-review-security-report` — code review reporting and logging
-
-AWS (built from `aws/agent-toolkit-for-aws`):
-- `aws-eks-ecs-ops` — EKS/ECS troubleshooting: scheduling, networking, autoscaling, rollouts
-- `aws-iac-cdk-cloudformation` — CDK/CloudFormation authoring, review, deploy failures
-- `aws-observability-monitoring` — CloudWatch alarms, dashboards, log-based alerting, X-Ray
-- `aws-incident-response` — cross-service AWS incident triage using CloudTrail/Config/CloudWatch
-- `aws-iam-security-review` — IAM policy review and account security guardrails
+Each skill lives in its own folder under `skills/` with a `SKILL.md` describing what it does, when it triggers, and how to use it. See `docs/skill-template.md` for the format and `skills/README.md` for the current list.
 
 ## MCP Servers
 
@@ -37,7 +23,7 @@ Each server is a standalone project under `mcp-servers/` with its own dependenci
 
 ## Agents
 
-Agent workflows under `agents/` combine one or more skills and MCP tools into a repeatable process, for example a deployment check agent or a log triage agent.
+`.claude/agents/*.md` are real, invocable Claude Code subagents — thin orchestrators that load one or more skills under guardrails. See `docs/agent-template.md` for the format and `agents/README.md` for the current list and any higher-level workflow docs that compose multiple agents/skills/MCP tools together.
 
 ## Setup
 
