@@ -51,6 +51,9 @@ Platform engineering, picked from alirezarezvani/claude-skills
 - docker-development, Dockerfile/compose optimization, multi-stage builds, image security hardening
 - llm-cost-optimizer, model selection, prompt caching, token budgets, per-feature cost tracking (ships token_cost_calculator.py)
 
+CI/CD, picked from wdm0006/python-skills' common/github-actions
+- github-actions-efficiency, runner OS billing multipliers, trigger hygiene, concurrency cancellation, caching, matrix discipline, cron audits
+
 Delivery workflow, picked from local claude-code-skills repo
 - publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
 
