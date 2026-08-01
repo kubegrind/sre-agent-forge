@@ -43,5 +43,9 @@ AWS, built from aws/agent-toolkit-for-aws
 Delivery workflow, picked from local claude-code-skills repo
 - publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
 
+Meta, scaffolding for this repo itself, pattern from dotnet/skills' .agents/skills
+- create-skill, scaffold a new skills/<name>/SKILL.md, keep skills/README.md and cross-links in sync
+- create-custom-agent, scaffold a new .claude/agents/<name>.md, keep agents/README.md in sync
+
 ## Planned skills
 - cost-optimization
