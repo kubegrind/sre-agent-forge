@@ -34,6 +34,7 @@ Use this skill for EF Core (and general ADO.NET/Dapper) data access review and t
 6. **Query performance.** For a slow query, get the actual generated SQL (`ToQueryString()` or EF Core logging) and check for missing `Include` causing extra roundtrips, missing filters pushed to the database vs applied in memory, and whether an index exists for the filtered/joined columns (index creation itself is a DB-engine concern, but EF Core's query shape determines what index would help).
 
 ## Reference Material
+- Microsoft official docs: [EF Core performance diagnosis](https://learn.microsoft.com/en-us/ef/core/performance/), [Advanced performance topics (N+1, tracking)](https://learn.microsoft.com/en-us/ef/core/performance/advanced-performance-topics), [Application vs. database evaluation](https://learn.microsoft.com/en-us/ef/core/querying/client-eval).
 - `DbContext.Database.GenerateCreateScript()` / query logging / `ToQueryString()` for inspecting actual generated SQL.
 - `dotnet/skills` (`dotnet-data` plugin) covers the same tool surface if deeper agent-driven tooling is needed.
 

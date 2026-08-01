@@ -56,6 +56,9 @@ Use this skill to work through a Kubernetes problem systematically instead of gu
 
 State the root cause plainly first, then the fix. Give the exact kubectl command or manifest change needed. If multiple causes are possible, list them ranked by likelihood with the command that would confirm or rule out each one.
 
+## Reference Material
+- Kubernetes official docs: [Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/), [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/), [Troubleshoot Clusters](https://kubernetes.io/docs/tasks/debug/debug-cluster/) — authoritative for current `kubectl` diagnostic commands and object semantics, which evolve across Kubernetes versions.
+
 ## Notes
 - Always ask for `describe` and `logs --previous` output before guessing, most crash loops are self-explanatory once you see the actual error
 - Do not recommend deleting and recreating resources as a first step, find the root cause first

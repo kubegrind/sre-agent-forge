@@ -43,6 +43,7 @@ Use this skill for the AWS-specific layer of container operations: ECS task/serv
 5. **Verify.** Re-check pod/task status, target group health, and confirm no new alarms fired. Note the rollback command in case the fix regresses.
 
 ## Reference Material
+- AWS official docs: [Amazon EKS User Guide](https://docs.aws.amazon.com/eks/latest/userguide/), [Amazon ECS Developer Guide](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/), [Amazon VPC CNI plugin](https://docs.aws.amazon.com/eks/latest/userguide/pod-networking.html) — authoritative source for current IP/ENI limits, Fargate profile behavior, and capacity provider semantics, which change across AWS releases.
 - AWS MCP Server / `aws-core` plugin from `aws/agent-toolkit-for-aws` covers containers, networking, and observability tooling this skill assumes is available.
 - `kubectl` and `aws ecs`/`aws eks` CLI output should be treated as ground truth over assumptions.
 - kubernetes-troubleshooting — use first for EKS pod-level triage that isn't obviously AWS-caused.

@@ -39,6 +39,7 @@ Use this skill to diagnose build failures and build performance problems, as opp
 5. **Propose the fix** as the specific `.csproj`/`Directory.Build.props`/`global.json` change, with the property or target name, not a generic "check your build config."
 
 ## Reference Material
+- Microsoft official docs: [MSBuild](https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild), [Obtain build logs with MSBuild binary log](https://learn.microsoft.com/en-us/visualstudio/msbuild/obtaining-build-logs-with-msbuild).
 - `dotnet build -bl` (binlog) and the MSBuild Structured Log Viewer for interactive analysis.
 - `dotnet/skills` (`dotnet-msbuild` plugin) covers the same tool surface if deeper agent-driven binlog analysis is needed.
 

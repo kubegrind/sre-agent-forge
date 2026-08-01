@@ -65,6 +65,10 @@ For each finding, provide:
 
 Close with a summary risk score 0 to 10 and the top 3 to 5 fixes that reduce risk fastest.
 
+## Reference Material
+- OWASP Cheat Sheet Series (official): [Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html), [SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+- [OWASP Top 10](https://owasp.org/Top10/) — A03 Injection, A05 Security Misconfiguration.
+
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.
 - Do not invent files or functions that are not present in the code shown.

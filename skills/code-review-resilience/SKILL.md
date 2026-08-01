@@ -46,6 +46,10 @@ For each finding, provide:
 
 Close with a standardized error handling template the team can adopt, and a short prioritized list of the fixes that reduce production risk fastest.
 
+## Reference Material
+- [Azure Architecture Center — Cloud Design Patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/) (Retry, Circuit Breaker, Bulkhead) — official pattern definitions this review's error-recovery checks are based on.
+- [Google SRE Book — Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) — official Google publication on cascading failure prevention.
+
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.
 - Do not invent files or functions that are not present in the code shown.

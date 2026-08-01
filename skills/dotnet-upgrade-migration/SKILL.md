@@ -34,7 +34,7 @@ Use this skill for planning and executing a .NET target framework upgrade, as di
 7. **Sequence the rollout**: non-production environments first, then production with a fast rollback path (the previous TFM's build artifact) available until the new version has run through a full traffic cycle.
 
 ## Reference Material
-- Official .NET breaking-changes documentation, versioned per release — always check the specific version range being crossed, not just the destination version.
+- Microsoft official docs: [.NET breaking changes](https://learn.microsoft.com/en-us/dotnet/core/compatibility/breaking-changes), versioned per release — always check the specific version range being crossed, not just the destination version. [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy) for LTS/STS timelines.
 - `dotnet/skills` (`dotnet-upgrade` plugin) covers the same tool surface if deeper agent-driven migration tooling is needed.
 
 ## Notes

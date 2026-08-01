@@ -41,6 +41,7 @@ Use this skill for infrastructure-as-code work on AWS: writing new stacks, revie
 6. **Review pass** (if reviewing, not authoring): flag `*` in IAM policies, security groups open to `0.0.0.0/0` on non-web ports, missing encryption-at-rest, and stacks without deletion protection on production databases.
 
 ## Reference Material
+- AWS official docs: [AWS CDK Developer Guide](https://docs.aws.amazon.com/cdk/v2/guide/home.html), [AWS CloudFormation User Guide](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) — authoritative for current construct/resource property shapes, which the CDK/CFN APIs change across versions.
 - `aws-core` plugin from `aws/agent-toolkit-for-aws` bundles CDK/CloudFormation guidance and the AWS MCP Server for live API/documentation lookups — prefer it over guessing current AWS API shapes.
 - Treat `cdk diff` / `describe-stack-events` output as ground truth over prior assumptions about stack state.
 

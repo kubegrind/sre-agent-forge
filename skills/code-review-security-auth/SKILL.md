@@ -62,6 +62,10 @@ For each finding, provide:
 
 Close with a summary risk score 0 to 10 and the top 3 to 5 fixes that reduce risk fastest.
 
+## Reference Material
+- OWASP Cheat Sheet Series (official): [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+- [OWASP Top 10](https://owasp.org/Top10/) — A01 Broken Access Control, A07 Identification and Authentication Failures.
+
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.
 - Do not invent files or functions that are not present in the code shown.

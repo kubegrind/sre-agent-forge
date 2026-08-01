@@ -36,6 +36,7 @@ Use this skill for NuGet package dependency problems and hygiene, separate from 
 6. **Propose the fix** as the exact `PackageReference`/`Directory.Packages.props` diff, including the target version and why (patches a CVE, resolves a conflict, aligns a transitive dependency).
 
 ## Reference Material
+- Microsoft official docs: [dotnet list package](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-list-package), [Central Package Management](https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management), [Lock files](https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files#locking-dependencies).
 - `dotnet list package --vulnerable --include-transitive` and `dotnet list package --outdated` for audit and staleness checks.
 - `dotnet/skills` (`dotnet-nuget` plugin) covers the same tool surface if deeper agent-driven tooling is needed.
 

@@ -43,6 +43,7 @@ Use this skill when building new Terraform/OpenTofu infrastructure from scratch:
 6. **Hand off to review.** Once the module/pipeline is scaffolded and a first real change is ready to ship, use terraform-review for the pre-apply HCL/plan review — this skill sets the foundation, that one gates each change.
 
 ## Reference Material
+- Official docs: [Terraform Language Documentation](https://developer.hashicorp.com/terraform/language), [Terraform Tests](https://developer.hashicorp.com/terraform/language/tests) (native `.tftest.hcl`), [Standard Module Structure](https://developer.hashicorp.com/terraform/language/modules/develop/structure) — authoritative for current syntax and conventions.
 - `antonbabenko/terraform-skill` — source patterns for testing decision matrix, module naming/structure, and CI/CD integration in this skill.
 - terraform-review (this repo) — use together for the review/gate step after authoring.
 

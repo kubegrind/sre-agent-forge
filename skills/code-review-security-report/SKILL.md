@@ -57,6 +57,10 @@ Use severity tiers consistently across the whole report. Every finding keeps its
 ## Scripts
 - `scripts/risk_score_aggregator.py` (stdlib only) — takes a JSON array of finding-count records (severity, confidence, count) and computes the 0-10 risk score and fix-priority ordering deterministically, instead of eyeballing it. Example: `python scripts/risk_score_aggregator.py findings.json`
 
+## Reference Material
+- [OWASP Top 10](https://owasp.org/Top10/) — official vulnerability category reference the compliance checklist maps to.
+- Official compliance sources when applicable: [PCI Security Standards Council](https://www.pcisecuritystandards.org/), [GDPR full text](https://gdpr-info.eu/), [AICPA SOC 2](https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services).
+
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.
 - Do not invent files, functions, or dependency names that are not present.

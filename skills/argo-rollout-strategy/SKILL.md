@@ -51,6 +51,9 @@ Use this skill for anything involving ArgoCD application sync state or Argo Roll
 
 State whether the issue is a sync problem, a health check problem, or a rollout strategy problem, these have different fixes. Give the exact argocd or kubectl command to confirm root cause, then the manifest or Application spec change needed.
 
+## Reference Material
+- Official docs: [Argo CD Documentation](https://argo-cd.readthedocs.io/) (sync policy, health checks, app-of-apps), [Argo Rollouts Documentation](https://argo-rollouts.readthedocs.io/) (canary/blue-green strategy, analysis templates) — authoritative for current CRD fields, which both projects evolve across releases.
+
 ## Notes
 - Do not assume selfHeal should always be on, deliberate omission to avoid conflicts with Argo Rollouts is a legitimate documented pattern
 - Be explicit about the difference between OutOfSync (git vs cluster diff) and Degraded (resource failing health checks), these get conflated often

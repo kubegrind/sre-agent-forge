@@ -42,6 +42,7 @@ This skill is the AWS-specific evidence-gathering deep dive: CloudTrail/Config/C
 6. **Hand the findings back to incident-response**: the causal chain from step 4 and a UTC-timestamped list of what changed/when becomes the root cause and timeline sections of that skill's postmortem — don't rebuild the postmortem structure here.
 
 ## Reference Material
+- AWS official docs: [AWS CloudTrail User Guide](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/), [AWS Config Developer Guide](https://docs.aws.amazon.com/config/latest/developerguide/), [AWS Health Dashboard](https://docs.aws.amazon.com/health/latest/ug/) — authoritative for current event schemas and retention windows.
 - `aws-agents-for-devsecops` plugin from `aws/agent-toolkit-for-aws` is built specifically for incident investigation and security scanning across the AWS API surface via the AWS MCP Server — prefer its live CloudTrail/Config/CloudWatch access over guessing.
 - CloudTrail Lake or Athena-over-CloudTrail for querying beyond the 90-day console retention window.
 

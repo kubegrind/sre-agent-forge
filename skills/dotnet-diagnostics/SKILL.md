@@ -34,6 +34,7 @@ Use this skill to root-cause .NET runtime-level production problems (CPU, memory
 6. **State the finding as a causal chain**: allocation/blocking site → resource exhaustion → user-facing symptom, with the specific type/call stack as evidence, not a generic "memory leak" or "GC pressure" claim.
 
 ## Reference Material
+- Microsoft official docs: [.NET diagnostic tools overview](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/tools-overview), [Debug a memory leak](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/debug-memory-leak), [dotnet-trace](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-trace).
 - `dotnet-trace`, `dotnet-dump`, `dotnet-counters`, `dotnet-gcdump` — install via `dotnet tool install -g <name>` if not present.
 - `dotnet/skills` (`dotnet-diag` plugin) covers the same tool surface if deeper agent-driven diagnostics are needed.
 

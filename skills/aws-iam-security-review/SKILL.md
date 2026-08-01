@@ -41,6 +41,7 @@ Use this skill for IAM policy authoring/review and account-level security guardr
 5. **Propose the minimal fix**: scoped policy diff or specific setting change, not a rewrite, unless the existing policy is unsalvageable.
 
 ## Reference Material
+- AWS official docs: [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/), [IAM Access Analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html), [Amazon S3 block public access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html) — authoritative for current policy evaluation logic and condition key behavior.
 - `aws-agents-for-devsecops` plugin from `aws/agent-toolkit-for-aws` bundles security scanning skills and MCP-backed IAM/Config access — prefer it for live policy simulation (`iam:SimulatePrincipalPolicy`) over manual reasoning when available.
 - AWS IAM Access Analyzer findings, when available, are ground truth over manual policy reading for unused-permission claims.
 

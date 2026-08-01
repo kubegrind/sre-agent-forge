@@ -46,6 +46,10 @@ For each finding, provide:
 
 Close with a short prioritized list of the top fixes that improve maintainability fastest. If the user has an audits folder convention, write the report there as a markdown file, otherwise present it inline.
 
+## Reference Material
+- [ISO/IEC 25010](https://iso25000.com/index.php/en/iso-25000-standards/iso-25010) — the official software quality characteristics model (maintainability, reliability, performance efficiency) this review's rating criteria draw from.
+- Language-specific complexity linters (radon for Python, ESLint complexity rule for JS/TS, gocyclo for Go) — prefer their exact cyclomatic complexity numbers over an eyeballed estimate when available.
+
 ## Notes
 - Be concrete. Cite exact code locations and identifiers, never generic advice.
 - Do not invent files, functions, or metrics that are not present in the code shown.

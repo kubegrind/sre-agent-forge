@@ -38,8 +38,8 @@ Use this skill for building and tuning observability on AWS: metrics, logs, alar
 6. **Reduce noise**: for every new alarm proposed, ask whether it's actionable (someone would do something different because of it) — if not, make it a dashboard panel, not a page.
 
 ## Reference Material
+- AWS official docs: [Amazon CloudWatch User Guide](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/) (alarms, metric filters, anomaly detection), [AWS X-Ray Developer Guide](https://docs.aws.amazon.com/xray/latest/devguide/) (tracing), [CloudWatch Logs Insights query syntax](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html).
 - `aws-core` plugin from `aws/agent-toolkit-for-aws` includes observability tooling and CloudWatch guidance via the AWS MCP Server.
-- CloudWatch Logs Insights query language reference for building log-derived metrics.
 
 ## Notes
 - Prefer metric filters and structured logging over parsing free-text logs at alert time.
