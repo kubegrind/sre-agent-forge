@@ -15,7 +15,7 @@ Use this skill for EF Core (and general ADO.NET/Dapper) data access review and t
 - `DbContext` lifetime/scoping bug (works in one request path, breaks in another — usually a DI scope mismatch)
 
 ## When Not to Use
-- The database itself is the bottleneck (missing index, lock contention at the DB engine level) beyond what EF Core's generated SQL controls — bring in DB-engine-specific expertise, this skill covers the .NET/EF Core side of the query
+- The database itself is the bottleneck (missing index, lock contention at the DB engine level), HA/DR/replication, or capacity planning, use database-administration instead — this skill covers the .NET/EF Core side of the query, that one covers the database engine itself
 - General input validation or SQL injection review unrelated to EF Core's own query generation, use code-review-security-data instead
 - Process-level memory/CPU investigation once a data-access issue is confirmed as the trigger, use dotnet-diagnostics for the runtime-level trace
 

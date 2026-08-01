@@ -54,12 +54,16 @@ Platform engineering, picked from alirezarezvani/claude-skills
 CI/CD, picked from wdm0006/python-skills' common/github-actions
 - github-actions-efficiency, runner OS billing multipliers, trigger hygiene, concurrency cancellation, caching, matrix discipline, cron audits
 
+MLOps and cloud operations, picked from VoltAgent/awesome-claude-code-subagents
+- mlops-engineering, model versioning/registry, serving path design, drift detection, retraining and rollback
+- cloud-cost-optimization, rightsizing, reserved/spot strategy, storage tiering, idle resource cleanup, DR cost tradeoffs
+- cloud-networking, VPC/subnet design, routing, DNS, peering/transit gateway, security group and NACL review
+- database-administration, HA/replication, backup and DR, engine-level performance tuning, capacity planning
+- terragrunt-patterns, DRY multi-environment structure, dependency blocks, run-all ordering
+
 Delivery workflow, picked from local claude-code-skills repo
 - publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
 
 Meta, scaffolding for this repo itself, pattern from dotnet/skills' .agents/skills
 - create-skill, scaffold a new skills/<name>/SKILL.md, keep skills/README.md and cross-links in sync
 - create-custom-agent, scaffold a new .claude/agents/<name>.md, keep agents/README.md in sync
-
-## Planned skills
-- cost-optimization

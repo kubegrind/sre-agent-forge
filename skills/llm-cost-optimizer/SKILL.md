@@ -15,6 +15,7 @@ Use this skill for the cost architecture of an LLM integration — model selecti
 
 ## When Not to Use
 - Security review of the same LLM integration (prompt injection, excessive agency, output handling), use code-review-security-llm instead — pair both on any real LLM feature review
+- General cloud infrastructure cost (compute/storage/network, not LLM API spend), use cloud-cost-optimization instead
 - Improving prompt quality/effectiveness independent of cost, that's a different discipline than cost architecture
 
 ## Steps

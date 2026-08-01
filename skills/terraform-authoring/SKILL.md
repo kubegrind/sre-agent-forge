@@ -18,6 +18,7 @@ Use this skill when building new Terraform/OpenTofu infrastructure from scratch:
 - Reviewing already-written HCL or a plan output before merge/apply, use terraform-review instead
 - Runtime troubleshooting of resources Terraform already created, use the relevant ops skill (e.g. aws-eks-ecs-ops, kubernetes-troubleshooting)
 - The CI/CD pipeline already exists and the concern is cost/wall-clock efficiency rather than initial setup, use github-actions-efficiency instead
+- The repo uses or should use Terragrunt for multi-environment DRY orchestration, use terragrunt-patterns for that layer once the underlying module is scaffolded here
 
 ## Steps
 
