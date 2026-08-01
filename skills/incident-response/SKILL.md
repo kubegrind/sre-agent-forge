@@ -16,6 +16,7 @@ Use this skill to run a live production incident calmly and to write it up prope
 ## When Not to Use
 - The issue is a single pod crash with no user impact, use kubernetes-troubleshooting directly instead
 - The issue is a code review or pre-deployment check, this skill is for live or post incidents only
+- A reported bug with no live production impact needs root-causing before a fix, use bugfix-investigation instead — that skill's understand-before-you-fix ordering is deliberately the opposite of this one's stabilize-first approach
 - The incident is AWS-specific and needs deep CloudTrail/Config/CloudWatch correlation across services, use aws-incident-response for that evidence-gathering step, then bring the root cause back here for the postmortem structure
 
 ## Relationship to aws-incident-response

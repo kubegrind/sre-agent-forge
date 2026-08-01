@@ -16,6 +16,7 @@ Use this skill to review everywhere untrusted input enters a system and everywhe
 ## When Not to Use
 - User wants an auth, session, or secrets review, use code-review-security-auth instead
 - User wants a general architecture or quality review, use code-review-quality instead
+- Code calls an LLM API or defines agent tools and the review is about prompt injection, output handling, or agent autonomy, use code-review-security-llm instead
 
 ## Steps
 

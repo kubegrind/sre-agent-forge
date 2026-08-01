@@ -14,7 +14,7 @@ Use this skill to kick off a full security audit with a project map, and to comp
 - User asks for a logging and monitoring review, or whether sensitive data is being logged
 
 ## When Not to Use
-- User wants one specific finding on auth, data, or resilience, use the matching specific skill instead and bring the result here only when they want it consolidated
+- User wants one specific finding on auth, data, resilience, or LLM/AI security, use the matching specific skill instead and bring the result here only when they want it consolidated
 
 ## Steps
 
@@ -57,4 +57,4 @@ Use severity tiers consistently across the whole report. Every finding keeps its
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.
 - Do not invent files, functions, or dependency names that are not present.
-- This is the assembly and mapping layer, run the auth, data, and resilience skills first on a full audit, then bring the results here to build the executive report.
+- This is the assembly and mapping layer, run the auth, data, resilience, and (if the codebase integrates an LLM) llm skills first on a full audit, then bring the results here to build the executive report.

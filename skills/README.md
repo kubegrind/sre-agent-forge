@@ -18,6 +18,7 @@ Code review, converted from kubegrind/Claude-Code-Reviewing-Prompts
 - code-review-security-auth, authentication, authorization, session, cookies, secrets management
 - code-review-security-data, input validation, database security, API and infrastructure, file handling, business logic
 - code-review-security-report, project mapping, executive report assembly, logging and monitoring
+- code-review-security-llm, OWASP LLM Top 10, prompt injection, excessive agency, output handling, picked from local claude-code-skills repo's security-audit
 
 Infrastructure and platform
 - kubernetes-troubleshooting, pod crashes, scheduling, networking, node pressure, RBAC
@@ -25,6 +26,7 @@ Infrastructure and platform
 - terraform-authoring, module scaffolding, testing strategy, state backend and CI/CD setup, built from antonbabenko/terraform-skill
 - argo-rollout-strategy, ArgoCD sync state, blue-green and canary rollouts, selfHeal behavior
 - incident-response, live incident triage and mitigation, postmortem writing
+- bugfix-investigation, root-cause-before-fix workflow for reported bugs, picked from local claude-code-skills repo
 
 AWS, built from aws/agent-toolkit-for-aws
 - aws-eks-ecs-ops, EKS/ECS scheduling, networking, autoscaling, rollout troubleshooting
