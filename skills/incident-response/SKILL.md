@@ -18,6 +18,7 @@ Use this skill to run a live production incident calmly and to write it up prope
 - The issue is a code review or pre-deployment check, this skill is for live or post incidents only
 - A reported bug with no live production impact needs root-causing before a fix, use bugfix-investigation instead — that skill's understand-before-you-fix ordering is deliberately the opposite of this one's stabilize-first approach
 - The incident is AWS-specific and needs deep CloudTrail/Config/CloudWatch correlation across services, use aws-incident-response for that evidence-gathering step, then bring the root cause back here for the postmortem structure
+- This is a planned, deliberate failure-injection exercise rather than an unplanned incident, use chaos-engineering instead
 
 ## Relationship to aws-incident-response
 This skill is the general triage-mitigate-postmortem framework, cloud-agnostic. aws-incident-response is the AWS-specific deep dive (CloudTrail "what changed", Config drift, cross-service CloudWatch/X-Ray correlation). For an AWS production incident: use this skill's steps 1-5 to triage and mitigate live, drop into aws-incident-response for step 2's "what changed" investigation if the cause isn't obvious, then return here for the postmortem in step 7.

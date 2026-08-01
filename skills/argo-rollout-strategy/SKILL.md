@@ -17,6 +17,7 @@ Use this skill for anything involving ArgoCD application sync state or Argo Roll
 - Underlying pod is crashing for reasons unrelated to the rollout mechanism itself, use kubernetes-troubleshooting instead
 - Question is about the Terraform that provisions the cluster ArgoCD runs on, use terraform-review instead
 - A stuck/aborted rollout has caused a user-facing outage needing formal triage and a postmortem, use incident-response for that framework alongside this skill's rollout-specific diagnosis
+- Progressive delivery via code-level feature flags rather than traffic-shifting/canary analysis, use feature-flags-architect instead — the two compose but operate at different layers
 
 ## Steps
 

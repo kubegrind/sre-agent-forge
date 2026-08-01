@@ -17,6 +17,7 @@ Use this skill for building and tuning observability on AWS: metrics, logs, alar
 ## When Not to Use
 - Actively investigating a live incident using existing logs/traces/CloudTrail across services, use aws-incident-response instead
 - Container scheduling/networking troubleshooting itself, use aws-eks-ecs-ops instead (this skill covers instrumenting visibility into that layer, not fixing it)
+- Setting a reliability target, error budget, or burn-rate alert design specifically, use slo-architect instead — that skill defines the target, this one builds the underlying alarm/dashboard infrastructure
 
 ## Steps
 

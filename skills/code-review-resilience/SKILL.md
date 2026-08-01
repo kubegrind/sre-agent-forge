@@ -16,6 +16,7 @@ Use this skill to review how a system handles failure, from a single unhandled e
 ## When Not to Use
 - User wants a general code quality review, use code-review-quality instead
 - User wants a security review of input handling, use code-review-security-data instead
+- User wants to design and run an actual fault-injection experiment rather than review existing resilience patterns in code, use chaos-engineering instead
 
 ## Steps
 

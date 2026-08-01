@@ -42,6 +42,15 @@ AWS, built from aws/agent-toolkit-for-aws
 - dotnet-upgrade-migration, target framework upgrades, breaking change assessment, multi-project sequencing
 - dotnet-data-access, EF Core review, N+1 detection, migration safety, query performance
 
+Platform engineering, picked from alirezarezvani/claude-skills
+- slo-architect, SLO/SLI definition, error budgets, multi-window burn-rate alerting
+- chaos-engineering, fault injection experiment design, blast radius, abort criteria, gamedays
+- kubernetes-operator, CRD design, reconcile loop patterns, operator capability levels
+- helm-chart-builder, chart scaffolding, values.yaml design, template helpers, chart security hardening
+- feature-flags-architect, flag taxonomy, rollout planning, kill switches, flag debt cleanup
+- docker-development, Dockerfile/compose optimization, multi-stage builds, image security hardening
+- llm-cost-optimizer, model selection, prompt caching, token budgets, per-feature cost tracking
+
 Delivery workflow, picked from local claude-code-skills repo
 - publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
 

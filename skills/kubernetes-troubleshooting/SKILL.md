@@ -19,6 +19,7 @@ Use this skill to work through a Kubernetes problem systematically instead of gu
 - Question is about Terraform provisioning of the cluster itself, use terraform-review instead
 - On EKS, once triage points to an AWS-managed cause (VPC CNI ENI exhaustion, IRSA role, Fargate profile, Cluster Autoscaler/Karpenter, ALB/NLB target health), switch to aws-eks-ecs-ops for the AWS-specific fix
 - Whole-cluster or multi-service outage needing a formal incident timeline/postmortem, use incident-response alongside this skill
+- Building a Kubernetes Operator/CRD/reconcile loop, use kubernetes-operator instead; authoring or optimizing the Helm chart itself, use helm-chart-builder instead — this skill is for troubleshooting already-running workloads
 
 ## Steps
 

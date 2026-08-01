@@ -20,6 +20,7 @@ Use this skill for the AWS-specific layer of container operations: ECS task/serv
 - Infra provisioning of the cluster itself (new EKS cluster, VPC, IAM roles for the cluster), use aws-iac-cdk-cloudformation instead
 - Root-cause investigation spanning CloudTrail/CloudWatch across multiple services, or a multi-system outage, use aws-incident-response (AWS-specific evidence) or incident-response (overall triage/postmortem framework) instead
 - IAM policy or permission boundary review beyond a quick role-has-the-permission-it-needs check, use aws-iam-security-review instead
+- Authoring/optimizing the Dockerfile or Helm chart itself rather than troubleshooting a deployed workload, use docker-development or helm-chart-builder instead
 
 ## Steps
 
