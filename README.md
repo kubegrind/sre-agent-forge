@@ -8,7 +8,7 @@ Claude skills, MCP servers, and AI agents built for real DevOps and SRE work. Th
 sre-agent-forge/
   skills/          Claude skills, one folder per skill, each with a SKILL.md
   .claude/agents/  Invocable Claude Code subagents (thin orchestrators over skills/)
-  mcp/     MCP servers for internal tools and cloud APIs
+  mcp/             MCP servers for internal tools and cloud APIs
   agents/          Narrative agent workflow docs, may compose multiple .claude/agents/*.md
   docs/            Architecture notes, setup guides, skill/agent templates
 ```
