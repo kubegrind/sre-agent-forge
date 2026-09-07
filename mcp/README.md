@@ -3,7 +3,7 @@
 Each folder here is one standalone MCP server. Structure:
 
 ```
-mcp-servers/
+mcp/
   <server-name>/
     README.md
     src or main files

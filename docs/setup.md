@@ -7,8 +7,8 @@
 
 ## Local development
 1. Clone the repo
-2. For a Python MCP server: `cd mcp-servers/<name>` then `pip install -r requirements.txt --break-system-packages`
-3. For a Node MCP server: `cd mcp-servers/<name>` then `npm install`
+2. For a Python MCP server: `cd mcp/<name>` then `pip install -r requirements.txt --break-system-packages`
+3. For a Node MCP server: `cd mcp/<name>` then `npm install`
 4. Register the server in your Claude Desktop config to test locally
 
 ## Adding a new skill
@@ -17,7 +17,7 @@
 3. Test triggering with real prompts before committing
 
 ## Adding a new MCP server
-1. Create a folder under `mcp-servers/`
+1. Create a folder under `mcp/`
 2. Include a README with setup steps and tool list
 3. Never commit real credentials, use `.env` and keep it in `.gitignore`
 
