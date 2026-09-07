@@ -16,6 +16,7 @@ Use this skill to run a focused security review of identity, access control, and
 ## When Not to Use
 - User wants a general code quality review, use code-review-quality instead
 - User wants review of input validation unrelated to auth, use code-review-security-data instead
+- Designing a runtime pipeline to mask sensitive identifiers before sending live data to an external LLM (not scrubbing static secrets from code/config), use llm-data-masking instead
 
 ## Steps
 

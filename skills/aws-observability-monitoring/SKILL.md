@@ -19,6 +19,7 @@ Use this skill for building and tuning observability on AWS: metrics, logs, alar
 - Container scheduling/networking troubleshooting itself, use aws-eks-ecs-ops instead (this skill covers instrumenting visibility into that layer, not fixing it)
 - Setting a reliability target, error budget, or burn-rate alert design specifically, use slo-architect instead — that skill defines the target, this one builds the underlying alarm/dashboard infrastructure
 - Cost anomaly alerting specifically (not operational health), use cloud-cost-optimization instead for the spend-alerting design, this skill for operational alarms
+- Structuring the runbook an alarm should name so an agent can automatically match and follow it, use runbook-automation — this skill decides when to alert and what runbook to point to, that skill makes the runbook itself agent-actionable
 
 ## Steps
 

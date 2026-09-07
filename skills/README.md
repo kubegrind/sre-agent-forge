@@ -27,6 +27,7 @@ Infrastructure and platform
 - argo-rollout-strategy, ArgoCD sync state, blue-green and canary rollouts, selfHeal behavior
 - incident-response, live incident triage and mitigation, postmortem writing
 - bugfix-investigation, root-cause-before-fix workflow for reported bugs, picked from local claude-code-skills repo
+- runbook-automation, structuring runbooks so an agent can automatically match, follow, and safely automate them during an incident
 
 AWS, built from aws/agent-toolkit-for-aws
 - aws-eks-ecs-ops, EKS/ECS scheduling, networking, autoscaling, rollout troubleshooting
@@ -50,6 +51,7 @@ Platform engineering, picked from alirezarezvani/claude-skills
 - feature-flags-architect, flag taxonomy, rollout planning, kill switches, flag debt cleanup (ships flag_debt_scanner.py)
 - docker-development, Dockerfile/compose optimization, multi-stage builds, image security hardening
 - llm-cost-optimizer, model selection, prompt caching, token budgets, per-feature cost tracking (ships token_cost_calculator.py)
+- llm-data-masking, reversible masking of sensitive infra identifiers before sending logs/metrics/traces to an external LLM, restore on output, picked from Tracer-Cloud/opensre's masking feature
 
 CI/CD, picked from wdm0006/python-skills' common/github-actions
 - github-actions-efficiency, runner OS billing multipliers, trigger hygiene, concurrency cancellation, caching, matrix discipline, cron audits

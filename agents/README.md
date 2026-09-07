@@ -15,8 +15,8 @@ Live subagents:
 - `incident-responder` (`.claude/agents/incident-responder.md`) — runs a production incident end to end (triage, root cause, mitigation proposal, postmortem), loads `incident-response` + `aws-incident-response`, hands off Kubernetes-level diagnosis to `kubernetes-troubleshooter`
 - `terraform-engineer` (`.claude/agents/terraform-engineer.md`) — reviews or scaffolds Terraform/OpenTofu, loads `terraform-review` for pre-apply review and `terraform-authoring` for new module/pipeline work
 - `security-auditor` (`.claude/agents/security-auditor.md`) — orchestrates a full-codebase security audit across `code-review-security-auth`/`-data`/`-llm`/`-resilience` and assembles the executive report via `code-review-security-report`
+- `log-triage-agent` (`.claude/agents/log-triage-agent.md`) — pulls logs/metrics/traces across services for a reported symptom and summarizes a cited root-cause hypothesis, masking sensitive identifiers via `llm-data-masking` when forwarding data to an external LLM, checking `runbook-automation` for a matching runbook, and handing off to `incident-responder`/`kubernetes-troubleshooter` when live mitigation or a workload fix is needed
 
 ## Planned agents
 - deployment-agent, checks ArgoCD sync status then reports drift
-- log-triage-agent, pulls logs across services and summarizes root cause
 - cost-audit-agent, scans AWS spend weekly and flags anomalies
