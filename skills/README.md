@@ -65,6 +65,7 @@ MLOps and cloud operations, picked from VoltAgent/awesome-claude-code-subagents
 
 Delivery workflow, picked from local claude-code-skills repo
 - publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
+- session-continuity, recover and maintain engineering context across Claude Code sessions via CLAUDE.md and dated session summaries
 
 Meta, scaffolding for this repo itself, pattern from dotnet/skills' .agents/skills
 - create-skill, scaffold a new skills/<name>/SKILL.md, keep skills/README.md and cross-links in sync
