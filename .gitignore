@@ -1,42 +1,45 @@
 # Python
 __pycache__/
 *.pyc
+*.egg-info/
 .venv/
+venv/
 .pytest_cache/
 .ruff_cache/
 dist/
-venv/
-*.egg-info/
 
 # Node
 node_modules/
 npm-debug.log
 
-# Environment and secrets
+# Credentials and local configuration
 .env
 .env.*
+.mcp.json
+.claude/settings.local.json
 *.key
 *.pem
+*.p12
+*.pfx
 credentials.json
 secrets/
 *.kubeconfig
 kubeconfig
 .kube/
-.mcp.json
 
-# OS
-.DS_Store
-Thumbs.db
-
-# IDE
-.vscode/
-.idea/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
 
 # Logs
 *.log
 logs/
 
-# Terraform
-*.tfstate
-*.tfstate.backup
-.terraform/
+# OS and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

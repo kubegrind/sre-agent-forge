@@ -5,7 +5,7 @@ description: Review code quality, architecture, and maintainability of a softwar
 
 # Code Review, Quality and Architecture
 
-Use this skill to run a structured quality review of a codebase. It combines architecture review, SOLID principles, design pattern usage, naming and readability, complexity and duplication metrics, and test coverage into one workflow.
+Structured review of architecture, design, readability, complexity and tests.
 
 ## When to Use
 - User asks for a code review, code quality audit, or refactor recommendations

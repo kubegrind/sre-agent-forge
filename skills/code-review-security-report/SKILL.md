@@ -5,7 +5,7 @@ description: Assemble a full project security audit into a single executive repo
 
 # Code Review, Security Reporting and Logging
 
-Use this skill to kick off a full security audit with a project map, and to compile findings from other code review skills into one executive report. Also use it standalone for a logging and monitoring review.
+Map a project for a full audit, compile findings into one report, and review logging and monitoring.
 
 ## When to Use
 - User asks for a full or comprehensive security report across the whole codebase
@@ -55,7 +55,7 @@ Once findings exist (from this skill's mapping step or from code-review-security
 Use severity tiers consistently across the whole report. Every finding keeps its title, severity, CWE if applicable, exact evidence location, exploitability notes, and remediation. Close with a summary risk score 0 to 10 and the prioritized fix list.
 
 ## Scripts
-- `scripts/risk_score_aggregator.py` (stdlib only) — takes a JSON array of finding-count records (severity, confidence, count) and computes the 0-10 risk score and fix-priority ordering deterministically, instead of eyeballing it. Example: `python scripts/risk_score_aggregator.py findings.json`
+- `scripts/risk_score_aggregator.py` — takes a JSON array of finding-count records (severity, confidence, count) and computes the 0-10 risk score and fix-priority ordering deterministically, instead of eyeballing it. Example: `python scripts/risk_score_aggregator.py findings.json`
 
 ## Reference Material
 - [OWASP Top 10](https://owasp.org/Top10/) — official vulnerability category reference the compliance checklist maps to.

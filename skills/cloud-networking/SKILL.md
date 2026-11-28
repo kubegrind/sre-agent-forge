@@ -5,7 +5,7 @@ description: Design and troubleshoot cloud and hybrid network infrastructure —
 
 # Cloud Networking
 
-Use this skill for network topology design and connectivity troubleshooting at the VPC/routing/DNS layer, as opposed to the application-layer networking already covered inside aws-eks-ecs-ops (container-to-load-balancer specifics) or kubernetes-troubleshooting (in-cluster service/DNS issues).
+Network topology design and connectivity troubleshooting at the VPC, routing and DNS layer.
 
 ## When to Use
 - Designing a new VPC/subnet layout (public/private subnet split, CIDR planning, multi-AZ)
@@ -41,8 +41,3 @@ Use this skill for network topology design and connectivity troubleshooting at t
 ## Reference Material
 - AWS VPC design documentation — subnet/route table/NACL/security-group interaction model
 - Composes with aws-eks-ecs-ops (workload-layer networking once traffic reaches a container), aws-iam-security-review (access control vs network reachability are different layers, review both)
-
-## Notes
-- Security groups are stateful (return traffic auto-allowed), NACLs are stateless (return traffic needs its own explicit rule) — this distinction is the single most common source of "it should work" NACL debugging confusion.
-- Overlapping CIDR ranges between VPCs is the most expensive network design mistake to fix after the fact — check this before any VPC is provisioned, not after peering is needed.
-- Referencing a security group by CIDR for a source that's actually another AWS resource is fragile — prefer security-group-to-security-group references so the rule tracks the resource even if its IP changes.

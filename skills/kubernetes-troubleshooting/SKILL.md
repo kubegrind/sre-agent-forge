@@ -5,7 +5,7 @@ description: Diagnose and fix Kubernetes cluster and workload problems, covering
 
 # Kubernetes Troubleshooting
 
-Use this skill to work through a Kubernetes problem systematically instead of guessing at the fix.
+Work through a Kubernetes problem in a fixed order.
 
 ## When to Use
 - Pod is CrashLoopBackOff, Pending, ImagePullBackOff, or OOMKilled
@@ -34,7 +34,7 @@ Use this skill to work through a Kubernetes problem systematically instead of gu
 
 3. **Networking triage.**
    - Confirm service selector matches pod labels exactly
-   - Confirm endpoints are populated, `kubectl get endpoints <service>`
+   - Confirm endpoints are populated, `kubectl get endpointslices -l kubernetes.io/service-name=<service>`
    - Check NetworkPolicy objects for unintended denies
    - For DNS issues, check CoreDNS pod health and logs
 

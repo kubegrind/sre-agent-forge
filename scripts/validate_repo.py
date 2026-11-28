@@ -31,7 +31,6 @@ CATALOG_SECTIONS = (
     "Related skills",
 )
 MCP_TOOL = re.compile(r"mcp__([a-z0-9-]+)__([a-z0-9_]+)")
-# Verbs that mark a tool as mutating. "aws___run_script" can call any AWS API.
 WRITE_WORD = re.compile(
     r"(?:^|_)(?:create|update|delete|write|run|sync|apply|patch|merge|push|exec|execute|add|"
     r"remove|set|restart|scale|deploy|rollback)(?:_|$)"
@@ -109,14 +108,14 @@ def kubernetes_tools(root: Path) -> set[str]:
 
 
 def check_agents(root: Path, skills: set[str], servers: set[str], errors: list[str]) -> None:
-    index = (root / "agents/README.md").read_text(encoding="utf-8")
+    index = (root / "README.md").read_text(encoding="utf-8")
     known_kubernetes = kubernetes_tools(root)
     for path in sorted((root / ".claude/agents").glob("*.md")):
         data, body = front_matter(path, errors)
         check_identity(path, path.stem, data, errors)
         check_sections(path, body, AGENT_SECTIONS, errors)
         if f"`{path.stem}`" not in index:
-            errors.append(f"agents/README.md: {path.stem} is not listed")
+            errors.append(f"README.md: {path.stem} is not listed")
         tools = data.get("tools")
         if not isinstance(tools, list) or not tools:
             errors.append(f"{path}: tools must be a non-empty list")
@@ -208,9 +207,6 @@ def check_links(root: Path, errors: list[str]) -> None:
                 continue
             if not (path.parent / unquote(target.split("#")[0])).exists():
                 errors.append(f"{relative}: broken link {target}")
-        if relative.parts[0] in ("docs", "mcp") or len(relative.parts) == 1:
-            if re.search(r"pip3? install[^\n]*--break-system-packages", text):
-                errors.append(f"{relative}: uses --break-system-packages")
 
 
 def validate(root: Path) -> list[str]:

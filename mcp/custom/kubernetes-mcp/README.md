@@ -3,7 +3,7 @@
 Read-only Kubernetes MCP server for SRE investigation, built on the official
 [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) v2 and the official
 [Kubernetes Python client](https://github.com/kubernetes-client/python). It is the reference
-implementation for custom servers in this repo.
+implementation for custom servers here.
 
 ## Why a custom server
 
@@ -159,10 +159,9 @@ uv run ruff check . && uv run ruff format --check .
 uv run pytest
 ```
 
-Tests start a stub API on localhost and need no cluster. To add a tool: add the path to the
+Tests start a stub API on localhost and need no cluster. To add a tool, add the path to the
 allowlist in `gateway.py`, the method to `service.py`, the registration to `server.py`, the grant to
-`deploy/rbac.yaml`, the row above, and tests. Write operations belong in a separate server with
-separate credentials.
+`deploy/rbac.yaml`, the row above, and tests.
 
 ## Troubleshooting
 

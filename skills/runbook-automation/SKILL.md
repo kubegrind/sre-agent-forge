@@ -5,7 +5,7 @@ description: Author and structure runbooks so an agent can automatically discove
 
 # Runbook Automation
 
-Use this skill to make runbooks something an agent can find and execute correctly, not just a doc a human reads. A runbook written as prose for a human is not automatically usable by an agent mid-incident — this skill covers the structure that closes that gap.
+Structure runbooks so an agent can match and follow them during an incident.
 
 ## When to Use
 - Writing a new runbook that an incident-response or troubleshooting agent should be able to match and follow automatically
@@ -52,6 +52,5 @@ Version: <date>, <what changed>
 - [Google SRE Book — Effective Troubleshooting](https://sre.google/sre-book/effective-troubleshooting/) — the underlying troubleshooting-as-hypothesis-testing model this structure is built to support.
 
 ## Notes
-- A runbook an agent can't reliably match is worse than no runbook — it creates false confidence that automation exists when it doesn't; prefer a narrow, well-matched runbook over a broad one that sometimes fires wrong.
 - Never let a runbook's safe-to-automate marking override the incident-response skill's confirmation requirement for destructive actions — this skill's classification feeds that gate, it doesn't bypass it.
 - If no runbook matches, say so explicitly and fall back to first-principles triage rather than forcing a partial match to look like a hit.

@@ -5,7 +5,7 @@ description: Review Terraform and Terragrunt code for correctness, security, sta
 
 # Terraform Review
 
-Use this skill to review Terraform or Terragrunt code before it gets applied, especially for changes touching IAM, networking, or state.
+Review Terraform before it is applied, especially IAM, networking and state changes.
 
 ## When to Use
 - User pastes .tf files or a terraform plan output for review
@@ -17,12 +17,12 @@ Use this skill to review Terraform or Terragrunt code before it gets applied, es
 - Question is about the Kubernetes objects a Terraform module creates once running, use kubernetes-troubleshooting instead
 - Question is about application code security, use code-review-security-data instead
 - Scaffolding a new module, choosing a test strategy, or setting up a Terraform CI/CD pipeline, use terraform-authoring instead
-- The repo uses Terragrunt and the question is about DRY structure, dependency blocks, or run-all ordering rather than the underlying HCL, use terragrunt-patterns instead
+- The repo uses Terragrunt and the question is about DRY structure, dependency blocks, or `run --all` ordering rather than the underlying HCL, use terragrunt-patterns instead
 
 ## Steps
 
 1. **State safety check.**
-   - Confirm remote state backend (S3 with DynamoDB lock, or Terraform Cloud), never local state for anything shared
+   - Confirm remote state backend (S3 with `use_lockfile`, or HCP Terraform; DynamoDB locking is deprecated), never local state for anything shared
    - Confirm state bucket has versioning and encryption enabled
    - For Terragrunt, confirm `remote_state` block is DRY and consistent across environments
 
@@ -67,9 +67,7 @@ List findings grouped by state safety, IAM, networking, and module design. For e
 ## Reference Material
 - The `terraform` MCP server looks up current provider and module documentation; see `mcp/catalog/terraform.md`.
 - Official docs: [Terraform Language Documentation](https://developer.hashicorp.com/terraform/language) (HashiCorp), [OpenTofu Language Documentation](https://opentofu.org/docs/language/) — authoritative for current provider/resource/state semantics, which change across major versions.
-- terraform-authoring (this repo) — module scaffolding, testing, and CI/CD setup for new work, complementary to this skill's review focus.
 
 ## Notes
 - Be concrete, cite exact resource blocks and file paths
 - Never assume an apply is safe without seeing the plan, if no plan is provided, say so and ask for one before giving a final go or no go
-- Treat any unexpected resource deletion in a plan as the highest priority finding

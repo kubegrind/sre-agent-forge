@@ -5,7 +5,7 @@ description: Review and troubleshoot .NET data access code, primarily Entity Fra
 
 # .NET Data Access & Entity Framework Core
 
-Use this skill for EF Core (and general ADO.NET/Dapper) data access review and troubleshooting, separate from runtime performance investigation at the process level (dotnet-diagnostics).
+Review and troubleshoot EF Core, ADO.NET and Dapper data access.
 
 ## When to Use
 - Reviewing EF Core `DbContext`/entity/query code before merge
@@ -40,5 +40,4 @@ Use this skill for EF Core (and general ADO.NET/Dapper) data access review and t
 
 ## Notes
 - Cite the exact LINQ query and, where possible, the generated SQL — "this query is slow" without the SQL is not an actionable finding.
-- A migration that drops or renames a column is a production data-loss risk by default — flag it as the highest priority item in any migration review.
 - Don't recommend switching away from EF Core (e.g. to raw ADO.NET/Dapper) as a first response to a performance problem — most EF Core performance issues are query-shape or tracking-configuration problems, fixable without abandoning the ORM.

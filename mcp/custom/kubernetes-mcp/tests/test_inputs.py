@@ -120,7 +120,7 @@ def test_ordinary_text_survives():
 
 
 def test_control_sequences_are_stripped():
-    assert redact("\x1b[31mred\x1b[0m\x07 a\u202eb​c") == "red abc"
+    assert redact("\x1b[31mred\x1b[0m\x07 a\u202eb\u200bc") == "red abc"
 
 
 def test_escape_sequences_cannot_hide_a_secret():

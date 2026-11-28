@@ -5,7 +5,7 @@ description: Investigate and drive a live AWS incident to resolution using Cloud
 
 # AWS Incident Response & Investigation
 
-Use this skill to drive AWS production incidents from first alert to root cause, correlating signals across services rather than debugging one component in isolation.
+Find what changed and where the fault started, using evidence from several AWS services. incident-response owns the overall incident and the postmortem.
 
 ## When to Use
 - User reports a production outage or degradation and needs help triaging
@@ -20,9 +20,6 @@ Use this skill to drive AWS production incidents from first alert to root cause,
 - Writing the final postmortem document, or the incident isn't AWS-specific (spans a non-AWS pipeline/vendor too), use incident-response for that framework — this skill feeds it the "what changed" evidence
 - Pulled logs/CloudTrail/CloudWatch data is being forwarded to an external LLM for reasoning and needs redaction first, use llm-data-masking to design that pipeline
 - Authoring or fixing a runbook for this failure mode so it's automatically matchable next time, use runbook-automation
-
-## Relationship to incident-response
-This skill is the AWS-specific evidence-gathering deep dive: CloudTrail/Config/CloudWatch/X-Ray correlation to find what changed and where the fault originated. incident-response is the general triage-mitigate-postmortem framework. Use incident-response to run the overall incident (impact, mitigation call, timeline, postmortem write-up), and drop into this skill for step 2's "what changed" investigation when the cause isn't obvious from deploy history alone.
 
 ## Steps
 

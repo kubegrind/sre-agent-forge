@@ -1,14 +1,6 @@
 # Skills
 
-Each folder here is one Claude skill. Structure:
-
-```
-skills/
-  <skill-name>/
-    SKILL.md
-```
-
-See `docs/skill-template.md` for the format to follow.
+One folder per skill, each with a `SKILL.md`. Format: `docs/skill-template.md`.
 
 ## Live skills
 
@@ -18,7 +10,7 @@ Code review, converted from kubegrind/Claude-Code-Reviewing-Prompts
 - code-review-security-auth, authentication, authorization, session, cookies, secrets management
 - code-review-security-data, input validation, database security, API and infrastructure, file handling, business logic
 - code-review-security-report, project mapping, executive report assembly, logging and monitoring (ships risk_score_aggregator.py)
-- code-review-security-llm, OWASP LLM Top 10, prompt injection, excessive agency, output handling, picked from local claude-code-skills repo's security-audit
+- code-review-security-llm, OWASP LLM Top 10, prompt injection, excessive agency, output handling
 
 Infrastructure and platform
 - kubernetes-troubleshooting, pod crashes, scheduling, networking, node pressure, RBAC
@@ -54,7 +46,7 @@ Platform engineering, picked from alirezarezvani/claude-skills
 - llm-data-masking, reversible masking of sensitive infra identifiers before sending logs/metrics/traces to an external LLM, restore on output, picked from Tracer-Cloud/opensre's masking feature
 
 CI/CD, picked from wdm0006/python-skills' common/github-actions
-- github-actions-efficiency, runner OS billing multipliers, trigger hygiene, concurrency cancellation, caching, matrix discipline, cron audits
+- github-actions-efficiency, runner OS cost, trigger hygiene, concurrency cancellation, caching, matrix discipline, cron audits
 
 MLOps and cloud operations, picked from VoltAgent/awesome-claude-code-subagents
 - mlops-engineering, model versioning/registry, serving path design, drift detection, retraining and rollback
@@ -63,10 +55,10 @@ MLOps and cloud operations, picked from VoltAgent/awesome-claude-code-subagents
 - database-administration, HA/replication, backup and DR, engine-level performance tuning, capacity planning
 - terragrunt-patterns, DRY multi-environment structure, dependency blocks, run-all ordering
 
-Delivery workflow, picked from local claude-code-skills repo
-- publish-changes, local CodeRabbit review, PR creation, server side review resolution to approval
+Delivery workflow
+- publish-changes, CodeRabbit review, PR creation, and working through review and CI results
 - session-continuity, recover and maintain engineering context across Claude Code sessions via CLAUDE.md and dated session summaries
 
 Meta, scaffolding for this repo itself, pattern from dotnet/skills' .agents/skills
 - create-skill, scaffold a new skills/<name>/SKILL.md, keep skills/README.md and cross-links in sync
-- create-custom-agent, scaffold a new .claude/agents/<name>.md, keep agents/README.md in sync
+- create-custom-agent, scaffold a new .claude/agents/<name>.md, keep the README agent table in sync

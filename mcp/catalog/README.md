@@ -24,4 +24,3 @@ third-party servers were not run against live accounts.
 2. Prefer an official server. Build a custom one only for a named gap.
 3. Use every heading that the existing entries use; `scripts/validate_repo.py` checks them.
 4. Pin versions in [the example config](../configs/claude-code.example.json) and enable read-only mode.
-5. A server's read-only switch is a guardrail. The credential's permissions are the control.

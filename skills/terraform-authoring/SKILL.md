@@ -5,12 +5,12 @@ description: Author new Terraform/OpenTofu modules and set up their testing and 
 
 # Terraform Authoring, Testing & CI/CD
 
-Use this skill when building new Terraform/OpenTofu infrastructure from scratch: module scaffolding, test strategy, and pipeline setup. For reviewing existing HCL or a plan before apply, use terraform-review instead — the two are complementary, this one is upstream of that one.
+Module scaffolding, test strategy and pipeline setup for new Terraform or OpenTofu work.
 
 ## When to Use
 - Scaffolding a new reusable module and want the right directory/naming structure
 - Deciding between native Terraform tests (1.6+) and Terratest for a given module
-- Setting up remote state backend (S3/DynamoDB, Azure, GCS, Terraform Cloud) for a new project
+- Setting up remote state backend (S3, Azure, GCS, Terraform Cloud) for a new project
 - Wiring a CI/CD pipeline for Terraform: plan-on-PR, apply-on-merge, cost estimation, security scanning
 - User asks "how should I structure/test/pipeline this Terraform project"
 
@@ -31,13 +31,13 @@ Use this skill when building new Terraform/OpenTofu infrastructure from scratch:
    - **Terratest** (Go) — when the test needs to assert on actually-provisioned infrastructure behavior (e.g. hit an endpoint, check a real AWS API response) beyond what plan/apply state exposes, or when the team already has Go tooling.
    - Either way, test both the "happy path" apply and at least one `expect_failures` / negative case (e.g. invalid variable input rejected).
 
-4. **State backend setup.** Configure a remote backend appropriate to the cloud (S3+DynamoDB lock for AWS, azurerm for Azure, GCS for GCP, or Terraform Cloud/HCP) with encryption and versioning/locking enabled from the start — this is much harder to retrofit later. Isolate state per environment/team (separate state files or workspaces), never share one state file across unrelated teams.
+4. **State backend setup.** Configure a remote backend appropriate to the cloud (S3 with `use_lockfile = true` for AWS, since DynamoDB-based locking is deprecated; azurerm for Azure, GCS for GCP, or Terraform Cloud/HCP) with encryption and versioning/locking enabled from the start — this is much harder to retrofit later. Isolate state per environment/team (separate state files or workspaces), never share one state file across unrelated teams.
 
 5. **CI/CD pipeline.** Standard shape for GitHub Actions/GitLab CI:
    - `plan` on PR, posted as a PR comment, no auto-apply on PR
    - `apply` on merge to main, gated by required review
    - Authenticate via OIDC (AWS: `aws-actions/configure-aws-credentials` with a role, GCP: Workload Identity Federation) — no long-lived cloud credentials in CI secrets
-   - Add static/security scanning (Checkov, Trivy, tfsec) and cost estimation (Infracost) as PR checks, not blocking-by-default until the team trusts the signal
+   - Add static/security scanning (Checkov, Trivy) and cost estimation (Infracost) as PR checks, not blocking-by-default until the team trusts the signal
    - Use a locking mechanism (e.g. Atlantis, TF Cloud runs, or a CI concurrency group) so parallel applies against the same state can't race
 
 6. **Hand off to review.** Once the module/pipeline is scaffolded and a first real change is ready to ship, use terraform-review for the pre-apply HCL/plan review — this skill sets the foundation, that one gates each change.
@@ -46,9 +46,6 @@ Use this skill when building new Terraform/OpenTofu infrastructure from scratch:
 - The `terraform` MCP server looks up current provider and module documentation; see `mcp/catalog/terraform.md`.
 - Official docs: [Terraform Language Documentation](https://developer.hashicorp.com/terraform/language), [Terraform Tests](https://developer.hashicorp.com/terraform/language/tests) (native `.tftest.hcl`), [Standard Module Structure](https://developer.hashicorp.com/terraform/language/modules/develop/structure) — authoritative for current syntax and conventions.
 - `antonbabenko/terraform-skill` — source patterns for testing decision matrix, module naming/structure, and CI/CD integration in this skill.
-- terraform-review (this repo) — use together for the review/gate step after authoring.
 
 ## Notes
-- Don't add Terratest by default — it's a heavier dependency (Go toolchain, real cloud calls, slower CI) than most modules need. Reach for it only when native tests can't express the assertion.
-- Set up remote state and locking before the first real apply, not after — migrating from local state under time pressure is a common source of state corruption.
 - Prefer OIDC/workload identity over static cloud credentials in CI for any new pipeline; treat existing static-credential pipelines as a finding, not a template to copy.

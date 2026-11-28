@@ -5,7 +5,7 @@ description: Design a reversible masking/redaction pipeline for sensitive infras
 
 # LLM Data Masking
 
-Use this skill to design the runtime masking pipeline itself — not to review code that already calls an LLM (that's code-review-security-llm), and not to scrub secrets out of source (that's code-review-security-data). This is for the operational path: raw production data leaves your boundary for external LLM reasoning, and needs to come back identifiable to the human without ever having exposed real identifiers to the model.
+Design the runtime pipeline that masks identifiers before data leaves your boundary and restores them in the answer.
 
 ## When to Use
 - Building or operating an agent (incident-response, log-triage, chatops) that pulls live logs/metrics/traces/configs and forwards them to an external LLM API for reasoning
@@ -30,7 +30,7 @@ Use this skill to design the runtime masking pipeline itself — not to review c
 
 5. **Restore before showing the human.** Reverse the mapping on the LLM's response before it reaches the user, Slack, PagerDuty, or any output sink — the round trip must be invisible to the person reading the final answer. Never surface the token↔real-value mapping table itself in the output.
 
-6. **Never round-trip secrets.** API keys, passwords, private keys, and session tokens are not masked-and-restored — drop them entirely before the data leaves the process. A masking pipeline that treats a live credential as "just another identifier to pseudonymize" still puts the real secret in an external prompt during the window before restoration; that's the exact failure this step exists to prevent.
+6. **Never round-trip secrets.** API keys, passwords, private keys, and session tokens are not masked-and-restored — drop them entirely before the data leaves the process.
 
 7. **Log what was masked, not the values.** Record masking activity as categories and counts ("3 pod names, 1 account ID masked") for auditability, without writing the real-to-token mapping to any log that isn't the local in-memory store.
 
@@ -40,7 +40,5 @@ Use this skill to design the runtime masking pipeline itself — not to review c
 
 ## Notes
 - The `kubernetes-mcp` server redacts common credential shapes but does not mask identifiers such as pod names and IP addresses. It does not replace this pipeline.
-- Regex-only masking is brittle against structured sources — pair it with field-aware masking whenever the source is JSON/structured, and reserve regex for genuinely free-text fields (log messages, stack traces).
-- Deterministic per-session tokenization, not random-per-call — if the same pod name maps to a different token each time it appears, cross-referencing breaks and the model's reasoning degrades.
 - Masking is not a substitute for a data processing agreement with the LLM provider in a regulated environment — it reduces exposure, it doesn't replace the contractual/compliance coverage that's still required.
 - If the user only needs this for one skill's workflow (e.g. log-triage), don't build a general-purpose masking framework — scope the identifier classes to what that specific data source actually contains.

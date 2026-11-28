@@ -5,7 +5,7 @@ description: Review and design ArgoCD GitOps sync configuration and Argo Rollout
 
 # ArgoCD and Argo Rollouts Strategy
 
-Use this skill for anything involving ArgoCD application sync state or Argo Rollouts progressive delivery.
+Argo CD application sync state and Argo Rollouts progressive delivery.
 
 ## When to Use
 - ArgoCD application shows OutOfSync or Degraded and the user wants to know why
@@ -56,6 +56,4 @@ State whether the issue is a sync problem, a health check problem, or a rollout 
 - Official docs: [Argo CD Documentation](https://argo-cd.readthedocs.io/) (sync policy, health checks, app-of-apps), [Argo Rollouts Documentation](https://argo-rollouts.readthedocs.io/) (canary/blue-green strategy, analysis templates) — authoritative for current CRD fields, which both projects evolve across releases.
 
 ## Notes
-- Do not assume selfHeal should always be on, deliberate omission to avoid conflicts with Argo Rollouts is a legitimate documented pattern
-- Be explicit about the difference between OutOfSync (git vs cluster diff) and Degraded (resource failing health checks), these get conflated often
 - Cite exact Application or Rollout spec fields, do not give generic ArgoCD advice

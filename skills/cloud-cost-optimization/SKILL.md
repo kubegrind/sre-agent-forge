@@ -5,7 +5,7 @@ description: Reduce cloud infrastructure cost without harming reliability — ri
 
 # Cloud Cost Optimization
 
-Use this skill for infrastructure spend specifically — compute/storage/network cost architecture — as opposed to LLM API cost (llm-cost-optimizer) or the service-selection decision itself when first building something (aws-iac-cdk-cloudformation/terraform-authoring cover "which service," this skill covers "how to run it cheaply once chosen").
+Reduce the cost of infrastructure that is already chosen and running.
 
 ## When to Use
 - Cloud spend is rising and needs investigation
@@ -21,7 +21,7 @@ Use this skill for infrastructure spend specifically — compute/storage/network
 
 ## Steps
 
-1. **Find the actual spend concentration before optimizing anything.** Cost is almost never evenly distributed — pull a cost breakdown by service, then by resource, and identify the top 3-5 line items driving the bill. Optimizing a resource that's 2% of spend while ignoring the one that's 40% is wasted effort, however satisfying the small fix feels.
+1. **Find the actual spend concentration before optimizing anything.** Cost is almost never evenly distributed — pull a cost breakdown by service, then by resource, and identify the top 3-5 line items driving the bill.
 
 2. **Rightsize before committing to capacity discounts.** Check actual utilization (CPU/memory/IOPS) against provisioned capacity for the top spend items — an oversized instance on a 3-year reserved commitment locks in waste for 3 years. Rightsize first, then decide commitment strategy on the corrected baseline.
 
@@ -43,6 +43,4 @@ Use this skill for infrastructure spend specifically — compute/storage/network
 - Composes with aws-observability-monitoring (cost anomaly alerting alongside operational alarms) and slo-architect (RTO/RPO framing overlaps with reliability targets)
 
 ## Notes
-- Never recommend spot/preemptible capacity for a workload without confirming it can tolerate interruption — this is a reliability tradeoff dressed as a cost optimization, and getting it wrong causes outages, not just savings.
-- A reserved-capacity commitment made before rightsizing is a common self-inflicted waste — always rightsize first.
 - "Turn it off outside business hours" is the highest-leverage, lowest-risk savings for non-production environments and is frequently left undone simply because nobody automated it — check for this before more complex optimizations.

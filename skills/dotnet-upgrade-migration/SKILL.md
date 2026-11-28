@@ -5,7 +5,7 @@ description: Plan and execute .NET target framework upgrades (e.g. .NET 6/7/8 to
 
 # .NET Framework/Version Upgrade & Migration
 
-Use this skill for planning and executing a .NET target framework upgrade, as distinct from routine package version bumps (dotnet-dependency-management).
+Plan and execute a target framework upgrade.
 
 ## When to Use
 - Upgrading a project/solution from one .NET version to another (e.g. net6.0 → net8.0)
@@ -19,7 +19,7 @@ Use this skill for planning and executing a .NET target framework upgrade, as di
 
 ## Steps
 
-1. **Check current EOL status and target.** Confirm the current TFM's support status (Microsoft .NET support policy — STS releases get ~18 months, LTS ~3 years) and pick the target version: the current LTS unless there's a specific reason to track STS.
+1. **Check current EOL status and target.** Confirm the current TFM's support status (Microsoft .NET support policy — STS releases get two years, LTS three) and pick the target version: the current LTS unless there's a specific reason to track STS.
 
 2. **Inventory breaking changes before touching code.** Read the official breaking-changes list for each version being crossed (upgrading net6→net8 crosses both the net7 and net8 breaking-change sets, not just net8's). Categorize by whether the app's code paths are actually affected — most breaking changes don't apply to any given app.
 

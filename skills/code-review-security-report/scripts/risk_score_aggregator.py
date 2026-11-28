@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Security finding risk-score aggregator.
 
-Stdlib only. Reads a JSON array of finding-count records and computes a
+Reads a JSON array of finding-count records and computes a
 deterministic 0-10 risk score plus a fix-priority ordering, instead of
 eyeballing severity counts into a score.
 
@@ -35,27 +34,29 @@ def record_weight(record: dict) -> float:
     if severity not in SEVERITY_WEIGHT:
         raise ValueError(f"unknown severity '{severity}' (expected one of {list(SEVERITY_WEIGHT)})")
     if confidence not in CONFIDENCE_MULTIPLIER:
-        raise ValueError(f"unknown confidence '{confidence}' (expected one of {list(CONFIDENCE_MULTIPLIER)})")
+        raise ValueError(
+            f"unknown confidence '{confidence}' (expected one of {list(CONFIDENCE_MULTIPLIER)})"
+        )
 
     return SEVERITY_WEIGHT[severity] * CONFIDENCE_MULTIPLIER[confidence] * count
 
 
 def aggregate(records: list):
     weighted_sum = sum(record_weight(r) for r in records)
-    # Square-root dampening: repeated findings of the same severity still raise the
-    # score, but with diminishing marginal impact rather than scaling linearly -
-    # ten low-severity findings shouldn't outscore one confirmed critical.
+    # Square root, so many low findings do not outscore one confirmed critical.
     score = min(10.0, math.sqrt(weighted_sum))
     return round(score, 1), weighted_sum
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("input", help="Path to JSON file of finding-count records")
     args = parser.parse_args()
 
     try:
-        with open(args.input, "r", encoding="utf-8") as f:
+        with open(args.input, encoding="utf-8") as f:
             records = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
         print(f"Error reading {args.input}: {e}", file=sys.stderr)
@@ -75,8 +76,10 @@ def main():
     print("-" * 90)
     for i, r in enumerate(ranked, 1):
         w = record_weight(r)
-        print(f"{i:<3} {r.get('severity', '?'):<10} {r.get('confidence', '?'):<14} "
-              f"{r.get('count', 1):<6} {w:<8.1f} {r.get('label', '')}")
+        print(
+            f"{i:<3} {r.get('severity', '?'):<10} {r.get('confidence', '?'):<14} "
+            f"{r.get('count', 1):<6} {w:<8.1f} {r.get('label', '')}"
+        )
 
     total_findings = sum(r.get("count", 1) for r in records)
     print("-" * 90)

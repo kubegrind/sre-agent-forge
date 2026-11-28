@@ -5,7 +5,7 @@ description: Plan, run, and learn from chaos engineering experiments — fault i
 
 # Chaos Engineering
 
-Use this skill to design and run a deliberate failure-injection experiment safely, as opposed to reacting to an unplanned incident (incident-response) or reviewing resilience patterns already in code (code-review-resilience).
+Design and run planned failure-injection experiments safely.
 
 ## When to Use
 - User wants to design or run a chaos experiment or gameday
@@ -36,7 +36,7 @@ Use this skill to design and run a deliberate failure-injection experiment safel
 6. **Compare against steady state and write it up.** Did the system degrade as hypothesized, better, or worse? If worse than hypothesized, that's the most valuable finding — a real resilience gap, not a confirmed assumption. Structure the writeup like a lightweight postmortem: hypothesis, what was injected, blast radius, observed vs expected behavior, gaps found, follow-up actions with owners.
 
 ## Scripts
-- `scripts/blast_radius_calculator.py` (stdlib only) — two subcommands: `scope` converts a fleet size + target percentage into a concrete unit count and warns if a first-run experiment exceeds the recommended radius ceiling; `deviation` compares an observed metric against the steady-state baseline and reports whether abort criteria are met. Example: `python scripts/blast_radius_calculator.py scope --fleet-size 200 --radius-pct 5 --first-run`
+- `scripts/blast_radius_calculator.py` — two subcommands: `scope` converts a fleet size + target percentage into a concrete unit count and warns if a first-run experiment exceeds the recommended radius ceiling; `deviation` compares an observed metric against the steady-state baseline and reports whether abort criteria are met (add `--lower-is-better` for latency or error rate). Example: `python scripts/blast_radius_calculator.py scope --fleet-size 200 --radius-pct 5 --first-run`
 
 ## Reference Material
 - Principles of Chaos Engineering (chaosprinciples.org) — steady-state and hypothesis-driven experiment design
@@ -45,5 +45,4 @@ Use this skill to design and run a deliberate failure-injection experiment safel
 
 ## Notes
 - Never run a chaos experiment against production without an agreed abort path and someone actively watching — this is a destructive-capable action even when scoped small.
-- A failed hypothesis (system degraded worse than expected) is a successful experiment — it found a real gap. Don't treat "the hypothesis was wrong" as the experiment failing.
 - Gamedays (scheduled, team-wide chaos exercises) need a facilitator separate from the person injecting failure, so there's always someone tracking whether abort criteria are being hit in real time.

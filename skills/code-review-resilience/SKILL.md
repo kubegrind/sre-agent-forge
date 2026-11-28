@@ -5,7 +5,7 @@ description: Review error handling, exception flow, and fault tolerance in a sof
 
 # Code Review, Resilience and Error Handling
 
-Use this skill to review how a system handles failure, from a single unhandled exception up to full dependency outages.
+Review how a system handles failure, from one unhandled exception to a full dependency outage.
 
 ## When to Use
 - User asks for a review of error handling or exception handling

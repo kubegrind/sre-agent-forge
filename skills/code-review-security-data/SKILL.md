@@ -5,7 +5,7 @@ description: Review input validation, database security, API and infrastructure 
 
 # Code Review, Data and Input Security
 
-Use this skill to review everywhere untrusted input enters a system and everywhere data is stored or processed, plus the business logic built on top of it.
+Review where untrusted input enters, where data is stored, and the business logic built on it.
 
 ## When to Use
 - User asks for a security review of input validation, an API, or a database layer
@@ -67,7 +67,7 @@ Close with a summary risk score 0 to 10 and the top 3 to 5 fixes that reduce ris
 
 ## Reference Material
 - OWASP Cheat Sheet Series (official): [Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html), [SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
-- [OWASP Top 10](https://owasp.org/Top10/) — A03 Injection, A05 Security Misconfiguration.
+- [OWASP Top 10:2021](https://owasp.org/Top10/2021/) — A03 Injection, A05 Security Misconfiguration.
 
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.

@@ -5,7 +5,7 @@ description: Diagnose failing or slow MSBuild/dotnet builds using binlog analysi
 
 # .NET / MSBuild Build Diagnostics
 
-Use this skill to diagnose build failures and build performance problems, as opposed to runtime problems (use dotnet-diagnostics for those).
+Diagnose build failures and slow builds.
 
 ## When to Use
 - `dotnet build`/`dotnet publish`/`dotnet restore` fails and the error message alone doesn't make the cause obvious
@@ -32,7 +32,7 @@ Use this skill to diagnose build failures and build performance problems, as opp
 3. **For slow builds**, open the binlog in the MSBuild Structured Log Viewer (or query it programmatically) and look at:
    - Total wall time vs CPU time — low CPU utilization with high wall time suggests I/O-bound or serialized targets that could parallelize.
    - Which targets/tasks take the longest — repeated `ResolveAssemblyReferences` or design-time builds are common culprits.
-   - Whether `RestoreUseSkipNonexistentTargets`/incremental build markers are actually being hit — if every target reruns, check for a property changing between runs (timestamps, absolute paths) that defeats up-to-date checks.
+   - Whether targets are skipped as up to date — if every target reruns, check for a property changing between runs (timestamps, absolute paths) that defeats up-to-date checks.
 
 4. **For broken incremental build**, confirm `Inputs`/`Outputs` are correctly declared on custom targets (MSBuild only skips a target if it can prove outputs are newer than inputs), and that nothing forces a clean-like reset (e.g. `obj`/`bin` wiped between runs in CI, breaking incrementality by design there).
 

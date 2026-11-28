@@ -127,34 +127,8 @@ class ReadOnlyGateway:
         query = {key: value for key, value in (query or {}).items() if value is not None}
         if not set(query) <= _ALLOWED_QUERY:
             raise ForbiddenRequestError("Request blocked: query parameter is not allowed.")
-        api = self._client()
-        params = [(k, str(v).lower() if isinstance(v, bool) else v) for k, v in query.items()]
         try:
-            request = api.param_serialize(
-                "GET",
-                path,
-                query_params=params,
-                header_params={"Accept": accept},
-                auth_settings=["BearerToken"],
-            )
-            # Check what is actually sent, after the client built the URL.
-            base = urlsplit(api.configuration.host).path.rstrip("/")
-            check_path(urlsplit(request[1]).path.removeprefix(base))
-            if request[0] != "GET":
-                raise ForbiddenRequestError("Request blocked: only GET is allowed.")
-            timeout = self._settings.request_timeout_seconds
-            response = api.call_api(*request, _request_timeout=(min(timeout, 5), timeout))
-            raw = response.response
-            try:
-                if not 200 <= response.status <= 299:
-                    raise _status_error(response.status, path)
-                body = raw.read(max_bytes + 1, decode_content=True)
-                truncated = len(body) > max_bytes
-            finally:
-                # close() rather than release_conn(): the body may be only partly read.
-                raw.close()
-        except KubernetesToolError:
-            raise
+            body = self._send(path, query, max_bytes + 1, accept)
         except urllib3.exceptions.HTTPError as exc:
             logger.warning("Kubernetes API unreachable: %s", type(exc).__name__)
             raise KubernetesToolError(
@@ -163,7 +137,32 @@ class ReadOnlyGateway:
             ) from exc
         except (client.ApiException, ConfigException) as exc:
             raise _status_error(getattr(exc, "status", None) or 0, path) from exc
-        return body[:max_bytes], truncated
+        return body[:max_bytes], len(body) > max_bytes
+
+    def _send(self, path: str, query: dict[str, Any], max_bytes: int, accept: str) -> bytes:
+        api = self._client()
+        params = [(k, str(v).lower() if isinstance(v, bool) else v) for k, v in query.items()]
+        method, url, *rest = api.param_serialize(
+            "GET",
+            path,
+            query_params=params,
+            header_params={"Accept": accept},
+            auth_settings=["BearerToken"],
+        )
+        # Check what is actually sent, after the client built the URL.
+        base = urlsplit(api.configuration.host).path.rstrip("/")
+        check_path(urlsplit(url).path.removeprefix(base))
+        if method != "GET":
+            raise ForbiddenRequestError("Request blocked: only GET is allowed.")
+        timeout = self._settings.request_timeout_seconds
+        response = api.call_api(method, url, *rest, _request_timeout=(min(timeout, 5), timeout))
+        try:
+            if not 200 <= response.status <= 299:
+                raise _status_error(response.status, path)
+            return response.response.read(max_bytes, decode_content=True)
+        finally:
+            # close() rather than release_conn(): the body may be only partly read.
+            response.response.close()
 
 
 def _status_error(status: int, path: str) -> KubernetesToolError:

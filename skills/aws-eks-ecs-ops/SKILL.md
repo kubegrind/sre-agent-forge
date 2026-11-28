@@ -5,7 +5,7 @@ description: Operate and troubleshoot the AWS-specific integration layer under E
 
 # AWS EKS / ECS Operations
 
-Use this skill for the AWS-specific layer of container operations: ECS task/service troubleshooting end to end, and the EKS integration points that sit between Kubernetes and AWS (networking, IAM, load balancing, autoscaling). For generic Kubernetes pod/scheduling/RBAC triage on EKS, use kubernetes-troubleshooting first — come here when the root cause turns out to be AWS-side.
+ECS task and service troubleshooting, and the EKS integration points between Kubernetes and AWS: networking, IAM, load balancing, autoscaling.
 
 ## When to Use
 - ECS task fails to start, flaps, or is stuck in PENDING/STOPPED (this is the primary skill for all ECS issues)
@@ -34,7 +34,7 @@ Use this skill for the AWS-specific layer of container operations: ECS task/serv
 3. **Classify the failure category** and drill in:
    - **Scheduling (AWS-side)** — Fargate profile selector mismatch, ECS capacity provider out of capacity, node group launch template errors.
    - **Image/pull (AWS-side)** — cross-account or wrong-region ECR permission, VPC endpoint for ECR missing in a private-subnet cluster.
-   - **Networking** — security group rules between ALB/NLB and target group, VPC CNI ENI/IP exhaustion (check `AWS_VPC_ENI_LIMIT`, `aws eks describe-cluster`), target group health check path/port mismatch.
+   - **Networking** — security group rules between ALB/NLB and target group, VPC CNI ENI/IP exhaustion (check free subnet IPs and the CNI's `MAX_ENI`, `WARM_ENI_TARGET` and `WARM_IP_TARGET`), target group health check path/port mismatch.
    - **Autoscaling** — Cluster Autoscaler/Karpenter logs for scale-up denial reasons, ECS Service Auto Scaling policy/alarm state.
    - **IAM boundary** — confirm the pod's IRSA role or task execution/task role has the permissions the failure implies (ECR pull, Secrets Manager, CloudWatch Logs). For a deeper policy audit, hand off to aws-iam-security-review.
 
@@ -46,7 +46,6 @@ Use this skill for the AWS-specific layer of container operations: ECS task/serv
 - AWS official docs: [Amazon EKS User Guide](https://docs.aws.amazon.com/eks/latest/userguide/), [Amazon ECS Developer Guide](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/), [Amazon VPC CNI plugin](https://docs.aws.amazon.com/eks/latest/userguide/pod-networking.html) — authoritative source for current IP/ENI limits, Fargate profile behavior, and capacity provider semantics, which change across AWS releases.
 - AWS MCP Server / `aws-core` plugin from `aws/agent-toolkit-for-aws` covers containers, networking, and observability tooling this skill assumes is available.
 - `kubectl` and `aws ecs`/`aws eks` CLI output should be treated as ground truth over assumptions.
-- kubernetes-troubleshooting — use first for EKS pod-level triage that isn't obviously AWS-caused.
 
 ## Notes
 - Always confirm region and account before running any state-changing command; AWS CLI defaults are easy to get wrong across multiple profiles.

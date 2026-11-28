@@ -5,7 +5,7 @@ description: Investigate .NET runtime performance problems and production incide
 
 # .NET Runtime Diagnostics & Performance Investigation
 
-Use this skill to root-cause .NET runtime-level production problems (CPU, memory, threading, GC), as opposed to application logic bugs.
+Find the root cause of .NET runtime problems: CPU, memory, threading and GC.
 
 ## When to Use
 - .NET service (ASP.NET Core, worker service, Lambda) is slow, hung, or using excessive CPU/memory

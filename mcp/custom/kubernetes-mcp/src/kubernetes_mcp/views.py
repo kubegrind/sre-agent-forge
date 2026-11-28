@@ -319,3 +319,51 @@ def node_view(node: Obj) -> Obj:
         "os_image": info.get("osImage"),
         "container_runtime": info.get("containerRuntimeVersion"),
     }
+
+
+def service_view(service: Obj) -> Obj:
+    return {
+        "type": spec(service).get("type"),
+        "cluster_ip": spec(service).get("clusterIP"),
+        "selector": spec(service).get("selector") or {},
+        "ports": [
+            {key: port.get(key) for key in ("name", "port", "targetPort", "protocol")}
+            for port in spec(service).get("ports") or []
+        ],
+    }
+
+
+def endpoint_views(slices: Iterable[Obj]) -> list[Obj]:
+    # The same endpoint can appear in more than one slice.
+    found: dict[str, Obj] = {}
+    for endpoint_slice in slices:
+        ports = [
+            {key: port.get(key) for key in ("name", "port", "protocol")}
+            for port in endpoint_slice.get("ports") or []
+        ]
+        for item in endpoint_slice.get("endpoints") or []:
+            state = item.get("conditions") or {}
+            target = item.get("targetRef") or {}
+            addresses = item.get("addresses") or []
+            found[str((addresses, ports))] = {
+                "addresses": addresses,
+                # An absent "ready" condition means ready in the EndpointSlice API.
+                "ready": state.get("ready") is not False,
+                "terminating": bool(state.get("terminating")),
+                "node": item.get("nodeName"),
+                "target": f"{target.get('kind')}/{target.get('name')}" if target else None,
+                "ports": ports,
+            }
+    return list(found.values())
+
+
+def endpoint_warnings(service: Obj, endpoints: list[Obj]) -> list[str]:
+    if spec(service).get("type") == "ExternalName":
+        return ["ExternalName service: it has no endpoints by design."]
+    if not endpoints and spec(service).get("selector"):
+        return ["No endpoints. Check that the selector matches existing pod labels."]
+    if not endpoints:
+        return ["No endpoints and no selector. Endpoints must be managed manually."]
+    if not any(entry["ready"] for entry in endpoints):
+        return ["No ready endpoints. Check pod readiness probes."]
+    return []

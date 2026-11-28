@@ -5,7 +5,7 @@ description: Run structured incident response for production infrastructure outa
 
 # Incident Response
 
-Use this skill to run a live production incident calmly and to write it up properly afterward.
+Run a live production incident and write it up afterward.
 
 ## When to Use
 - User reports production down, degraded, or a specific SLO breach
@@ -21,9 +21,6 @@ Use this skill to run a live production incident calmly and to write it up prope
 - This is a planned, deliberate failure-injection exercise rather than an unplanned incident, use chaos-engineering instead
 - Authoring or fixing a runbook so an agent can automatically match and follow it next time, use runbook-automation — this skill consults a runbook once matched, that skill covers making one matchable and safe-to-automate in the first place
 - Raw logs/traces are being forwarded to an external LLM for reasoning and need redaction first, use llm-data-masking to design that pipeline
-
-## Relationship to aws-incident-response
-This skill is the general triage-mitigate-postmortem framework, cloud-agnostic. aws-incident-response is the AWS-specific deep dive (CloudTrail "what changed", Config drift, cross-service CloudWatch/X-Ray correlation). For an AWS production incident: use this skill's steps 1-5 to triage and mitigate live, drop into aws-incident-response for step 2's "what changed" investigation if the cause isn't obvious, then return here for the postmortem in step 7.
 
 ## Steps
 

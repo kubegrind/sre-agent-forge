@@ -5,7 +5,7 @@ description: Author, review, and debug AWS infrastructure as code written in Clo
 
 # AWS Infrastructure as Code (CDK / CloudFormation)
 
-Use this skill for infrastructure-as-code work on AWS: writing new stacks, reviewing existing ones, and diagnosing deployment failures.
+Write, review and debug CloudFormation and CDK stacks.
 
 ## When to Use
 - User is writing or editing a CDK stack (TypeScript or Python) or a raw CloudFormation template

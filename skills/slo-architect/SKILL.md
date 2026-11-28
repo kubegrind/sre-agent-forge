@@ -5,7 +5,7 @@ description: Define, review, and operate SLOs, SLIs, and error budgets — targe
 
 # SLO / SLI / Error Budget Design
 
-Use this skill for the SLO discipline specifically: picking the right SLI, setting a defensible target, and alerting on budget burn — not general dashboarding (aws-observability-monitoring covers that).
+Choose an SLI, set a defensible target, and alert on budget burn.
 
 ## When to Use
 - Defining a new SLO for a service ("what should our SLO be")
@@ -20,27 +20,27 @@ Use this skill for the SLO discipline specifically: picking the right SLI, setti
 
 ## Steps
 
-1. **Pick the SLI first, not the target.** An SLI must be a ratio of good events to valid events, measured from the user's perspective (request success rate, latency under threshold, freshness) — not a raw metric like CPU or queue depth. If the team can't state the SLI as "the proportion of X that met Y," the SLO isn't ready to define yet.
+1. **Pick the SLI before the target.** It is a ratio of good events to valid events seen by the user (success rate, latency under a threshold, freshness), not CPU or queue depth. If the team cannot state it as "the proportion of X that met Y", the SLO is not ready.
 
-2. **Set the target from user tolerance, not aspiration.** Ask: what failure rate would users actually notice and complain about? A target tighter than that (e.g. 99.99% when users tolerate 99.9%) burns engineering effort on invisible reliability. A target looser than user tolerance means the SLO won't catch real degradation before users do.
+2. **Set the target from user tolerance.** Ask what failure rate users would notice. A tighter target spends effort nobody sees; a looser one misses real degradation.
 
-3. **Check for common SLO bugs** when reviewing an existing one:
-   - **Target too aggressive** relative to the dependency chain — a service can't have a tighter SLO than the sum of its critical dependencies' unreliability allows, without an unrealistic error budget.
-   - **Window too short** — a 1-hour window makes the SLO noisy and prone to false alarms from brief blips; 28-30 day rolling windows are standard for the target itself (shorter windows are for burn-rate alerting, not the SLO target).
-   - **Conflicting SLOs** — two SLOs on the same service that can't both be met simultaneously (e.g. 99.99% availability and 99.99% of requests under 100ms when p99.99 latency naturally exceeds that under normal load).
-   - **No SLI definition**, just a target number with no agreed measurement — makes the SLO unenforceable and disputed during incidents.
+3. **Check an existing SLO for common bugs:**
+   - **Too aggressive** for its dependencies: a service cannot beat the combined unreliability of its critical dependencies.
+   - **Window too short**: use 28 to 30 rolling days for the target. Short windows are for burn-rate alerts.
+   - **Conflicting SLOs** that cannot both be met.
+   - **No SLI definition**, only a number.
 
-4. **Calculate the error budget.** Budget = (1 - SLO target) × total valid events in the window. State it in both percentage and absolute terms (e.g. "99.9% over 30 days = 43.2 minutes of budget") — absolute terms make burn rate intuitive to engineers mid-incident.
+4. **Calculate the error budget**: (1 - target) x valid events in the window. State it as a percentage and in absolute terms (99.9% over 30 days = 43.2 minutes).
 
-5. **Design multi-window burn-rate alerts**, not a single threshold on the SLI itself:
-   - **Fast burn** (short window, e.g. 1h, high burn-rate multiplier like 14.4x) — catches a severe ongoing incident, pages immediately.
-   - **Slow burn** (long window, e.g. 6h or 3d, lower multiplier like 6x or 1x) — catches a persistent but less acute degradation, tickets rather than pages.
-   - Require both windows to trip together for the fast-burn page (reduces false positives from brief spikes) — this is the standard Google SRE workbook pattern.
+5. **Alert on burn rate, with several windows:**
+   - **Fast burn** (for example 1h at 14.4x): page.
+   - **Slow burn** (for example 6h at 6x, 3d at 1x): 6h pages or tickets by team policy, 3d tickets.
+   - Require a short confirmation window (for example 5m with the 1h) to trip too, so brief spikes do not page.
 
-6. **State the budget policy explicitly.** What happens when the budget is exhausted — feature freeze, mandatory reliability work, escalation to leadership? An SLO without a consequence for burning through the budget is a dashboard, not a contract.
+6. **State the budget policy.** Say what happens when it is exhausted: feature freeze, reliability work or escalation.
 
 ## Scripts
-- `scripts/error_budget_calculator.py` (stdlib only) — computes the error budget in absolute time/event terms for a given target and window, and derives fast-burn/slow-burn alert thresholds from stated budget-consumption percentages. Use this instead of hand-deriving the burn-rate math each time: `python scripts/error_budget_calculator.py --target 99.9 --window-days 30 --requests-per-day 1000000`
+- `scripts/error_budget_calculator.py` — computes the error budget in absolute time/event terms for a given target and window, and derives fast-burn/slow-burn alert thresholds from stated budget-consumption percentages. Use this instead of hand-deriving the burn-rate math each time: `python scripts/error_budget_calculator.py --target 99.9 --window-days 30 --requests-per-day 1000000`
 
 ## Reference Material
 - Google SRE Workbook — SLO chapter, multi-window burn-rate alerting design
@@ -48,6 +48,5 @@ Use this skill for the SLO discipline specifically: picking the right SLI, setti
 - Composes with argo-rollout-strategy (SLO as a canary-analysis gate) and incident-response (budget burn as an escalation trigger)
 
 ## Notes
-- "NOT a generic observability skill" — resist scope creep into general dashboard/alarm work; that's aws-observability-monitoring's job. This skill is specifically about the target-setting and burn-rate discipline.
 - A team's first SLO is almost always too tight. Start looser than feels comfortable and tighten once real budget-burn data exists.
 - Don't let an SLO get set by fiat from a single stakeholder — it needs to reflect both user tolerance (bottom-up data) and business risk tolerance (top-down), or it won't survive its first real incident dispute.

@@ -5,7 +5,7 @@ description: Manage and audit NuGet package dependencies for .NET projects, cove
 
 # .NET / NuGet Dependency Management
 
-Use this skill for NuGet package dependency problems and hygiene, separate from build-failure diagnosis (dotnet-build-diagnostics) and general upgrade work (dotnet-upgrade-migration).
+Resolve NuGet problems and keep dependencies healthy.
 
 ## When to Use
 - NuGet restore fails with a version conflict or "unable to resolve" error
@@ -43,4 +43,3 @@ Use this skill for NuGet package dependency problems and hygiene, separate from 
 ## Notes
 - A vulnerability finding on a package only used in test/build tooling (not shipped in the published artifact) is lower priority than one in a runtime dependency — state which category it is.
 - Don't blanket-upgrade all packages to latest to "fix" one conflict — scope the version bump to what resolves the actual conflict or vulnerability, unrelated major-version bumps belong in a deliberate upgrade pass (dotnet-upgrade-migration).
-- Prefer Central Package Management for any solution with more than a couple of projects — per-project version drift is a common source of "works on my machine" build differences.

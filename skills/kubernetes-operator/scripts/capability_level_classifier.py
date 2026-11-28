@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Operator capability-level classifier (OperatorHub's 5-level model).
 
-Stdlib only. Levels are cumulative - each level requires all criteria of
+Levels are cumulative - each level requires all criteria of
 the levels below it. Pass which capabilities the operator actually has;
 the script reports the highest level fully satisfied and what's missing
 for the next one.
@@ -64,16 +63,20 @@ def build_flag_name(key: str) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    # automated_install assumed true for any operator that exists at all (Level 1 is the floor)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     for lvl in LEVELS:
         for key in lvl["criteria"]:
             if key == "automated_install":
                 continue
-            parser.add_argument(build_flag_name(key), action="store_true", help=lvl["criteria"][key])
+            parser.add_argument(
+                build_flag_name(key), action="store_true", help=lvl["criteria"][key]
+            )
     args = parser.parse_args()
     have = vars(args)
-    have["automated_install"] = True  # floor assumption: this classifier assumes a working operator exists
+    # Level 1 is the floor: an operator being assessed already installs.
+    have["automated_install"] = True
 
     highest_satisfied = 1
     print("Capability level assessment (cumulative - each level requires all criteria below it)")
@@ -87,11 +90,8 @@ def main():
         for key, desc in lvl["criteria"].items():
             mark = "x" if have.get(key) else " "
             print(f"  [{mark}] {desc}")
-        if satisfied and lvl["level"] == highest_satisfied + (1 if lvl["level"] > 1 else 0):
-            pass
         print()
 
-    # Highest level is the highest N where levels 1..N are all satisfied (cumulative)
     for lvl in LEVELS:
         missing = [desc for key, desc in lvl["criteria"].items() if not have.get(key)]
         if missing:

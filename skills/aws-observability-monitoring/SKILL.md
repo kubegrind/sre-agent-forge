@@ -5,7 +5,7 @@ description: Set up or improve monitoring, dashboards, alarms, and log-based ale
 
 # AWS Observability & Monitoring (CloudWatch / X-Ray)
 
-Use this skill for building and tuning observability on AWS: metrics, logs, alarms, dashboards, and distributed tracing.
+Build and tune metrics, logs, alarms, dashboards and tracing on AWS.
 
 ## When to Use
 - User wants to add or fix a CloudWatch alarm, dashboard, or metric filter

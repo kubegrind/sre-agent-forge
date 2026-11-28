@@ -5,7 +5,7 @@ description: Investigate a reported bug to a confirmed root cause before writing
 
 # Bugfix Investigation
 
-Use this skill to root-cause a specific reported bug before touching code. The failure mode this prevents: jumping straight to a plausible-looking fix that patches a symptom instead of the actual cause.
+Find the root cause of a reported bug before changing code.
 
 ## When to Use
 - User reports a bug, crash, or unexpected behavior in existing code
@@ -23,7 +23,7 @@ Use this skill to root-cause a specific reported bug before touching code. The f
 
 2. **Form 2-3 concrete hypotheses** about root cause, each naming a specific file/function/condition — not vague categories like "probably a race condition."
 
-3. **Test each hypothesis by reading the relevant code**, not by trial-and-error editing. Confirm or rule out each one with evidence (the actual line, the actual condition, the actual data flow) before moving to the next.
+3. **Check every hypothesis against the code it names**, not by trial-and-error editing. Confirm or rule out each one with evidence (the actual line, the actual condition, the actual data flow) before moving to the next.
 
 4. **State the confirmed root cause explicitly** before proposing a fix: what specifically causes the observed behavior, and why the code path leads there. If multiple hypotheses remain plausible after reading the code, say so rather than picking one arbitrarily — ask for more information (logs, a specific input) if it would resolve the ambiguity.
 
@@ -31,10 +31,6 @@ Use this skill to root-cause a specific reported bug before touching code. The f
 
 6. **Verify the fix actually addresses the traced cause**, not just that the reported symptom stops appearing — a symptom can disappear for the wrong reason (e.g. an unrelated change reordering execution) and resurface later.
 
-## Reference Material
-- Grep/Read for tracing, TodoWrite for multi-step investigations where the hypothesis list is long enough to lose track of.
-
 ## Notes
-- Don't write or edit code until the root cause is confirmed — a fix based on an untested hypothesis is a guess wearing a diff.
-- "It works now" is not the same as "I know why it was broken" — the latter is what this skill produces.
+- Don't write or edit code until the root cause is confirmed.
 - For a bug that turns out to have real user-facing production impact while you're investigating, switch to incident-response's mitigate-first ordering rather than continuing a leisurely root-cause trace.

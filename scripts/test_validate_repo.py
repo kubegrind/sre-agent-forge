@@ -15,7 +15,7 @@ CONFIG = "mcp/configs/claude-code.example.json"
 @pytest.fixture
 def repo(tmp_path):
     ignore = shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".ruff_cache")
-    for name in (".claude/agents", "agents", "docs", "mcp", "skills"):
+    for name in (".claude/agents", "docs", "mcp", "skills"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=ignore)
     shutil.copy(ROOT / "README.md", tmp_path)
     return tmp_path
@@ -37,6 +37,7 @@ def test_repository_is_valid(repo):
         (AGENT, "- `aws-eks-ecs-ops`", "- `missing-skill`", "unknown skill"),
         (SKILL, "name: incident-response", "name: [", "invalid frontmatter"),
         (SKILL, "## When Not to Use", "## Nope", "When Not to Use"),
+        ("README.md", "`log-triage-agent`", "`gone`", "log-triage-agent is not listed"),
         ("skills/README.md", "- incident-response,", "- gone,", "not listed"),
         ("mcp/catalog/github.md", "## Security", "## Other", "Security"),
         ("mcp/catalog/github.md", "`incident-responder`", "`nobody`", "unknown 'nobody'"),

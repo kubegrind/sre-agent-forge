@@ -242,53 +242,16 @@ class KubernetesReader:
                 "limit": self._settings.max_items,
             },
         )
-        found: dict[str, Obj] = {}
-        for endpoint_slice in _items(payload):
-            ports = [
-                {"name": p.get("name"), "port": p.get("port"), "protocol": p.get("protocol")}
-                for p in endpoint_slice.get("ports") or []
-            ]
-            for item in endpoint_slice.get("endpoints") or []:
-                state = item.get("conditions") or {}
-                target = item.get("targetRef") or {}
-                entry = {
-                    "addresses": item.get("addresses") or [],
-                    # An absent "ready" condition means ready in the EndpointSlice API.
-                    "ready": state.get("ready") is not False,
-                    "terminating": bool(state.get("terminating")),
-                    "node": item.get("nodeName"),
-                    "target": f"{target.get('kind')}/{target.get('name')}" if target else None,
-                    "ports": ports,
-                }
-                # The same endpoint can appear in more than one slice.
-                found[str((entry["addresses"], ports))] = entry
-        endpoints = list(found.values())
+        endpoints = views.endpoint_views(_items(payload))
         ready = sum(entry["ready"] for entry in endpoints)
-        service_spec = views.spec(service)
-        selector = service_spec.get("selector") or {}
-        warnings = []
-        if service_spec.get("type") == "ExternalName":
-            warnings.append("ExternalName service: it has no endpoints by design.")
-        elif not endpoints and selector:
-            warnings.append("No endpoints. Check that the selector matches existing pod labels.")
-        elif not endpoints:
-            warnings.append("No endpoints and no selector. Endpoints must be managed manually.")
-        elif not ready:
-            warnings.append("No ready endpoints. Check pod readiness probes.")
         return {
             "namespace": namespace,
             "service": service_name,
-            "type": service_spec.get("type"),
-            "cluster_ip": service_spec.get("clusterIP"),
-            "selector": selector,
-            "ports": [
-                {key: port.get(key) for key in ("name", "port", "targetPort", "protocol")}
-                for port in service_spec.get("ports") or []
-            ],
+            **views.service_view(service),
             "ready_endpoints": ready,
             "not_ready_endpoints": len(endpoints) - ready,
             "endpoints": endpoints[: self._settings.max_items],
-            "warnings": warnings,
+            "warnings": views.endpoint_warnings(service, endpoints),
             "truncated": len(endpoints) > self._settings.max_items or _more(payload),
         }
 

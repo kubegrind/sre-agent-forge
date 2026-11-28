@@ -1,29 +1,38 @@
 # Architecture
 
-## Overview
-This repo separates three layers.
-
-**Skills** provide operational knowledge and workflows: Kubernetes troubleshooting, Terraform review, incident response, and so on. Skills are markdown; some ship small calculation scripts.
-
-**MCP servers** provide access to live systems and tools. Each server exposes a small set of well scoped tools.
-
-**Agents** orchestrate investigations and workflows by combining skills and MCP tools.
-
 ```mermaid
 flowchart TD
-    U[User] --> A[Agents<br/>orchestrate and report]
-    A --> S[Agent Skills<br/>knowledge and method]
-    A --> T[MCP Tools<br/>named, read-only]
+    U[User] --> A[Agents]
+    A --> S[Skills]
+    A --> T[MCP tools]
     S -. which evidence to gather .-> T
-    T --> O[Official MCP Servers]
-    T --> C[Custom MCP Servers<br/>gaps only]
-    O --> P[Infrastructure and Platforms]
+    T --> O[Official MCP servers]
+    T --> C[Custom MCP servers]
+    O --> P[Infrastructure and platforms]
     C --> P
     A -- proposed change --> H{Human confirms}
-    H -- executes --> P
+    H -- applies --> P
 ```
 
-Official and custom servers are peers: a tool call goes to one or the other. Official servers are preferred, and a custom server only fills a specific gap recorded in `mcp/catalog/`.
+| Layer | Role | Location |
+|---|---|---|
+| Skill | Knowledge, loaded when its description matches. Markdown, sometimes with a small script | `skills/` |
+| Agent | Named orchestrator with a tool list, workflow, boundaries and output format | `.claude/agents/` |
+| MCP server | Access to a live system through a small set of tools | `mcp/` |
+
+An agent references skills instead of repeating them. Cloud-specific skills sit under generic ones: `kubernetes-troubleshooting` owns the method, `aws-eks-ecs-ops` owns the AWS detail.
+
+Official MCP servers are preferred. A custom server fills a gap recorded in the [catalog](../mcp/catalog/README.md).
+
+## Agent dependencies
+
+| Agent | MCP servers |
+|---|---|
+| `kubernetes-troubleshooter` | `kubernetes-mcp`, `argocd` |
+| `incident-responder` | `kubernetes-mcp`, `grafana`, `argocd`, `github`, `aws-mcp` |
+| `log-triage-agent` | `kubernetes-mcp`, `grafana`, `aws-mcp` |
+| `terraform-engineer` | `terraform`, `github`, `aws-mcp` |
+| `security-auditor` | `github` |
 
 ## Kubernetes request path
 
@@ -34,33 +43,8 @@ flowchart LR
     N --> W[GET-only path allowlist]
     W --> R[Kubernetes RBAC]
     R --> F[Field selection]
-    F --> X[Redact, sanitize, limit]
+    F --> X[Redact and limit]
     X --> G
 ```
 
-## Which agent uses what
-
-| Agent | MCP servers |
-|---|---|
-| `kubernetes-troubleshooter` | `kubernetes-mcp`, `argocd` |
-| `incident-responder` | `kubernetes-mcp`, `grafana`, `argocd`, `github`, `aws-mcp` |
-| `log-triage-agent` | `kubernetes-mcp`, `grafana`, `aws-mcp` |
-| `terraform-engineer` | `terraform`, `github`, `aws-mcp` |
-| `security-auditor` | `github` |
-
-## Design principles
-- Keep skills narrow and specific, one job per skill
-- Keep MCP tools read only by default, write actions require explicit confirmation
-- Put any future write tools in a separate server with separate credentials
-- Never hardcode credentials, always use environment variables
-- Every MCP server ships with its own README and tool list
-- Agents document their dependencies clearly so they are easy to debug
-
-## Security notes
-- The credential is the control. Read-only switches, tool lists and prompts are extra layers
-- Agents list MCP tools by name, so a writable server under the same name does not grant more
-- Agents also have `Bash`, which those lists do not restrict. Run them with read-only credentials and keep permission prompts on
-- Tool output such as logs, events and pull request text is untrusted and may carry prompt injection
-- SSH access tools should use key based auth only
-- Cloud MCP tools should use least privilege IAM roles scoped to read only where possible
-- Any destructive action, delete, terminate, force push, must require explicit human confirmation in the agent flow
+The security model is in [security.md](security.md).

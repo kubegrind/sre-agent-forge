@@ -5,7 +5,7 @@ description: Review and harden AWS IAM policies, roles, and permission boundarie
 
 # AWS IAM & Security Review
 
-Use this skill for IAM policy authoring/review and account-level security guardrail checks on AWS.
+IAM policy authoring and review, plus account-level guardrail checks.
 
 ## When to Use
 - User is writing a new IAM policy, role, or permission boundary and wants it right the first time

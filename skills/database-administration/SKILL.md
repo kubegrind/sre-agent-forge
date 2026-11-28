@@ -5,7 +5,7 @@ description: Operate production databases — high availability architecture, di
 
 # Database Administration
 
-Use this skill for production database operations — availability, backup/recovery, and performance at the database-engine level — as opposed to application-layer query/ORM review (dotnet-data-access covers EF Core specifically).
+Availability, recovery and performance at the database-engine level.
 
 ## When to Use
 - Setting up or reviewing high-availability/replication architecture for a database
@@ -36,8 +36,3 @@ Use this skill for production database operations — availability, backup/recov
 ## Reference Material
 - Engine-specific HA/replication documentation (RDS Multi-AZ, Aurora Global Database, MongoDB replica sets, etc. — verify current capability against the specific engine and version in use)
 - Composes with dotnet-data-access (application-layer query review), aws-iam-security-review (database access control), aws-observability-monitoring (replication lag and performance alerting)
-
-## Notes
-- An untested backup restore is the single most common false sense of security in database operations — schedule and actually run restore drills, don't just confirm backup jobs complete.
-- Replication lag monitoring is as important as replication status monitoring — "replica is connected" and "replica is caught up" are different claims.
-- Get the RTO/RPO number from the business before designing HA/DR — architecture chosen without it tends to either overspend on unneeded redundancy or under-deliver on an unstated requirement.

@@ -5,7 +5,7 @@ description: Design and operate ML model deployment, versioning, monitoring, and
 
 # MLOps Engineering
 
-Use this skill for the production-operations side of machine learning: getting a trained model served reliably, versioned, monitored, and safely updated. Not model training/experimentation itself, and not LLM-API-integration concerns (use llm-cost-optimizer/code-review-security-llm for those).
+Serve, version, monitor and safely update trained models.
 
 ## When to Use
 - Deploying a trained model to a serving endpoint
@@ -21,32 +21,26 @@ Use this skill for the production-operations side of machine learning: getting a
 
 ## Steps
 
-1. **Version the model artifact, not just the code.** A model registry (MLflow, SageMaker Model Registry, Vertex AI Model Registry, or a versioned artifact store) should track: model version, training data version/hash, training code commit, hyperparameters, and evaluation metrics at registration time. Without this, a production incident has no way to answer "what exactly is running and how was it produced."
+1. **Version the artifact, not only the code.** Register the model version, training data version or hash, training commit, hyperparameters and evaluation metrics (MLflow, SageMaker, Vertex AI or a versioned store).
 
-2. **Design the serving path deliberately**:
-   - **Batch inference** — for non-real-time scoring (nightly recommendations, periodic risk scoring). Simpler, no latency SLO to hit, but stale by the batch interval.
-   - **Real-time/online serving** — for request-time predictions. Needs an SLO (latency, availability) like any other service — pair with slo-architect for that.
-   - **Streaming inference** — for continuous scoring on an event stream. Needs backpressure and lag monitoring like any streaming consumer.
-   - Don't default to real-time serving if batch would satisfy the actual latency requirement — it's simpler and cheaper to operate.
+2. **Choose the serving path:**
+   - **Batch**: simplest, with no latency SLO, but stale by the batch interval.
+   - **Online**: request-time predictions. Needs latency and availability SLOs; see slo-architect.
+   - **Streaming**: continuous scoring. Needs backpressure and lag monitoring.
+   - Prefer batch when it meets the latency need.
 
-3. **Monitor for drift, not just uptime.** A model can be "healthy" (serving fine, low latency) while silently degrading in accuracy because the input distribution shifted from training data. Track:
-   - **Data drift** — input feature distributions diverging from the training distribution (statistical distance metrics, or simpler: feature-level summary stats trending away from baseline).
-   - **Prediction drift** — the distribution of model outputs shifting even without obvious input drift.
-   - **Label/outcome drift** (when ground truth becomes available with a delay) — actual accuracy/error metrics on production traffic, compared against the training-time evaluation.
-   - Alert on drift the same way as any other reliability signal — a silent accuracy regression is a production incident even if nothing "crashed."
+3. **Monitor drift as well as uptime.** A healthy endpoint can lose accuracy silently. Alert on:
+   - **Data drift**: inputs diverging from the training distribution.
+   - **Prediction drift**: outputs shifting.
+   - **Outcome drift**: production accuracy against the training evaluation, once ground truth arrives.
 
-4. **Plan the retraining trigger and pipeline before drift happens**, not after. Decide: scheduled retraining (fixed cadence) vs triggered retraining (drift threshold crossed) vs manual-only. Automated retraining needs its own safety net — a retrained model should go through the same evaluation gate as the original before replacing it in production, never auto-promoted on training completion alone.
+4. **Plan retraining before drift happens.** Choose scheduled, triggered or manual. A retrained model passes the same evaluation gate as the original and is never promoted automatically on completion.
 
-5. **Design rollback the same way as any other deployment.** A new model version is a deployment — it needs the same rollback discipline as application code: canary/shadow-traffic evaluation before full rollout, a fast rollback path to the previous registered version, and a kill switch if predictions start causing harm (bad recommendations, incorrect risk scores) faster than a full rollback can execute. Cross-reference feature-flags-architect for the kill-switch pattern and argo-rollout-strategy for canary mechanics if the model is served as a standard workload.
+5. **Roll out like any deployment.** Use canary or shadow traffic, a fast path back to the previous registered version, and a kill switch. See feature-flags-architect and argo-rollout-strategy.
 
-6. **Track cost per prediction**, especially for GPU-backed serving — idle GPU capacity provisioned for peak load is a common silent cost sink. Right-size serving infrastructure to actual traffic patterns, and consider batching/dynamic batching for throughput-sensitive, latency-tolerant workloads.
+6. **Track cost per prediction.** Idle GPU capacity is a common waste. Size to real traffic, and consider dynamic batching for latency-tolerant work.
 
 ## Reference Material
 - Google's "Rules of ML" / MLOps maturity model — drift detection and retraining pipeline patterns
 - Model registry tooling: MLflow, SageMaker Model Registry, Vertex AI Model Registry
 - Composes with slo-architect (serving latency/availability SLOs), feature-flags-architect (kill switches for bad model rollouts), argo-rollout-strategy (canary deployment of a new model version)
-
-## Notes
-- A model with no registered training-data version is undebuggable when it misbehaves in production — treat this as a blocking gap, not a nice-to-have.
-- Don't conflate "the endpoint is up" with "the model is working" — uptime monitoring alone misses the most common ML production failure mode (silent accuracy degradation).
-- Auto-promoting a retrained model without an evaluation gate is the ML equivalent of auto-deploying untested code — never do it, regardless of how routine retraining has become.

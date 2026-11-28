@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Feature flag debt scanner.
 
-Stdlib only. Reads a JSON array of flag records and classifies each as
+Reads a JSON array of flag records and classifies each as
 OK or DEBT based on type-specific staleness rules. Does not talk to any
 flag provider API directly - export flags to JSON first (most providers
 have a list/export endpoint or CLI), then run this against the export.
@@ -28,9 +27,9 @@ import json
 import sys
 from datetime import date, datetime
 
-# Days after full rollout / experiment conclusion before a flag is debt.
+# Days after full rollout before a release flag is debt.
 RELEASE_GRACE_DAYS = 14
-EXPERIMENT_GRACE_DAYS = 0  # experiment flags should be removed immediately on conclusion
+EVALUATION_WINDOW_DAYS = 30
 
 # Flag types that are long-lived by design and exempt from staleness debt.
 EXEMPT_TYPES = {"ops", "permission"}
@@ -42,37 +41,50 @@ def parse_date(s):
     return datetime.strptime(s, "%Y-%m-%d").date()
 
 
+def is_unused(flag: dict, as_of: date) -> bool:
+    if flag.get("evaluation_count_last_30d") != 0:
+        return False
+    # A flag newer than the evaluation window may not have shipped yet.
+    created = parse_date(flag.get("created_date"))
+    return created is None or (as_of - created).days >= EVALUATION_WINDOW_DAYS
+
+
 def classify(flag: dict, as_of: date):
     flag_type = flag.get("type", "unknown")
-    name = flag.get("name", "<unnamed>")
+    rolled_out = parse_date(flag.get("fully_rolled_out_date"))
 
     if flag_type in EXEMPT_TYPES:
         return "OK", f"{flag_type} flag, long-lived by design"
 
-    if flag_type == "release":
-        rolled_out = parse_date(flag.get("fully_rolled_out_date"))
-        if rolled_out is None:
-            return "OK", "release flag still ramping, not yet fully rolled out"
-        age_since_rollout = (as_of - rolled_out).days
-        if age_since_rollout >= RELEASE_GRACE_DAYS:
-            return "DEBT", f"fully rolled out {age_since_rollout}d ago, past the {RELEASE_GRACE_DAYS}d grace period - remove the flag"
-        return "OK", f"fully rolled out {age_since_rollout}d ago, within grace period"
-
-    if flag_type == "experiment":
-        rolled_out = parse_date(flag.get("fully_rolled_out_date"))
-        if rolled_out is None:
-            return "OK", "experiment still running"
+    if flag_type == "experiment" and rolled_out:
         return "DEBT", "experiment concluded - remove immediately regardless of win/loss"
 
-    eval_count = flag.get("evaluation_count_last_30d")
-    if eval_count is not None and eval_count == 0:
+    if flag_type == "release" and rolled_out:
+        age = (as_of - rolled_out).days
+        if age >= RELEASE_GRACE_DAYS:
+            return (
+                "DEBT",
+                f"fully rolled out {age}d ago, past the {RELEASE_GRACE_DAYS}d grace period - remove the flag",
+            )
+
+    if is_unused(flag, as_of):
         return "DEBT", "zero evaluations in the last 30 days - likely dead code path or forgotten"
+
+    if flag_type == "release":
+        if rolled_out is None:
+            return "OK", "release flag still ramping, not yet fully rolled out"
+        return "OK", f"fully rolled out {age}d ago, within grace period"
+
+    if flag_type == "experiment":
+        return "OK", "experiment still running"
 
     return "UNKNOWN", f"unrecognized type '{flag_type}' - classify manually"
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("input", help="Path to JSON file of flag records")
     parser.add_argument("--as-of", default=None, help="Reference date YYYY-MM-DD (default: today)")
     args = parser.parse_args()
@@ -80,7 +92,7 @@ def main():
     as_of = parse_date(args.as_of) if args.as_of else date.today()
 
     try:
-        with open(args.input, "r", encoding="utf-8") as f:
+        with open(args.input, encoding="utf-8") as f:
             flags = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
         print(f"Error reading {args.input}: {e}", file=sys.stderr)
@@ -95,7 +107,9 @@ def main():
         status, reason = classify(flag, as_of)
         if status == "DEBT":
             debt_count += 1
-        print(f"{flag.get('name', '<unnamed>'):<30} {flag.get('type', '?'):<12} {status:<8} {reason}")
+        print(
+            f"{flag.get('name', '<unnamed>'):<30} {flag.get('type', '?'):<12} {status:<8} {reason}"
+        )
 
     print("-" * 100)
     print(f"{len(flags)} flags scanned, {debt_count} flagged as debt")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from importlib.metadata import version
 from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
@@ -33,7 +34,9 @@ Result = dict[str, Any]
 
 def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) -> MCPServer:
     reader = KubernetesReader(gateway or ReadOnlyGateway(settings), settings)
-    server = MCPServer("kubernetes-mcp", instructions=INSTRUCTIONS, version="0.1.0")
+    server = MCPServer(
+        "kubernetes-mcp", instructions=INSTRUCTIONS, version=version("kubernetes-mcp")
+    )
 
     @server.tool(annotations=READ_ONLY)
     def list_namespaces(limit: Limit = 100) -> Result:

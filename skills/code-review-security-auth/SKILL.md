@@ -5,7 +5,7 @@ description: Review authentication, authorization, session, cookie, and secrets 
 
 # Code Review, Authentication and Authorization Security
 
-Use this skill to run a focused security review of identity, access control, and secrets handling. This is the highest severity category of code review, treat findings as security incidents in waiting, not style issues.
+Security review of identity, access control and secrets handling.
 
 ## When to Use
 - User asks for an authentication, authorization, or auth flow security review
@@ -21,7 +21,7 @@ Use this skill to run a focused security review of identity, access control, and
 ## Steps
 
 ### Authentication
-1. **Password hashing.** Confirm bcrypt or equivalent with salt rounds 10 or higher, async not sync, no double hashing on update.
+1. **Password hashing.** Argon2id preferred; bcrypt with a work factor of 10 or more is acceptable for legacy systems. Async not sync, no double hashing on update.
 2. **Token strength and storage.** JWT secrets and keys not hardcoded, loaded from env or secret manager, separate keys for access vs refresh, strong entropy or asymmetric signing with a rotation plan.
 3. **Token settings.** Access token TTL 5 to 15 minutes, refresh token TTL 7 to 30 days, algorithms/issuer/audience/subject/exp all enforced in verify, never in decode alone.
 4. **Refresh token handling.** Rotation on every use, reuse detection that revokes the full session family, stored in HttpOnly Secure SameSite cookie not localStorage.
@@ -65,7 +65,7 @@ Close with a summary risk score 0 to 10 and the top 3 to 5 fixes that reduce ris
 
 ## Reference Material
 - OWASP Cheat Sheet Series (official): [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
-- [OWASP Top 10](https://owasp.org/Top10/) — A01 Broken Access Control, A07 Identification and Authentication Failures.
+- [OWASP Top 10:2021](https://owasp.org/Top10/2021/) — A01 Broken Access Control, A07 Identification and Authentication Failures.
 
 ## Notes
 - Be concrete. Cite exact code locations and identifiers.
