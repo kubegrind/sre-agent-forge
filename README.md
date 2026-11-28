@@ -59,3 +59,7 @@ scripts/          Repository validation
 See [docs/contributing.md](docs/contributing.md) and [docs/security.md](docs/security.md).
 
 Maintained by Muhammad Arslan.
+
+## License
+
+[Apache-2.0](LICENSE)

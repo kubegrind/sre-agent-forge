@@ -17,7 +17,8 @@ def repo(tmp_path):
     ignore = shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".ruff_cache")
     for name in (".claude/agents", "docs", "mcp", "skills"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=ignore)
-    shutil.copy(ROOT / "README.md", tmp_path)
+    for name in ("README.md", "LICENSE"):
+        shutil.copy(ROOT / name, tmp_path)
     return tmp_path
 
 
