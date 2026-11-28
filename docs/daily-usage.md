@@ -33,6 +33,8 @@ If it doesn't fire and you know which one applies, name it directly: "use the `a
 
 `.claude/agents/kubernetes-troubleshooter.md` is a real subagent, not a skill — invoke it explicitly via the `Agent` tool ("use the kubernetes-troubleshooter agent on this") when you want a full read-investigate-report pass rather than inline guidance. It loads `kubernetes-troubleshooting` itself and hands off to `aws-eks-ecs-ops`/`argo-rollout-strategy` as needed — see `docs/agent-template.md` for the format if you want to build another one.
 
+For live data, configure the MCP servers first (`docs/setup.md`). The agent then uses `kubernetes-mcp` tools and falls back to read-only `kubectl` without them.
+
 ## 4. Running the scripts directly
 
 Six skills ship a small stdlib-only Python script for math you don't want re-derived by hand each time. Run them straight from the shell, no dependencies to install:
@@ -82,4 +84,4 @@ python skills/code-review-security-report/scripts/risk_score_aggregator.py findi
 
 ## 6. Keeping it working
 
-Run a repo-wide consistency check periodically (frontmatter matches folder name, no broken cross-links, no missing sections) — ask Claude to "deep dive check the repo" and it'll run the same checks used throughout this repo's history. See `docs/design/skill-and-agent-conventions.md` for the rules a new skill is expected to follow before it gets merged.
+Run a repo-wide consistency check periodically (frontmatter matches folder name, no broken cross-links, no missing sections) — `python scripts/validate_repo.py` covers the structural part and runs in CI; ask Claude to "deep dive check the repo" and it'll run the same checks used throughout this repo's history. See `docs/design/skill-and-agent-conventions.md` for the rules a new skill is expected to follow before it gets merged.

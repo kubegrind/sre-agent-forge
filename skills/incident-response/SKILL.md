@@ -58,6 +58,7 @@ This skill is the general triage-mitigate-postmortem framework, cloud-agnostic. 
 During a live incident, keep responses short and action oriented, one clear next step at a time, not a wall of analysis. For a postmortem, use the full structure above as a markdown document.
 
 ## Reference Material
+- Live evidence, when configured: `kubernetes-mcp` (workloads), `grafana` (metrics, logs, alerts), `argocd` and `github` (what changed). See `mcp/catalog/README.md`. All are read-only; mitigation still needs a human.
 - [Google SRE Book — Managing Incidents](https://sre.google/sre-book/managing-incidents/) and [Postmortem Culture](https://sre.google/sre-book/postmortem-culture/) — official Google publication, the blameless-postmortem framing this skill follows.
 
 ## Notes

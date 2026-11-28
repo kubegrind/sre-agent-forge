@@ -39,6 +39,7 @@ Use this skill to design the runtime masking pipeline itself — not to review c
 - Pattern generalized from Tracer-Cloud/opensre's reversible identifier masking feature (redacts pod/cluster/account IDs before external LLM calls, restores them in the response).
 
 ## Notes
+- The `kubernetes-mcp` server redacts common credential shapes but does not mask identifiers such as pod names and IP addresses. It does not replace this pipeline.
 - Regex-only masking is brittle against structured sources — pair it with field-aware masking whenever the source is JSON/structured, and reserve regex for genuinely free-text fields (log messages, stack traces).
 - Deterministic per-session tokenization, not random-per-call — if the same pod name maps to a different token each time it appears, cross-referencing breaks and the model's reasoning degrades.
 - Masking is not a substitute for a data processing agreement with the LLM provider in a regulated environment — it reduces exposure, it doesn't replace the contractual/compliance coverage that's still required.

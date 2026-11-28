@@ -8,8 +8,9 @@ Claude skills, MCP servers, and AI agents built for real DevOps and SRE work. Th
 sre-agent-forge/
   skills/          Claude skills, one folder per skill, each with a SKILL.md
   .claude/agents/  Invocable Claude Code subagents (thin orchestrators over skills/)
-  mcp/             MCP servers for internal tools and cloud APIs
+  mcp/             MCP catalog, example configs, custom servers
   agents/          Narrative agent workflow docs, may compose multiple .claude/agents/*.md
+  scripts/         Repository validation, run in CI
   docs/            Architecture notes, setup guides, skill/agent templates
 ```
 
@@ -19,7 +20,13 @@ Each skill lives in its own folder under `skills/` with a `SKILL.md` describing 
 
 ## MCP Servers
 
-Each server is a standalone project under `mcp/` with its own dependencies and README. Servers follow the FastMCP pattern used in `kubegrind/aol-mcp-server`.
+Skills provide operational knowledge, MCP servers provide access to live systems, and agents orchestrate both. Official servers come first; custom ones fill named gaps.
+
+- `mcp/catalog/` documents GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify and Kubernetes integrations
+- `mcp/custom/kubernetes-mcp/` is a working read-only Kubernetes server and the reference for new ones
+- `mcp/configs/` holds a read-only example configuration
+
+See `mcp/README.md` to start and `docs/architecture.md` for the design. Everything is read-only by default; production changes need explicit human confirmation.
 
 ## Agents
 

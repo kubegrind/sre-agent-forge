@@ -52,6 +52,7 @@ Use this skill for anything involving ArgoCD application sync state or Argo Roll
 State whether the issue is a sync problem, a health check problem, or a rollout strategy problem, these have different fixes. Give the exact argocd or kubectl command to confirm root cause, then the manifest or Application spec change needed.
 
 ## Reference Material
+- The `argocd` MCP server (read-only mode) reports application sync and health state; see `mcp/catalog/argocd.md`. Argo Rollouts resources are not covered by `kubernetes-mcp`.
 - Official docs: [Argo CD Documentation](https://argo-cd.readthedocs.io/) (sync policy, health checks, app-of-apps), [Argo Rollouts Documentation](https://argo-rollouts.readthedocs.io/) (canary/blue-green strategy, analysis templates) — authoritative for current CRD fields, which both projects evolve across releases.
 
 ## Notes

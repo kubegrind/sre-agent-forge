@@ -17,6 +17,8 @@ Live subagents:
 - `security-auditor` (`.claude/agents/security-auditor.md`) — orchestrates a full-codebase security audit across `code-review-security-auth`/`-data`/`-llm`/`-resilience` and assembles the executive report via `code-review-security-report`
 - `log-triage-agent` (`.claude/agents/log-triage-agent.md`) — pulls logs/metrics/traces across services for a reported symptom and summarizes a cited root-cause hypothesis, masking sensitive identifiers via `llm-data-masking` when forwarding data to an external LLM, checking `runbook-automation` for a matching runbook, and handing off to `incident-responder`/`kubernetes-troubleshooter` when live mitigation or a workload fix is needed
 
+Each agent file lists its MCP servers, tools, permissions and escalation conditions. Setup is in `mcp/README.md`.
+
 ## Planned agents
 - deployment-agent, checks ArgoCD sync status then reports drift
 - cost-audit-agent, scans AWS spend weekly and flags anomalies

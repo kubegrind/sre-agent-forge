@@ -52,6 +52,20 @@ Use this skill to work through a Kubernetes problem systematically instead of gu
    - `kubectl rollout status deployment/<name>` and `kubectl rollout history`
    - Check readiness and liveness probe configuration, a bad probe is the most common stuck-rollout cause
 
+## MCP Tools
+
+When the `kubernetes-mcp` server is configured, prefer its read-only tools for evidence. The steps above still decide what to look at.
+
+| Step | Tool |
+|---|---|
+| Blast radius | `list_namespaces`, `list_pods` |
+| Pod-level triage | `describe_pod`, `get_pod_events`, `get_pod_logs` (`previous=true` for crash loops) |
+| Networking | `get_service_endpoints` |
+| Node and resource pressure | `get_node_health`, `get_resource_usage` |
+| Rollouts | `get_deployment_status`, `get_rollout_status` |
+
+NetworkPolicy, RBAC (`kubectl auth can-i`), PVC and CoreDNS checks have no tool; use read-only `kubectl`. Setup: `mcp/custom/kubernetes-mcp/README.md`.
+
 ## Output Format
 
 State the root cause plainly first, then the fix. Give the exact kubectl command or manifest change needed. If multiple causes are possible, list them ranked by likelihood with the command that would confirm or rule out each one.

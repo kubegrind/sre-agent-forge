@@ -65,6 +65,7 @@ Use this skill to review Terraform or Terragrunt code before it gets applied, es
 List findings grouped by state safety, IAM, networking, and module design. For each finding give severity, exact file and resource block, and the fixed HCL snippet. Call out anything that would cause a destructive change explicitly, before anything else.
 
 ## Reference Material
+- The `terraform` MCP server looks up current provider and module documentation; see `mcp/catalog/terraform.md`.
 - Official docs: [Terraform Language Documentation](https://developer.hashicorp.com/terraform/language) (HashiCorp), [OpenTofu Language Documentation](https://opentofu.org/docs/language/) — authoritative for current provider/resource/state semantics, which change across major versions.
 - terraform-authoring (this repo) — module scaffolding, testing, and CI/CD setup for new work, complementary to this skill's review focus.
 

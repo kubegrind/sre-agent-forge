@@ -34,6 +34,10 @@ When a skill is built from an external source repo (`aws/agent-toolkit-for-aws`,
 
 `create-skill` and `create-custom-agent` exist specifically to bake the above rules into the scaffolding step (overlap check, both-direction cross-links, index update, single provenance note) rather than relying on a manual audit to catch drift after the fact. If a new convention gets established here, update those two skills to enforce it too.
 
+## MCP: official first, read-only, named tools
+
+Use a vendor's official MCP server when one exists; build a custom server only for a gap written down in its catalog entry. Don't call a community server official. Agents name each read tool in `tools:` instead of using wildcards. Write capabilities, if ever added, go in a separate server with separate credentials. `scripts/validate_repo.py` enforces the structural parts.
+
 ## What's deliberately not built yet
 
-No `.github/workflows/` exist in this repo, so anything requiring live CI (PR-triage bots, scheduled health-check agents, `authoring-github-workflows`-style YAML safety skills) has been evaluated and explicitly deferred — see `dotnet/skills`' `docs/design/pr-triage-workflows.md` and `docs/agentic-workflows.md` for what that looks like once this repo has CI to automate around. Revisit when CI exists, not before.
+Validation CI now exists (`.github/workflows/ci.yml`). PR-triage bots, scheduled health-check agents and `authoring-github-workflows`-style YAML safety skills remain deferred — see `dotnet/skills`' `docs/design/pr-triage-workflows.md` and `docs/agentic-workflows.md` for what those look like.

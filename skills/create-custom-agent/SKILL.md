@@ -59,5 +59,6 @@ Use this skill to scaffold a new Claude Code subagent correctly — the invocabl
 - `agents/README.md` — live index and the agents-vs-workflow-docs distinction
 
 ## Notes
+- If the agent uses MCP, list each tool by full name in `tools` (`mcp__<server>__<tool>`, no wildcards), list only read tools, and add the `MCP Servers`, `Permissions` and `Escalation` sections from `docs/agent-template.md`. `scripts/validate_repo.py` checks this.
 - Don't create an agent that just re-describes a single skill with no added guardrail or tool restriction — that's a skill wearing an agent costume, use create-skill instead.
 - If the agent needs to hand off to another skill or agent mid-task (e.g. root cause turns out to be a different domain), say so explicitly in Workflow rather than leaving the boundary implicit.

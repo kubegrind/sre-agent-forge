@@ -1,0 +1,65 @@
+# Idle pod that an MCP client enters with `kubectl exec -i`. The server speaks stdio only, so
+# there is no network listener to protect; access is controlled by RBAC on pods/exec here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubernetes-mcp
+  namespace: kubernetes-mcp
+  labels:
+    app.kubernetes.io/name: kubernetes-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kubernetes-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kubernetes-mcp
+    spec:
+      serviceAccountName: kubernetes-mcp
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kubernetes-mcp
+          # Replace with your registry and an immutable tag or digest.
+          image: kubernetes-mcp:0.1.0
+          command:
+            - python
+            - -c
+            - "import signal, sys; signal.signal(signal.SIGTERM, lambda *_: sys.exit(0)); signal.pause()"
+          env:
+            - name: KUBERNETES_MCP_AUTH_MODE
+              value: in-cluster
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kubernetes-mcp-deny-ingress
+  namespace: kubernetes-mcp
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]

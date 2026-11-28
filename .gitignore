@@ -2,6 +2,9 @@
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
+.ruff_cache/
+dist/
 venv/
 *.egg-info/
 
@@ -16,6 +19,10 @@ npm-debug.log
 *.pem
 credentials.json
 secrets/
+*.kubeconfig
+kubeconfig
+.kube/
+.mcp.json
 
 # OS
 .DS_Store
