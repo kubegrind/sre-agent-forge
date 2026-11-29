@@ -37,12 +37,12 @@ New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.claude\skills" -Target 
 Keep the server names from the example; agents refer to tools as `mcp__<server>__<tool>`. Permissions for each server are in the [catalog](../mcp/catalog/README.md). Running, testing and deploying the Kubernetes server is in its [README](../mcp/custom/kubernetes-mcp/README.md).
 
 ## Windows
-`.claude/skills` is a symlink. If Git wrote it as a text file, enable Developer Mode and run:
+`.claude/skills` is a symlink. If Git wrote it as a text file, Claude Code finds no skills. Run:
 
 ```powershell
-git config core.symlinks true
-Remove-Item .claude/skills
-git checkout -- .claude/skills
+powershell -ExecutionPolicy Bypass -File scripts/fix-skills-link.ps1
 ```
+
+It needs Developer Mode, and tells you if that is off.
 
 If `UV_PYTHON` is set, `uv pip install` writes to that interpreter. Use `uv sync` and `uv run`, which use the project's own environment.
