@@ -28,6 +28,12 @@ AWS, built from aws/agent-toolkit-for-aws
 - aws-incident-response, cross-service AWS incident triage via CloudTrail/Config/CloudWatch
 - aws-iam-security-review, IAM policy review, least privilege, account security guardrails
 
+Azure, custom
+- azure-incident-response, cross-service Azure incident evidence via Resource Health, Azure Monitor, activity log and deployments
+- azure-rbac-review, Azure role assignments, managed identities, least privilege, authorization failures
+
+Azure, official from microsoft/azure-skills: 18 skills installed by `scripts/install_azure_skills.py`, listed in `docs/azure.md`
+
 .NET, ops-relevant subset built from dotnet/skills
 - dotnet-diagnostics, runtime performance investigation, dotnet-trace/dump/counters/gcdump, CPU/memory/hang/GC
 - dotnet-build-diagnostics, MSBuild failures and slow builds, binlog analysis

@@ -1,0 +1,37 @@
+{
+  "mcpServers": {
+    "azure-arm": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@azure/mcp@3.0.0",
+        "server",
+        "start",
+        "--read-only",
+        "--tool",
+        "arm_execute_query",
+        "--tool",
+        "arm_validate_query",
+        "--tool",
+        "arm_get_resource",
+        "--tool",
+        "arm_get_deployment_status",
+        "--tool",
+        "arm_query_costs",
+        "--tool",
+        "arm_query_aks_costs",
+        "--tool",
+        "arm_get_retail_prices",
+        "--tool",
+        "arm_whatif_deployment",
+        "--tool",
+        "arm_get_resource_type_schema"
+      ],
+      "env": {
+        "AZURE_TOKEN_CREDENTIALS": "${AZURE_TOKEN_CREDENTIALS:-AzureCliCredential}",
+        "AZURE_MCP_COLLECT_TELEMETRY": "false"
+      }
+    }
+  }
+}

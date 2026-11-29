@@ -1,8 +1,9 @@
 # MCP Catalog
 
 Integrations for this repo. Upstream repositories, versions and read-only options were checked on
-2026-11-29; recheck before upgrading. Entries were verified against upstream documentation, and the
-third-party servers were not run against live accounts.
+2026-11-29; recheck before upgrading. Entries were verified against upstream documentation. The
+Azure, AKS and Azure DevOps servers were started to list their tools. No tool was called against a live
+account.
 
 | Integration | Publisher | Status | In example config | Entry |
 |---|---|---|---|---|
@@ -14,6 +15,12 @@ third-party servers were not run against live accounts.
 | Docker | Docker | Official; no local-engine inspection | No | [docker.md](docker.md) |
 | Cloudflare | Cloudflare | Official | Documentation server only | [cloudflare.md](cloudflare.md) |
 | Coolify | coollabs | Official, built in | Yes, `read` token | [coolify.md](coolify.md) |
+| Azure | Microsoft | Official | [Yes](../configs/azure-mcp.example.json), read-only allowlist | [azure.md](azure.md) |
+| Azure Kubernetes Service | Microsoft | Official | [Yes](../configs/azure-aks-mcp.example.json), read-only components | [azure-aks.md](azure-aks.md) |
+| Azure Resource Manager | Microsoft | Official, preview | [Opt-in](../configs/azure-arm-mcp.example.json), read tools | [azure-resource-manager.md](azure-resource-manager.md) |
+| Azure Monitor | Microsoft | Official | Through Azure | [azure-monitor.md](azure-monitor.md) |
+| Azure DevOps | Microsoft | Official | [Yes](../configs/azure-devops-mcp.example.json), no read-only switch | [azure-devops.md](azure-devops.md) |
+| Microsoft Foundry | Microsoft | Official, preview | No | [microsoft-foundry.md](microsoft-foundry.md) |
 | Kubernetes | This repo | Custom, implemented | Yes | [kubernetes.md](kubernetes.md) |
 | SSH fleet | This repo | Custom, planned | No | [ssh-fleet.md](ssh-fleet.md) |
 | Kubegrind infrastructure | This repo | Custom, planned | No | [kubegrind.md](kubegrind.md) |

@@ -20,6 +20,7 @@ Find what changed and where the fault started, using evidence from several AWS s
 - Writing the final postmortem document, or the incident isn't AWS-specific (spans a non-AWS pipeline/vendor too), use incident-response for that framework — this skill feeds it the "what changed" evidence
 - Pulled logs/CloudTrail/CloudWatch data is being forwarded to an external LLM for reasoning and needs redaction first, use llm-data-masking to design that pipeline
 - Authoring or fixing a runbook for this failure mode so it's automatically matchable next time, use runbook-automation
+- The evidence is in Azure, use azure-incident-response
 
 ## Steps
 

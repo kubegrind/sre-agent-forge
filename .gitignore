@@ -43,3 +43,23 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Official Azure skills, installed by scripts/install_azure_skills.py
+/skills/aks-cost-optimization/
+/skills/aks-known-issues/
+/skills/aks-troubleshooting/
+/skills/assess-observability-health/
+/skills/azure-advisor/
+/skills/azure-advisor-cost-optimization/
+/skills/azure-compliance/
+/skills/azure-diagnostics/
+/skills/azure-enterprise-infra-planner/
+/skills/azure-kubernetes/
+/skills/azure-kusto/
+/skills/azure-quotas/
+/skills/azure-reliability/
+/skills/azure-resource-lookup/
+/skills/cost-analysis/
+/skills/cost-estimation/
+/skills/cost-optimization/
+/skills/verify-observability-fix/

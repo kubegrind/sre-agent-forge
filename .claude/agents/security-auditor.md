@@ -34,7 +34,7 @@ If a server is not configured, say so and use read-only commands or pasted evide
 A fine-grained GitHub token with read access to contents and to the three alert types, on the audited repository only.
 
 ## Escalation
-Tell the user immediately, before finishing the audit, about a live exposed credential, an actively exploitable critical flaw, or signs of compromise. Do not test a credential. Cluster checks go to `kubernetes-troubleshooter`.
+Tell the user immediately, before finishing the audit, about a live exposed credential, an actively exploitable critical flaw, or signs of compromise. Do not test a credential. Cluster checks go to `kubernetes-troubleshooter`, Azure configuration to `azure-security-auditor`.
 
 ## Output Format
 The full `code-review-security-report` executive report structure: executive summary, severity-tiered findings (Critical/High/Medium/Low), compliance checklist (OWASP Top 10, and PCI DSS/GDPR/SOC 2 if applicable), secure code examples per vulnerability class, and a summary risk score with the top fixes that reduce risk fastest.

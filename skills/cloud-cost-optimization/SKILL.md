@@ -18,6 +18,7 @@ Reduce the cost of infrastructure that is already chosen and running.
 - LLM/AI API spend specifically, use llm-cost-optimizer instead
 - Initial service selection for new infrastructure (which compute/database service to use), use aws-iac-cdk-cloudformation or terraform-authoring instead — this skill optimizes cost on infrastructure already chosen and running
 - GitHub Actions CI minutes/billing, use github-actions-efficiency instead
+- Azure-specific spend queries, use Microsoft's cost-analysis and cost-optimization (see docs/azure.md)
 
 ## Steps
 

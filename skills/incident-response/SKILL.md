@@ -21,6 +21,7 @@ Run a live production incident and write it up afterward.
 - This is a planned, deliberate failure-injection exercise rather than an unplanned incident, use chaos-engineering instead
 - Authoring or fixing a runbook so an agent can automatically match and follow it next time, use runbook-automation — this skill consults a runbook once matched, that skill covers making one matchable and safe-to-automate in the first place
 - Raw logs/traces are being forwarded to an external LLM for reasoning and need redaction first, use llm-data-masking to design that pipeline
+- The incident is in Azure and needs Resource Health, Azure Monitor and activity log evidence, use azure-incident-response for that step
 
 ## Steps
 

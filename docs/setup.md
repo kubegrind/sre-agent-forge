@@ -36,6 +36,9 @@ New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.claude\skills" -Target 
 
 Keep the server names from the example; agents refer to tools as `mcp__<server>__<tool>`. Permissions for each server are in the [catalog](../mcp/catalog/README.md). Running, testing and deploying the Kubernetes server is in its [README](../mcp/custom/kubernetes-mcp/README.md).
 
+## Azure
+Official Azure servers and skills need a few more steps: see [azure.md](azure.md).
+
 ## Windows
 `.claude/skills` is a symlink. If Git wrote it as a text file, Claude Code finds no skills. Run:
 

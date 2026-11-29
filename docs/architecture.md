@@ -20,7 +20,7 @@ flowchart TD
 | Agent | Named orchestrator with a tool list, workflow, boundaries and output format | `.claude/agents/` |
 | MCP server | Access to a live system through a small set of tools | `mcp/` |
 
-An agent references skills instead of repeating them. Cloud-specific skills sit under generic ones: `kubernetes-troubleshooting` owns the method, `aws-eks-ecs-ops` owns the AWS detail.
+An agent references skills instead of repeating them. Cloud-specific skills sit under generic ones: `kubernetes-troubleshooting` owns the method, `aws-eks-ecs-ops` owns the AWS detail. Official Azure skills are installed from a pinned Microsoft commit instead of being copied here; see [azure.md](azure.md).
 
 Official MCP servers are preferred. A custom server fills a gap recorded in the [catalog](../mcp/catalog/README.md).
 
@@ -29,10 +29,13 @@ Official MCP servers are preferred. A custom server fills a gap recorded in the 
 | Agent | MCP servers |
 |---|---|
 | `kubernetes-troubleshooter` | `kubernetes-mcp`, `argocd` |
-| `incident-responder` | `kubernetes-mcp`, `grafana`, `argocd`, `github`, `aws-mcp` |
+| `incident-responder` | `kubernetes-mcp`, `grafana`, `argocd`, `github`, `aws-mcp`, `azure`, `azure-arm`, `azure-devops` |
 | `log-triage-agent` | `kubernetes-mcp`, `grafana`, `aws-mcp` |
 | `terraform-engineer` | `terraform`, `github`, `aws-mcp` |
 | `security-auditor` | `github` |
+| `azure-sre`, `azure-cost-optimizer`, `azure-security-auditor` | `azure`, `azure-arm`, `microsoft-learn` |
+| `azure-kubernetes-troubleshooter` | `kubernetes-mcp`, `aks-mcp`, `azure`, `azure-arm`, `microsoft-learn` |
+| `azure-infrastructure-engineer` | `azure`, `azure-arm`, `azure-devops`, `microsoft-learn` |
 
 ## Kubernetes request path
 

@@ -4,20 +4,27 @@ import shutil
 from pathlib import Path
 
 import pytest
+from install_azure_skills import load_lock
 from validate_repo import validate
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT = ".claude/agents/kubernetes-troubleshooter.md"
 SKILL = "skills/incident-response/SKILL.md"
 CONFIG = "mcp/configs/claude-code.example.json"
+AZURE = "mcp/configs/azure-mcp.example.json"
+SRE = ".claude/agents/azure-sre.md"
+AKS = ".claude/agents/azure-kubernetes-troubleshooter.md"
 
 
 @pytest.fixture
 def repo(tmp_path):
     ignore = shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".ruff_cache")
+    vendor = load_lock()["skills"]
     for name in (".claude/agents", "docs", "mcp", "skills"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=ignore)
-    for name in ("README.md", "LICENSE"):
+    for name in vendor:
+        shutil.rmtree(tmp_path / "skills" / name, ignore_errors=True)
+    for name in ("README.md", "LICENSE", ".gitignore"):
         shutil.copy(ROOT / name, tmp_path)
     return tmp_path
 
@@ -43,10 +50,28 @@ def test_repository_is_valid(repo):
         ("mcp/catalog/github.md", "## Security", "## Other", "Security"),
         ("mcp/catalog/github.md", "`incident-responder`", "`nobody`", "unknown 'nobody'"),
         ("mcp/README.md", "catalog/ssh-fleet.md)", "catalog/none.md)", "broken link"),
+        (
+            SRE,
+            "'mcp__azure__group_list'",
+            "'mcp__azure__keyvault_secret_get'",
+            "can return secrets",
+        ),
+        (SRE, "'mcp__azure__group_list'", "'mcp__azure__redis_list'", "--tool allowlist"),
+        (AKS, "'mcp__aks-mcp__aks_detector'", "'mcp__aks-mcp__call_kubectl'", "can return secrets"),
+        (SRE, "- `azure-diagnostics`", "- `azure-deploy`", "unknown skill 'azure-deploy'"),
+        (AZURE, '"--read-only"', '"--debug"', "must use --read-only"),
+        (AZURE, '"--disable-proxy-tools"', '"--debug"', "must use --disable-proxy-tools"),
+        (AZURE, '"group_list"', '"keyvault_secret_get"', "can return secrets"),
+        ("mcp/configs/azure-aks-mcp.example.json", "readonly", "admin", "access-level readonly"),
+        ("mcp/configs/azure-devops-mcp.example.json", "mcp@2.11.0", "mcp@latest", "pin a version"),
+        ("mcp/configs/azure-environment.example", "AKS_MCP_PATH=", "AKS_MCP_PATH=x", "no value"),
+        ("skills/azure-skills.lock.json", '"commit": "', '"commit": "x', "full SHA"),
+        (".gitignore", "/skills/azure-kusto/", "", "/skills/azure-kusto/ is missing"),
+        ("docs/azure.md", "| `azure-kusto` |", "| x |", "azure-kusto is not listed"),
         (CONFIG, "Bearer ${GITHUB_PAT}", "Bearer abc", "variable reference"),
         (CONFIG, "argocd-mcp@0.9.0", "argocd-mcp@latest", "pin a version"),
         ("mcp/configs/env.example", "GITHUB_PAT=", "GITHUB_PAT=abc", "must have no value"),
-        ("mcp/configs/env.example", "GRAFANA_URL=", "OTHER_URL=", "not in env.example"),
+        ("mcp/configs/env.example", "GRAFANA_URL=", "OTHER_URL=", "not in an environment example"),
     ],
 )
 def test_breakage_is_reported(repo, path, old, new, expected):
@@ -55,3 +80,14 @@ def test_breakage_is_reported(repo, path, old, new, expected):
     assert old in text
     file.write_text(text.replace(old, new), encoding="utf-8")
     assert any(expected in error for error in validate(repo))
+
+
+def test_reserved_skill_name_is_reported(repo):
+    (repo / "skills/azure-kusto").mkdir()
+    assert any("reserved" in error for error in validate(repo))
+
+
+def test_investigation_agents_have_no_shell():
+    for path in (ROOT / ".claude/agents").glob("azure-*.md"):
+        text = path.read_text(encoding="utf-8")
+        assert ("'Bash'" in text) == (path.stem == "azure-infrastructure-engineer")

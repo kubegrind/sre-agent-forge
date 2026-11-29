@@ -1,0 +1,13 @@
+# Azure variables for the azure-*.example.json configurations. See docs/azure.md.
+# Sign in with `az login` first. No secret belongs in this file.
+
+# One credential type. AzureCliCredential on a workstation, ManagedIdentityCredential on an Azure host.
+AZURE_TOKEN_CREDENTIALS=
+AZURE_TENANT_ID=
+AZURE_SUBSCRIPTION_ID=
+
+# Absolute path to the verified aks-mcp binary
+AKS_MCP_PATH=
+
+# Azure DevOps organization name
+AZURE_DEVOPS_ORG=

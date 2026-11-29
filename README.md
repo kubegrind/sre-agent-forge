@@ -1,6 +1,6 @@
 # SRE Agent Forge
 
-Claude Code agents, skills and MCP integrations for SRE and platform work: Kubernetes, Terraform, Argo CD, AWS, incident response and code review.
+Claude Code agents, skills and MCP integrations for SRE and platform work: Kubernetes, Terraform, Argo CD, AWS, Azure, incident response and code review.
 
 - **Agents** run an investigation with a fixed workflow, tool list and output format.
 - **Skills** hold the operational knowledge agents and Claude use.
@@ -35,6 +35,11 @@ To give agents live access, [configure the MCP servers](docs/setup.md#mcp-server
 | `log-triage-agent` | Root-cause hypothesis from logs, metrics and traces |
 | `terraform-engineer` | Reviewing or scaffolding Terraform/OpenTofu |
 | `security-auditor` | Full security audit of a codebase |
+| `azure-sre` | Azure resource health and reliability |
+| `azure-kubernetes-troubleshooter` | AKS, from pods to Azure dependencies |
+| `azure-infrastructure-engineer` | Azure Terraform and Bicep design and review |
+| `azure-cost-optimizer` | Azure spend and savings |
+| `azure-security-auditor` | Azure access, exposure and configuration |
 
 ## Skills
 
@@ -42,7 +47,7 @@ The full list is in [skills/README.md](skills/README.md).
 
 ## MCP integrations
 
-GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify and a custom read-only [Kubernetes server](mcp/custom/kubernetes-mcp/README.md). See the [catalog](mcp/catalog/README.md).
+GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify, Microsoft's Azure, AKS and Azure DevOps servers, and a custom read-only [Kubernetes server](mcp/custom/kubernetes-mcp/README.md). See the [catalog](mcp/catalog/README.md). Azure setup and skills are in [docs/azure.md](docs/azure.md).
 
 ## Layout
 

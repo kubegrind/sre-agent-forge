@@ -33,8 +33,14 @@ jobs:
           version: ${{ env.UV_VERSION }}
       - name: Validate structure
         run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/validate_repo.py
-      - name: Test the validator
+      - name: Test the scripts
         run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
+      - name: Install the official Azure skills and verify them
+        run: |
+          uv run --no-project --python 3.13 python scripts/install_azure_skills.py
+          uv run --no-project --python 3.13 python scripts/install_azure_skills.py --check
+          test -z "$(git status --porcelain)"
+          uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/validate_repo.py
       - name: Lint Python scripts
         run: |
           uvx ruff@0.17.6 check scripts skills
@@ -97,6 +103,35 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+
+  azure-servers:
+    name: Official Azure MCP servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AKS_MCP_VERSION: v0.0.22
+      AKS_MCP_SHA256: 6ff6984bcb69bcef48c8cb9fd91575664da28f54846874df8c18cc2daf32822a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Check Azure MCP tools, without signing in
+        run: uv run --no-project --python 3.13 python scripts/check_mcp_tools.py azure
+      - name: Check Azure DevOps MCP tools
+        run: uv run --no-project --python 3.13 python scripts/check_mcp_tools.py azure-devops
+      - name: Check AKS MCP tools
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/aks-mcp" \
+            "https://github.com/Azure/aks-mcp/releases/download/${AKS_MCP_VERSION}/aks-mcp-linux-amd64"
+          echo "${AKS_MCP_SHA256}  $RUNNER_TEMP/aks-mcp" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/aks-mcp"
+          AKS_MCP_PATH="$RUNNER_TEMP/aks-mcp" uv run --no-project --python 3.13 python scripts/check_mcp_tools.py aks-mcp
 
   secrets:
     name: Secret scan

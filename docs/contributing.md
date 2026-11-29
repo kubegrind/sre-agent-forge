@@ -11,7 +11,7 @@
 
 **Agents.** Write an agent only for a restricted tool list, a workflow across skills, or an enforced output format; otherwise write a skill. List each agent in the root README. Format: [agent-template.md](agent-template.md).
 
-**MCP.** Use the vendor's official server when one exists, and do not call a community server official. Add a catalog entry first. A custom server goes in `mcp/custom/<name>-mcp/`, modeled on `kubernetes-mcp`, with a README, lock file, tests and least-privilege permissions.
+**MCP.** Use the vendor's official server when one exists, and do not call a community server official. Add a catalog entry first. Vendor skills are installed from a pinned commit, not copied. A custom server goes in `mcp/custom/<name>-mcp/`, modeled on `kubernetes-mcp`, with a README, lock file, tests and least-privilege permissions.
 
 **Code.** Comment only on what the code cannot say: constraints, security decisions, surprising behavior. Skill scripts use the standard library only.
 
@@ -20,6 +20,7 @@
 ```bash
 uv run --no-project --with pyyaml==6.0.4 python scripts/validate_repo.py
 uv run --no-project --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
+uv run --no-project python scripts/check_mcp_tools.py azure
 uvx ruff@0.17.6 check scripts skills
 uvx ruff@0.17.6 format --check scripts skills
 

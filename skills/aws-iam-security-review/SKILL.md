@@ -17,6 +17,7 @@ IAM policy authoring and review, plus account-level guardrail checks.
 - Runtime failure that looks like a permissions error but isn't a full audit request (e.g. a pod's IRSA role is missing one permission), fix inline in aws-eks-ecs-ops instead and only escalate here for a broader review
 - Active incident investigation involving a suspected compromise, start in aws-incident-response for triage, use this skill for the permissions-specific deep dive
 - Network reachability/security group/NACL review rather than identity and permissions, use cloud-networking instead — the two are different layers, review both on a full security pass
+- Azure role assignments and identities, use azure-rbac-review
 
 ## Steps
 

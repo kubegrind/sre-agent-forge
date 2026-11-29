@@ -20,6 +20,7 @@ Work through a Kubernetes problem in a fixed order.
 - On EKS, once triage points to an AWS-managed cause (VPC CNI ENI exhaustion, IRSA role, Fargate profile, Cluster Autoscaler/Karpenter, ALB/NLB target health), switch to aws-eks-ecs-ops for the AWS-specific fix
 - Whole-cluster or multi-service outage needing a formal incident timeline/postmortem, use incident-response alongside this skill
 - Building a Kubernetes Operator/CRD/reconcile loop, use kubernetes-operator instead; authoring or optimizing the Helm chart itself, use helm-chart-builder instead — this skill is for troubleshooting already-running workloads
+- The cluster is AKS and the cause is on the Azure side, use Microsoft's aks-troubleshooting (see docs/azure.md); Azure authorization failures, use azure-rbac-review
 
 ## Steps
 

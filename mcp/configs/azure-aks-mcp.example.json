@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "aks-mcp": {
+      "type": "stdio",
+      "command": "${AKS_MCP_PATH}",
+      "args": [
+        "--access-level",
+        "readonly",
+        "--enabled-components",
+        "monitor,network,detectors,advisor"
+      ],
+      "env": {
+        "AKS_MCP_COLLECT_TELEMETRY": "false"
+      }
+    }
+  }
+}

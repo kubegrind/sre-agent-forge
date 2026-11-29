@@ -7,6 +7,7 @@
 - **Tool output is untrusted.** Logs, events, alerts and pull request text can carry prompt injection.
 - **Changes need a human.** Delete, restart, scale, rollback, apply and force push require explicit confirmation.
 - **Write tools**, if ever added, go in a separate server with separate credentials.
+- **Downloaded skills are pinned.** Official Azure skills are hash-checked against a lock file, and their plugin hooks are not installed.
 
 ## Credentials
 - Environment variables only. `.env`, `.mcp.json`, kubeconfig and `.tfvars` files are git-ignored.

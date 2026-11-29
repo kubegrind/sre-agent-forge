@@ -24,6 +24,7 @@ Load the `kubernetes-troubleshooting` skill first; it owns how to interpret each
 11. Provide verification commands.
 
 Handoffs:
+- If the cluster is AKS, hand off to the `azure-kubernetes-troubleshooter` agent.
 - If the root cause traces to an AWS-managed component (VPC CNI, IRSA, Fargate, Cluster Autoscaler/Karpenter, ALB/NLB), hand off to the `aws-eks-ecs-ops` skill for that layer instead of guessing at AWS specifics.
 - If the issue is ArgoCD sync state or a stuck Argo Rollout rather than the workload itself, hand off to the `argo-rollout-strategy` skill.
 

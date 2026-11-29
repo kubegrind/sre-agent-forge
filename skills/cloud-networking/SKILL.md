@@ -18,6 +18,7 @@ Network topology design and connectivity troubleshooting at the VPC, routing and
 - Connectivity issue is between a container/pod and its target group or between pods in a cluster, use aws-eks-ecs-ops or kubernetes-troubleshooting instead — those own the workload-layer networking
 - The question is about IAM/resource-level access control rather than network reachability, use aws-iam-security-review instead
 - Provisioning the network as code (writing the actual Terraform/CDK), use terraform-authoring or aws-iac-cdk-cloudformation for the IaC itself — this skill covers the design and troubleshooting
+- Azure role or identity problems rather than reachability, use azure-rbac-review
 
 ## Steps
 
