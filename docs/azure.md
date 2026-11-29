@@ -31,7 +31,7 @@ Requirements: [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cl
 1. Install the official skills:
 
    ```bash
-   python scripts/install_azure_skills.py
+   python scripts/install_skills.py --group azure
    ```
 
 2. Sign in. Use an account with only the roles below:
@@ -100,7 +100,7 @@ What-if is optional and needs a custom role with `Microsoft.Resources/deployment
 
 ## Official skills
 
-From [microsoft/azure-skills](https://github.com/microsoft/azure-skills) at commit `784702099804`, MIT, unmodified. `skills/azure-skills.lock.json` pins the commit and a hash of each skill. The installed folders are git-ignored and include Microsoft's license.
+From [microsoft/azure-skills](https://github.com/microsoft/azure-skills) at commit `784702099804`, MIT, unmodified. `skills/upstream.lock.json` pins the commit and a hash of each skill. The installed folders are git-ignored and include Microsoft's license. Ten of these skills have high or critical SkillSpector findings with a recorded exception: see [upstream-skills.md](upstream-skills.md#exceptions).
 
 | Skill | Use |
 |---|---|
@@ -135,7 +135,7 @@ Not installed:
 
 At that commit, azure-skills had no skill dedicated to RBAC audits, general networking, Azure DevOps or Terraform review. `azure-rbac-review`, `cloud-networking`, the Azure DevOps server and `terraform-review` cover those. [microsoft/skills](https://github.com/microsoft/skills) is mostly SDK guidance for application developers; its `mcp-builder` skill is useful when writing a custom server.
 
-To update: `python scripts/install_azure_skills.py --relock <commit>`, review the upstream changes, reinstall, and run the checks in [contributing.md](contributing.md).
+To update: see [upstream-skills.md](upstream-skills.md#update).
 
 ## Troubleshooting
 

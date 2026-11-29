@@ -1,0 +1,7 @@
+# Policy for linux-mcp-server. Copy it, list your own hosts, and set LINUX_MCP_POLICY_PATH.
+# The first matching rule applies. A call that matches no rule is denied, including localhost.
+rules:
+  - host: "*.example.com"
+    tools: ["@fixed", "-read_file", "-read_log_file", "-list_files"]
+    all_users: true
+    action: ssh_default

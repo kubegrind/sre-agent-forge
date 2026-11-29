@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "linux-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.13",
+        "--exclude-newer",
+        "2026-11-28T00:00:00Z",
+        "linux-mcp-server==1.8.0"
+      ],
+      "env": {
+        "LINUX_MCP_TRANSPORT": "stdio",
+        "LINUX_MCP_TOOLSET": "fixed",
+        "LINUX_MCP_HOST_MODE": "remote-only",
+        "LINUX_MCP_POLICY_PATH": "${LINUX_MCP_POLICY_PATH:-mcp/configs/linux-mcp-policy.example.yaml}",
+        "LINUX_MCP_USER": "${LINUX_MCP_USER:-sre-readonly}",
+        "LINUX_MCP_VERIFY_HOST_KEYS": "True",
+        "LINUX_MCP_REDACTION__ENABLED": "true",
+        "LINUX_MCP_COMMAND_TIMEOUT": "30",
+        "LINUX_MCP_MAX_FILE_READ_BYTES": "65536"
+      }
+    }
+  }
+}

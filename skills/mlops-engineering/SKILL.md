@@ -17,7 +17,7 @@ Serve, version, monitor and safely update trained models.
 ## When Not to Use
 - The work is model training, feature engineering, or experiment design itself — that's a data science concern, not an ops one
 - The system is an LLM API integration (prompt-based, not a custom-trained model), use llm-cost-optimizer for cost or code-review-security-llm for security instead
-- Generic container/Kubernetes deployment mechanics unrelated to ML specifics, use docker-development/kubernetes-troubleshooting/aws-eks-ecs-ops instead — this skill covers what's different about serving a model, not container basics
+- Generic container/Kubernetes deployment mechanics unrelated to ML specifics, use docker-development/kubernetes-troubleshooting/gpu-kubernetes-troubleshooting/aws-eks-ecs-ops instead — this skill covers what's different about serving a model, not container basics
 
 ## Steps
 

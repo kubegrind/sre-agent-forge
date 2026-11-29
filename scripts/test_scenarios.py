@@ -1,0 +1,115 @@
+"""Offline scenarios: the signals in a guide must classify each piece of evidence, and only that way.
+
+These tests check the guides, not a model's reasoning. They need no host, cluster or AAP.
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+SETS = {
+    path.stem: yaml.safe_load(path.read_text(encoding="utf-8"))
+    for path in sorted((ROOT / "tests/scenarios").glob("*.yaml"))
+}
+CASES = [(area, scenario) for area, data in SETS.items() for scenario in data["scenarios"]]
+REQUIRED = {
+    "linux": {
+        "disk-full",
+        "cpu-saturation",
+        "memory-pressure",
+        "failed-systemd-service",
+        "dns-failure",
+        "network-connectivity",
+        "ssh-authentication",
+    },
+    "ansible": {
+        "undefined-variable",
+        "invalid-module",
+        "failed-task",
+        "non-idempotent",
+        "unsafe-privilege-escalation",
+        "destructive-task",
+        "credential-exposure",
+    },
+    "gpu-kubernetes": {
+        "gpu-unavailable",
+        "node-unhealthy",
+        "gpu-memory-exhaustion",
+        "scheduling-failure",
+        "device-plugin-failure",
+        "gpu-operator-unhealthy",
+        "dcgm-exporter-unavailable",
+        "cuda-compatibility",
+    },
+}
+# Commands that change a host or a cluster. Guides may name some of them as forbidden in the notes.
+MUTATING = re.compile(
+    r"systemctl (?:restart|stop|start|enable|disable|mask)|\bkill\b|\brm -|\bmkfs|\bsudo\b|"
+    r"(?:apt|apt-get|dnf|yum) (?:install|remove|update|upgrade)|sysctl -w|\bmount -|\bfsck\b|"
+    r"kubectl (?:apply|delete|patch|scale|create|edit|drain|cordon|exec|debug|rollout restart)|"
+    r"kubectl get secrets?|nvidia-smi (?:-r|--gpu-reset)"
+)
+
+
+def signals(guide: str) -> list[tuple[list[str], str]]:
+    text = (ROOT / guide).read_text(encoding="utf-8")
+    section = re.search(r"^## Signals\n(.*?)(?=^## )", text, re.M | re.S)[1]
+    rows = []
+    for line in section.splitlines():
+        cells = re.split(r"(?<!\\)\|", line.strip())
+        if len(cells) == 5 and "`" in cells[1]:
+            patterns = re.findall(r"`([^`]+)`", cells[1].replace("\\|", "|"))
+            rows.append((patterns, cells[2].strip()))
+    return rows
+
+
+@pytest.mark.parametrize("area", REQUIRED)
+def test_every_required_scenario_exists(area):
+    assert {scenario["name"] for scenario in SETS[area]["scenarios"]} >= REQUIRED[area]
+
+
+@pytest.mark.parametrize(
+    ("area", "scenario"), CASES, ids=[f"{area}-{scenario['name']}" for area, scenario in CASES]
+)
+def test_evidence_is_classified(area, scenario):
+    found = [
+        cause
+        for patterns, cause in signals(SETS[area]["guide"])
+        if any(re.search(pattern, scenario["evidence"]) for pattern in patterns)
+    ]
+    assert found == scenario["causes"]
+
+
+@pytest.mark.parametrize("area", SETS)
+def test_signals_do_not_match_healthy_output(area):
+    healthy = (
+        "Filesystem Size Used Avail Use% Mounted on\n/dev/sda2 40G 12G 28G 30% /\n"
+        "%Cpu(s):  3.1 us,  0.8 sy,  0.0 ni, 95.9 id\nActive: active (running)\n"
+        "status: NOERROR\n3 received, 0% packet loss\nnvidia.com/gpu:  8\n"
+        "Ready   True   KubeletReady\nnvidia-device-plugin-daemonset-x7k2p 1/1 Running 0\n"
+        "state: ready\nok: [web-1]\nansible_password: {{ vault_password }}\n"
+    )
+    for patterns, cause in signals(SETS[area]["guide"]):
+        for pattern in patterns:
+            assert not re.search(pattern, healthy), (cause, pattern)
+
+
+@pytest.mark.parametrize(
+    "guide", [d["guide"] for d in SETS.values() if d["guide"].startswith("skills/")]
+)
+def test_evidence_commands_are_read_only(guide):
+    text = (ROOT / guide).read_text(encoding="utf-8")
+    section = re.search(r"^## Evidence\n(.*?)(?=^## )", text, re.M | re.S)[1]
+    table = "\n".join(line for line in section.splitlines() if line.startswith("|"))
+    assert "`" in table
+    assert not MUTATING.search(table)
+
+
+def test_mutating_commands_are_recognized():
+    for command in ("systemctl restart x", "kubectl delete pod x", "sudo df", "rm -rf /x"):
+        assert MUTATING.search(command)
+    for command in ("systemctl status x", "kubectl get nodes", "dnf history list"):
+        assert not MUTATING.search(command)

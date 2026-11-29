@@ -1,6 +1,6 @@
 # SSH fleet
 
-**Status:** Custom, planned. Not implemented.
+**Status:** Custom, planned. Not implemented. For read-only host diagnostics over SSH, use Red Hat's server: [linux.md](linux.md).
 
 ## Repository
 None yet. Planned location: `mcp/custom/ssh-fleet-mcp`.

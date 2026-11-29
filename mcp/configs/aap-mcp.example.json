@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "aap-mcp": {
+      "type": "http",
+      "url": "${AAP_MCP_URL:-http://localhost:3000}/mcp/sre_read_only",
+      "headers": {
+        "Authorization": "Bearer ${AAP_READ_TOKEN}"
+      }
+    }
+  }
+}

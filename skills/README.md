@@ -14,6 +14,8 @@ Code review, converted from kubegrind/Claude-Code-Reviewing-Prompts
 
 Infrastructure and platform
 - kubernetes-troubleshooting, pod crashes, scheduling, networking, node pressure, RBAC
+- linux-troubleshooting, CPU, memory, disk, systemd, network, DNS, SSH, packages, kernel, original
+- gpu-kubernetes-troubleshooting, GPU scheduling, device plugin, GPU Operator, DCGM, CUDA compatibility, original
 - terraform-review, state safety, IAM least privilege, plan review, module design
 - terraform-authoring, module scaffolding, testing strategy, state backend and CI/CD setup, built from antonbabenko/terraform-skill
 - argo-rollout-strategy, ArgoCD sync state, blue-green and canary rollouts, selfHeal behavior
@@ -32,7 +34,7 @@ Azure, custom
 - azure-incident-response, cross-service Azure incident evidence via Resource Health, Azure Monitor, activity log and deployments
 - azure-rbac-review, Azure role assignments, managed identities, least privilege, authorization failures
 
-Azure, official from microsoft/azure-skills: 18 skills installed by `scripts/install_azure_skills.py`, listed in `docs/azure.md`
+Upstream, not stored here: 32 skills from Microsoft, NVIDIA, Red Hat and Ansible, installed by `scripts/install_skills.py`, listed in `docs/upstream-skills.md` and `docs/azure.md`
 
 .NET, ops-relevant subset built from dotnet/skills
 - dotnet-diagnostics, runtime performance investigation, dotnet-trace/dump/counters/gcdump, CPU/memory/hang/GC

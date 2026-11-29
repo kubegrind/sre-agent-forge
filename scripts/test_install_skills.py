@@ -1,0 +1,429 @@
+import io
+import json
+import tarfile
+
+import audit_upstream
+import install_skills as installer
+import pytest
+import skill_gate
+
+SKILL = b"---\nname: demo\ndescription: A demo skill.\n---\n\n# Demo\n"
+CLEAN = {"status": "approved", "score": 0, "severity": "LOW", "findings": {}}
+
+
+def archive(*members, links=(), hard_links=()):
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        for name, content in members:
+            info = tarfile.TarInfo(f"repo-abc/{name}")
+            info.size = len(content)
+            tar.addfile(info, io.BytesIO(content))
+        for kind, items in ((tarfile.SYMTYPE, links), (tarfile.LNKTYPE, hard_links)):
+            for name, target in items:
+                info = tarfile.TarInfo(f"repo-abc/{name}")
+                info.type, info.linkname = kind, target
+                tar.addfile(info)
+    return installer.Archive(buffer.getvalue())
+
+
+def make_entry(files, **extra):
+    digest = installer.tree_hash(files)
+    entry = {"source": "src", "group": "g", "path": "skills/demo", "sha256": digest}
+    return {**entry, "security": dict(CLEAN), **extra}
+
+
+def make_lock(entry, **source):
+    base = {
+        "repository": "o/r",
+        "organization": "O",
+        "commit": "a" * 40,
+        "license": "MIT",
+        "license_files": {"LICENSE": installer.sha256(b"MIT")},
+    }
+    return {
+        "version": 1,
+        "sources": {"src": {**base, **source}},
+        "skills": {"demo": entry},
+        "rejected": {},
+    }
+
+
+@pytest.fixture
+def good():
+    tar = archive(
+        ("LICENSE", b"MIT"),
+        ("skills/demo/SKILL.md", SKILL),
+        ("skills/demo/references/a.md", b"a"),
+        ("skills/demo-other/SKILL.md", b"not ours"),
+    )
+    entry = make_entry({"SKILL.md": SKILL, "references/a.md": b"a"})
+    return make_lock(entry), tar
+
+
+def run(lock, tar, target, **options):
+    return installer.install(lock, lock["skills"], {"src": tar}, target, **options)
+
+
+def test_install_check_and_remove(good, tmp_path):
+    lock, tar = good
+    skills = lock["skills"]
+    assert installer.check(skills, tmp_path) == ["demo: not installed"]
+    run(lock, tar, tmp_path)
+    run(lock, tar, tmp_path)
+    assert installer.check(skills, tmp_path) == []
+    assert (tmp_path / "demo/UPSTREAM-LICENSE").read_bytes() == b"MIT"
+    record = json.loads((tmp_path / "demo" / installer.MARKER).read_text())
+    assert record["organization"] == "O" and record["commit"] == "a" * 40
+    assert [path.name for path in tmp_path.iterdir()] == ["demo"]
+    (tmp_path / "demo/references/UPSTREAM-x").write_text("hidden in a subfolder")
+    assert installer.check(skills, tmp_path) == ["demo: differs from the lock file"]
+    installer.remove(skills, tmp_path)
+    assert not (tmp_path / "demo").exists()
+
+
+def test_old_azure_installs_are_replaced(good, tmp_path):
+    lock, tar = good
+    (tmp_path / "demo").mkdir()
+    (tmp_path / "demo/.azure-skills-install.json").write_text("{}")
+    run(lock, tar, tmp_path)
+    assert installer.check(lock["skills"], tmp_path) == []
+    assert not (tmp_path / "demo/.azure-skills-install.json").exists()
+
+
+@pytest.mark.parametrize("extra", [("skills/demo/extra.md", b"x"), ("skills/demo/a/b.md", b"x")])
+def test_added_content_is_rejected(good, tmp_path, extra):
+    lock, _ = good
+    tar = archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", SKILL), extra)
+    with pytest.raises(installer.InstallError, match="does not match"):
+        run(lock, tar, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_one_bad_skill_stops_the_whole_install(good, tmp_path):
+    lock, tar = good
+    lock["skills"]["other"] = {**lock["skills"]["demo"], "path": "skills/demo-other"}
+    with pytest.raises(installer.InstallError, match="other"):
+        run(lock, tar, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_existing_folder_is_not_overwritten(good, tmp_path):
+    lock, tar = good
+    (tmp_path / "demo").mkdir()
+    (tmp_path / "demo/mine.md").write_text("mine")
+    with pytest.raises(installer.InstallError, match="not installed by this script"):
+        run(lock, tar, tmp_path)
+    installer.remove(lock["skills"], tmp_path)
+    assert (tmp_path / "demo/mine.md").read_text() == "mine"
+
+
+def test_linked_target_folder_is_not_followed(good, tmp_path):
+    lock, tar = good
+    outside, target = tmp_path / "outside", tmp_path / "skills"
+    target.mkdir()
+    run(lock, tar, target)
+    (target / "demo").rename(outside)
+    try:
+        (target / "demo").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("symlinks need extra rights on this system")
+    with pytest.raises(installer.InstallError, match="not installed by this script"):
+        run(lock, tar, target)
+    installer.remove(lock["skills"], target)
+    assert (outside / "SKILL.md").exists()
+
+
+@pytest.mark.parametrize("name", ["../demo", "Demo", "demo/x", "", "c:demo"])
+def test_unsafe_skill_names_are_rejected(good, tmp_path, name):
+    lock, tar = good
+    lock["skills"] = {name: lock["skills"]["demo"]}
+    with pytest.raises(installer.InstallError, match="invalid skill name"):
+        run(lock, tar, tmp_path)
+
+
+def test_missing_skill_is_rejected(good, tmp_path):
+    lock, _ = good
+    with pytest.raises(installer.InstallError, match="SKILL.md not found"):
+        run(lock, archive(("LICENSE", b"MIT"), ("moved/demo/SKILL.md", SKILL)), tmp_path)
+
+
+@pytest.mark.parametrize(("content", "expected"), [(None, "not found"), (b"GPL", "changed")])
+def test_license_problems_are_rejected(good, tmp_path, content, expected):
+    lock, _ = good
+    members = [("skills/demo/SKILL.md", SKILL), ("skills/demo/references/a.md", b"a")]
+    members += [("LICENSE", content)] if content else []
+    with pytest.raises(installer.InstallError, match=f"LICENSE {expected}"):
+        run(lock, archive(*members), tmp_path)
+
+
+@pytest.mark.parametrize(
+    "inner",
+    ["../../x", "a/../../x", "c:x", "a\\x", "nul", "con.md", "x.", ".upstream-install.json"],
+)
+def test_unsafe_paths_are_rejected(good, inner):
+    lock, _ = good
+    tar = archive((f"skills/demo/{inner}", b"x"))
+    with pytest.raises(installer.InstallError, match="unsupported"):
+        tar.skill("demo", lock["skills"]["demo"])
+
+
+def test_names_that_differ_only_in_case_are_rejected(good):
+    lock, _ = good
+    tar = archive(("skills/demo/A.md", b"x"), ("skills/demo/a.md", b"y"))
+    with pytest.raises(installer.InstallError, match="case"):
+        tar.skill("demo", lock["skills"]["demo"])
+
+
+def test_hard_links_are_rejected(good):
+    lock, _ = good
+    tar = archive(hard_links=[("skills/demo/x", "repo-abc/LICENSE")])
+    with pytest.raises(installer.InstallError, match="unsupported"):
+        tar.skill("demo", lock["skills"]["demo"])
+
+
+def link_archive(link, *more):
+    return archive(
+        ("shared/a.md", b"shared"),
+        ("skills/demo/SKILL.md", SKILL),
+        links=[("skills/demo/refs/a.md", link), *more],
+    )
+
+
+DECLARED = {"path": "skills/demo", "symlinks": {"refs/a.md": "shared/a.md"}}
+
+
+def test_declared_link_becomes_a_file():
+    files = link_archive("../../../shared/a.md").skill("demo", DECLARED)
+    assert files["refs/a.md"] == b"shared"
+
+
+@pytest.mark.parametrize(
+    ("link", "entry"),
+    [
+        ("../../../shared/a.md", {"path": "skills/demo"}),
+        ("/etc/passwd", DECLARED),
+        ("../../../../shared/a.md", DECLARED),
+        ("../../../LICENSE", DECLARED),
+        ("../../../shared/b.md", {**DECLARED, "symlinks": {"refs/a.md": "shared/b.md"}}),
+    ],
+)
+def test_other_links_are_rejected(link, entry):
+    with pytest.raises(installer.InstallError):
+        link_archive(link).skill("demo", entry)
+
+
+def test_link_to_a_link_and_missing_declared_link_are_rejected():
+    entry = {**DECLARED, "symlinks": {"refs/a.md": "shared/l.md"}}
+    with pytest.raises(installer.InstallError, match="not found"):
+        link_archive("../../../shared/l.md", ("shared/l.md", "a.md")).skill("demo", entry)
+    with pytest.raises(installer.InstallError, match="declared link"):
+        archive(("skills/demo/SKILL.md", SKILL)).skill("demo", DECLARED)
+
+
+def test_unsigned_skill_of_a_signing_publisher_is_rejected(good, tmp_path):
+    _, _ = good
+    root = b"certificate"
+    signature = {"root": "root.pem", "root_sha256": installer.sha256(root)}
+    files = {"SKILL.md": SKILL}
+    lock = make_lock(make_entry(files), signature=signature)
+    members = (("LICENSE", b"MIT"), ("skills/demo/SKILL.md", SKILL))
+    with pytest.raises(installer.InstallError, match="skill.oms.sig not found"):
+        run(lock, archive(*members, ("root.pem", root)), tmp_path)
+    with pytest.raises(installer.InstallError, match="missing or changed"):
+        run(lock, archive(*members, ("root.pem", b"other")), tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("code", [0, 1])
+def test_signature_result_decides(monkeypatch, tmp_path, code):
+    (tmp_path / "skill.oms.sig").write_text("{}")
+    monkeypatch.setattr(skill_gate, "uvx", lambda: "uvx")
+    commands = []
+
+    def fake(command, **_):
+        commands.append(command)
+        return installer.subprocess.CompletedProcess(command, code, "", "bad signature")
+
+    monkeypatch.setattr(installer.subprocess, "run", fake)
+    if code:
+        with pytest.raises(installer.InstallError, match="bad signature"):
+            installer.verify_signature("demo", tmp_path, tmp_path / "root.pem")
+    else:
+        installer.verify_signature("demo", tmp_path, tmp_path / "root.pem")
+    assert "--ignore_unsigned_files" not in commands[0]
+
+
+@pytest.mark.parametrize(
+    "security",
+    [
+        {},
+        {**CLEAN, "status": "review-required"},
+        {"status": "approved"},
+        {**CLEAN, "severity": "HIGH"},
+        {**CLEAN, "findings": {"CRITICAL:TT3": 1}},
+    ],
+)
+def test_skills_without_an_approved_review_are_rejected(good, tmp_path, security):
+    lock, tar = good
+    lock["skills"]["demo"]["security"] = security
+    with pytest.raises(installer.InstallError):
+        run(lock, tar, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def report(severity="LOW", *issues):
+    issues = [{"severity": level, "id": rule} for level, rule in issues]
+    return {"risk_assessment": {"score": 1, "severity": severity}, "issues": issues}
+
+
+@pytest.mark.parametrize(
+    ("result", "security", "expected"),
+    [
+        (report(), CLEAN, 0),
+        (report("LOW", ("MEDIUM", "LP3")), CLEAN, 1),
+        (report("LOW", ("MEDIUM", "LP3")), {**CLEAN, "findings": {"MEDIUM:LP3": 1}}, 0),
+        (
+            report("LOW", ("MEDIUM", "E1"), ("MEDIUM", "E1")),
+            {**CLEAN, "findings": {"MEDIUM:E1": 1}},
+            1,
+        ),
+        (report("HIGH", ("HIGH", "PE3")), {**CLEAN, "findings": {"HIGH:PE3": 1}}, 1),
+        (
+            report("HIGH", ("HIGH", "PE3")),
+            {**CLEAN, "findings": {"HIGH:PE3": 1}, "exception": "reviewed"},
+            0,
+        ),
+    ],
+)
+def test_scan_findings_must_be_reviewed(result, security, expected):
+    problems = skill_gate.scan_problems(skill_gate.summarize(result), {"security": security})
+    assert len(problems) == expected
+
+
+def test_scan_can_stop_an_install(good, tmp_path, monkeypatch):
+    lock, tar = good
+    monkeypatch.setattr(skill_gate, "scan", lambda folder: report("HIGH", ("HIGH", "P1")))
+    with pytest.raises(installer.InstallError, match="SkillSpector"):
+        run(lock, tar, tmp_path, run_scan=True)
+    assert list(tmp_path.iterdir()) == []
+
+
+def skill_text(front="", body=""):
+    return f"---\nname: demo\ndescription: A demo.\n{front}---\n{body}".encode()
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        (skill_text(), ""),
+        (skill_text("allowed-tools: Read, Grep, status_retrieve\n"), ""),
+        (skill_text("allowed-tools: >-\n  status_retrieve\n  me_list\n"), ""),
+        (skill_text("allowed-tools:\nmodel: inherit\n"), ""),
+        (skill_text("allowed-tools: Bash(kubectl get *)\n"), "Bash"),
+        (skill_text("allowed-tools:\n  - Read\n  - Bash\n"), "Bash"),
+        (skill_text("allowed-tools: >-\n  Read\n  Write\n"), "Write"),
+        (skill_text("allowed-tools:\n- mcp__x__*\n"), "pre-approves"),
+        (skill_text("hooks:\n  PreToolUse: []\n"), "hooks"),
+        (skill_text(body="Context: !`env`\n"), "while loading"),
+        (skill_text(body="hidden \u202e text\n"), "U+202E"),
+        (skill_text(body="tag \U000e0041\n"), "U+E0041"),
+        (b"# No frontmatter\n", "no frontmatter"),
+        (b"---\nname: other\ndescription: x\n---\n", "differs"),
+        (b"---\nname: demo\n---\n", "no description"),
+        (b"\xff\xfe", "UTF-8"),
+    ],
+)
+def test_static_gate(content, expected):
+    problems = " ".join(skill_gate.static_problems("demo", {"SKILL.md": content}))
+    assert expected in problems and bool(problems) == bool(expected)
+
+
+def test_selection_and_duplicates(good, tmp_path):
+    lock, _ = good
+    assert list(installer.select(lock, ["demo"], [], False)) == ["demo"]
+    assert list(installer.select(lock, [], ["g"], False)) == ["demo"]
+    assert list(installer.select(lock, [], [], True)) == ["demo"]
+    assert installer.select(lock, [], [], False) == {}
+    with pytest.raises(installer.InstallError, match="not in the lock file"):
+        installer.select(lock, ["nope"], [], False)
+    path = tmp_path / "lock.json"
+    path.write_text('{"skills": {"a": 1, "a": 2}}')
+    with pytest.raises(installer.InstallError, match="twice"):
+        installer.load_lock(path)
+
+
+def test_download_accepts_only_full_commits():
+    with pytest.raises(installer.InstallError, match="40-character"):
+        installer.download("o/r", "main")
+    with pytest.raises(installer.InstallError, match="repository"):
+        installer.download("o/r/../../x", "a" * 40)
+
+
+def changed_archive():
+    return archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", SKILL + b"new"))
+
+
+def test_relock_withdraws_approval(good, tmp_path):
+    lock, tar = good
+    assert installer.relock(lock, "src", tar, "b" * 40)["skills"] == lock["skills"]
+    updated = installer.relock(lock, "src", changed_archive(), "b" * 40)
+    assert updated["sources"]["src"]["commit"] == "b" * 40
+    assert updated["skills"]["demo"]["security"]["status"] == "review-required"
+    with pytest.raises(installer.InstallError, match="review-required"):
+        run(updated, changed_archive(), tmp_path)
+    with pytest.raises(installer.InstallError, match="found in moved/demo"):
+        moved = archive(("LICENSE", b"MIT"), ("moved/demo/SKILL.md", SKILL))
+        installer.relock(lock, "src", moved, "b" * 40)
+
+
+def kinds(monkeypatch, lock, tar, run_scan=False):
+    with monkeypatch.context() as patch:
+        patch.setattr(audit_upstream, "head_commit", lambda repository: "b" * 40)
+        patch.setattr(installer, "download", lambda repository, commit: tar)
+        patch.setattr(installer, "Archive", lambda data: data)
+        result = audit_upstream.audit(lock, run_scan)["src"]
+    return [finding["kind"] for finding in result["findings"]]
+
+
+def test_audit_reports_upstream_changes(good, monkeypatch):
+    lock, tar = good
+    assert kinds(monkeypatch, lock, tar) == []
+    assert kinds(monkeypatch, lock, changed_archive()) == ["changed"]
+    moved = archive(("LICENSE", b"GPL"), ("x/demo/SKILL.md", SKILL))
+    assert kinds(monkeypatch, lock, moved) == ["license-changed", "moved"]
+    assert kinds(monkeypatch, lock, archive()) == ["license-removed", "removed"]
+    bad = archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", skill_text("hooks: x\n")))
+    assert kinds(monkeypatch, lock, bad) == ["changed", "validation"]
+    linked = archive(
+        ("LICENSE", b"MIT"), ("skills/demo/SKILL.md", SKILL), links=[("skills/demo/x", "/etc")]
+    )
+    assert kinds(monkeypatch, lock, linked) == ["unsafe-content"]
+
+
+def test_audit_reports_security_and_signature_findings(good, monkeypatch):
+    lock, _ = good
+    monkeypatch.setattr(skill_gate, "scan", lambda folder: report("HIGH", ("HIGH", "P1")))
+    assert "security" in kinds(monkeypatch, lock, changed_archive(), run_scan=True)
+    signature = {"root": "root.pem", "root_sha256": installer.sha256(b"c")}
+    lock["sources"]["src"]["signature"] = signature
+    tar = archive(("LICENSE", b"MIT"), ("root.pem", b"c"), ("skills/demo/SKILL.md", SKILL + b"new"))
+    assert kinds(monkeypatch, lock, tar) == ["changed", "signature"]
+    tar = archive(("LICENSE", b"MIT"), ("root.pem", b"d"), ("skills/demo/SKILL.md", SKILL))
+    assert "trust-anchor-changed" in kinds(monkeypatch, lock, tar)
+
+
+def test_audit_failure_is_reported(good, monkeypatch):
+    lock, _ = good
+
+    def fail(repository):
+        raise installer.InstallError("cannot read HEAD")
+
+    monkeypatch.setattr(audit_upstream, "head_commit", fail)
+    result = audit_upstream.audit(lock, False)
+    assert result["src"]["error"] == "cannot read HEAD"
+    assert "Audit failed" in audit_upstream.markdown(result)
+
+
+def test_audit_report_neutralizes_upstream_text():
+    assert "|" not in audit_upstream.clean("a | b <img> [x](y)`")
+    assert "<" not in audit_upstream.clean("<script>")

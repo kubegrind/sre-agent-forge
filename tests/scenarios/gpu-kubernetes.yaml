@@ -1,0 +1,49 @@
+# Invented evidence. Causes are rows of the Signals table in the guide.
+guide: skills/gpu-kubernetes-troubleshooting/SKILL.md
+scenarios:
+  - name: gpu-unavailable
+    causes: [GPU not advertised by the node]
+    evidence: |
+      $ kubectl describe node gpu-a-1
+      Allocatable:
+        cpu:             63770m
+        nvidia.com/gpu:  0
+  - name: node-unhealthy
+    causes: [GPU node unhealthy]
+    evidence: |
+      Conditions:
+        Type    Status   Reason
+        Ready   Unknown  NodeStatusUnknown
+      kernel: NVRM: Xid (PCI:0000:3b:00): 79, GPU has fallen off the bus.
+  - name: gpu-memory-exhaustion
+    causes: [GPU memory exhausted]
+    evidence: |
+      torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB.
+      GPU 0 has a total capacity of 23.69 GiB of which 1.10 GiB is free.
+  - name: scheduling-failure
+    causes: [GPU scheduling failure]
+    evidence: |
+      Warning  FailedScheduling  default-scheduler  0/6 nodes are available:
+      4 Insufficient nvidia.com/gpu, 2 node(s) had untolerated taint.
+  - name: device-plugin-failure
+    causes: [Device plugin failure]
+    evidence: |
+      NAME                                   READY   STATUS             RESTARTS
+      nvidia-device-plugin-daemonset-x7k2p   0/1     CrashLoopBackOff   14
+      Failed to initialize NVML: could not load NVML library.
+  - name: gpu-operator-unhealthy
+    causes: [GPU Operator unhealthy]
+    evidence: |
+      $ kubectl get clusterpolicy cluster-policy -o yaml
+      status:
+        namespace: gpu-operator
+        state: notReady
+  - name: dcgm-exporter-unavailable
+    causes: [DCGM exporter unavailable]
+    evidence: |
+      NAME                         READY   STATUS             RESTARTS
+      nvidia-dcgm-exporter-9d4wq   0/1     CrashLoopBackOff   8
+  - name: cuda-compatibility
+    causes: [CUDA compatibility]
+    evidence: |
+      RuntimeError: CUDA error: CUDA driver version is insufficient for CUDA runtime version

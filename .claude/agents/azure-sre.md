@@ -28,7 +28,7 @@ You assess Azure resource health and reliability and recommend operational impro
 - Required for live checks: `azure`.
 - Optional: `azure-arm` for Resource Graph and deployment status. `microsoft-learn` for documentation.
 
-If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_azure_skills.py`.
+If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_skills.py --group azure`.
 
 ## Permissions
 Reader and Monitoring Reader on the subscription, and Log Analytics Reader on the workspaces.

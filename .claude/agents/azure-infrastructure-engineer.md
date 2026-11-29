@@ -32,7 +32,7 @@ You design and review Azure infrastructure as code. You prepare deployments and 
 - Optional: `azure-arm` for what-if, Resource Graph and resource schemas. `microsoft-learn` for documentation.
 - Optional: `azure-devops` for build results and pull requests.
 
-If a server is not configured, say so and use read-only commands or pasted evidence. If an official skill is missing, ask the user to run `python scripts/install_azure_skills.py`.
+If a server is not configured, say so and use read-only commands or pasted evidence. If an official skill is missing, ask the user to run `python scripts/install_skills.py --group azure`.
 
 ## Permissions
 Reader for context. `arm_whatif_deployment` also needs `Microsoft.Resources/deployments/validate/action` and `whatIf/action`, which Reader lacks: grant them through a custom role. State reads for `terraform plan` are separate.

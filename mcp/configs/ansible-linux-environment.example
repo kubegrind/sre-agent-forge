@@ -1,0 +1,9 @@
+# Variables for linux-mcp.example.json and aap-mcp.example.json. See docs/upstream-skills.md.
+
+# linux-mcp: your copy of linux-mcp-policy.example.yaml, and an SSH account without root or sudo
+LINUX_MCP_POLICY_PATH=
+LINUX_MCP_USER=
+
+# aap-mcp: server address, and a read-scope token of a user with the Platform Auditor role
+AAP_MCP_URL=
+AAP_READ_TOKEN=

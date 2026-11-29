@@ -33,16 +33,73 @@ jobs:
         run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/validate_repo.py
       - name: Test the scripts
         run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
-      - name: Install the official Azure skills and verify them
-        run: |
-          uv run --no-project --python 3.13 python scripts/install_azure_skills.py
-          uv run --no-project --python 3.13 python scripts/install_azure_skills.py --check
-          test -z "$(git status --porcelain)"
-          uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/validate_repo.py
       - name: Lint Python scripts
         run: |
           uvx ruff@0.17.6 check scripts skills
           uvx ruff@0.17.6 format --check scripts skills
+
+  upstream-skills:
+    name: Upstream skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Verify hashes, licenses and signatures, scan, and install
+        run: |
+          uv run --no-project --python 3.13 python scripts/install_skills.py --all --scan \
+            --report "$RUNNER_TEMP/skillspector.json"
+          uv run --no-project --python 3.13 python scripts/install_skills.py --all --check
+      - name: Check that nothing is added to the repository
+        run: |
+          test -z "$(git status --porcelain)"
+          uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/validate_repo.py
+      - name: Check that a modified skill is noticed
+        run: |
+          echo "changed" >> skills/dynamo-troubleshoot/SKILL.md
+          ! uv run --no-project --python 3.13 python scripts/install_skills.py dynamo-troubleshoot --check
+      - name: Keep the scan reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skillspector
+          path: ${{ runner.temp }}/skillspector.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+  linux-ansible-servers:
+    name: Linux and AAP MCP servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AAP_MCP_COMMIT: 174a08018c31b69279f1bfb2ed245ab57c86abd2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Check Linux MCP tools
+        run: uv run --no-project --python 3.13 python scripts/check_mcp_tools.py linux-mcp
+      - name: Check that the Linux MCP policy is enforced
+        run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/check_mcp_policy.py linux-mcp
+      - name: Check that the AAP server is read-only
+        run: |
+          mkdir "$RUNNER_TEMP/aap"
+          curl -fsSL "https://codeload.github.com/ansible/aap-mcp-server/tar.gz/${AAP_MCP_COMMIT}" \
+            | tar -xz -C "$RUNNER_TEMP/aap" --strip-components 1
+          npm --prefix "$RUNNER_TEMP/aap" ci --ignore-scripts --no-audit --no-fund
+          npm --prefix "$RUNNER_TEMP/aap" run build
+          uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/check_mcp_policy.py \
+            aap-mcp "$RUNNER_TEMP/aap"
 
   kubernetes-mcp:
     name: kubernetes-mcp / Python ${{ matrix.python }}

@@ -26,6 +26,7 @@ secrets/
 *.kubeconfig
 kubeconfig
 .kube/
+linux-mcp-policy.yaml
 
 # Terraform
 .terraform/
@@ -44,7 +45,13 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Official Azure skills, installed by scripts/install_azure_skills.py
+# Upstream skills, installed by scripts/install_skills.py
+/skills/.install-*/
+/skills/aap-effective-access-review/
+/skills/aap-platform-health-check/
+/skills/aap-pre-upgrade-readiness/
+/skills/aap-supportability-assessment/
+/skills/aap-validate-deployment-topology/
 /skills/aks-cost-optimization/
 /skills/aks-known-issues/
 /skills/aks-troubleshooting/
@@ -62,4 +69,13 @@ Thumbs.db
 /skills/cost-analysis/
 /skills/cost-estimation/
 /skills/cost-optimization/
+/skills/dynamo-troubleshoot/
+/skills/red-hat-cve-explainer/
+/skills/red-hat-diagnostics/
+/skills/red-hat-product-lifecycle/
+/skills/resolution-advisor/
+/skills/runai-diagnose-failed-workload/
+/skills/runai-get-cluster-health-summary/
+/skills/runai-get-utilization-overview/
+/skills/runai-get-workload-health-summary/
 /skills/verify-observability-fix/

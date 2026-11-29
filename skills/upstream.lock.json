@@ -1,0 +1,860 @@
+{
+  "version": 1,
+  "sources": {
+    "azure": {
+      "repository": "microsoft/azure-skills",
+      "organization": "Microsoft",
+      "label": "official",
+      "commit": "7847020998043c6231929b364c35393b7cdab270",
+      "license": "MIT",
+      "license_files": {
+        "LICENSE": "8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5"
+      }
+    },
+    "nvidia": {
+      "repository": "NVIDIA/skills",
+      "organization": "NVIDIA",
+      "label": "official",
+      "commit": "de63a5c968f10bf5c03870bb3cceda7959c3fc19",
+      "license": "Apache-2.0 AND CC-BY-4.0",
+      "license_files": {
+        "LICENSE-APACHE": "4f321b887d0350e672e06c8a8bc85cff17ee2d1f3c360617079041ceee324c81",
+        "LICENSE-CC-BY-4.0": "8aca1bec720ca7a68f5e6a13e61eed6ca21c3925db15620bc39878be250af846"
+      },
+      "signature": {
+        "scheme": "OpenSSF Model Signing",
+        "root": "nv-agent-root-cert.pem",
+        "root_sha256": "fc15d9749a8933482b896e2b204fa59dc7bd86aac48e508d159a8c6dd14420fc"
+      }
+    },
+    "red-hat": {
+      "repository": "RHEcosystemAppEng/agentic-plugins",
+      "organization": "Red Hat Ecosystem Engineering",
+      "label": "official",
+      "commit": "89ba2311fa919146de2a6a9d70531f4da91272e1",
+      "license": "Apache-2.0",
+      "license_files": {
+        "LICENSE": "da2751dee3f375dc4d9316f05555cd2210bfa5246f4d54ee02293040edd8cd81"
+      }
+    },
+    "ansible": {
+      "repository": "ansible/aap-skills",
+      "organization": "Ansible (Red Hat)",
+      "label": "official",
+      "commit": "1090eb3e2fb649fa09dc301bd0fd9bf11c29d6bc",
+      "license": "Apache-2.0",
+      "license_files": {
+        "LICENSE": "c08fb72cd4f19805ebb605c7285aa919e43c61dd23e5be0e9eaa94876e1879bb"
+      }
+    }
+  },
+  "skills": {
+    "aks-cost-optimization": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/aks-skills/skills/aks-cost-optimization",
+      "sha256": "da2ef44a9825ffac18472cac15e554ca65222ef457c64d82cafc2d486c4b1b16",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 7,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:EA2": 1
+        }
+      }
+    },
+    "aks-known-issues": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/aks-skills/skills/aks-known-issues",
+      "sha256": "81f589b8eaa17fe11da24ceedb5aedd68d4cd0753ac6057f094502ded51bf150",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "aks-troubleshooting": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/aks-skills/skills/aks-troubleshooting",
+      "sha256": "74974610006ff820531f3f7d4bedaffe4c20713a705f7bb789f576934965a07a",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 88,
+        "severity": "CRITICAL",
+        "findings": {
+          "HIGH:AE1": 4,
+          "HIGH:PE3": 2,
+          "HIGH:TM1": 1,
+          "MEDIUM:LP3": 1
+        },
+        "exception": "Reviewed 2026-11-29. AE1: relative links to bundled scripts. PE3: the word kubeconfig. TM1: curl -k to test TLS reachability."
+      }
+    },
+    "assess-observability-health": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/azure-observability/skills/assess-observability-health",
+      "sha256": "6e1ec68b07a8be9e55e465584ee7cf4dc369517ca99f3f540302e158879587e7",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 60,
+        "severity": "HIGH",
+        "findings": {
+          "HIGH:P3": 1,
+          "HIGH:PE3": 2,
+          "MEDIUM:EA2": 1,
+          "MEDIUM:LP3": 1
+        },
+        "exception": "Reviewed 2026-11-29. PE3 and P3: sentences that forbid acquiring a kubeconfig or sending telemetry."
+      }
+    },
+    "azure-advisor": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/azure-advisor/skills/azure-advisor",
+      "sha256": "3ddc0ebc83b7ef9d5fe3b242cba67e2af9ad3939e4baf265c9ead06acb9c7069",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "azure-advisor-cost-optimization": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/azure-advisor/skills/azure-advisor-cost-optimization",
+      "sha256": "57ccb75910a263d9c2a83f714ea4f6c6a920041cdcee2825edf45025febc5266",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 39,
+        "severity": "MEDIUM",
+        "findings": {
+          "HIGH:AE1": 1,
+          "MEDIUM:EA2": 3
+        },
+        "exception": "Reviewed 2026-11-29. AE1: a relative link to a reference file."
+      }
+    },
+    "azure-compliance": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-compliance",
+      "sha256": "99d1df641798aefc497d4913657bd8600a3d8cb7b9ab66fca9e0f5577b326d0c",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "azure-diagnostics": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-diagnostics",
+      "sha256": "3ad04a8b02dc30a7551768936131d276635176a04417cd99f7203af6474e3c66",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 74,
+        "severity": "HIGH",
+        "findings": {
+          "HIGH:PE3": 1,
+          "HIGH:TM2": 1,
+          "HIGH:YR1": 1,
+          "MEDIUM:EA2": 1,
+          "MEDIUM:LP3": 1,
+          "MEDIUM:PE2": 1
+        },
+        "exception": "Reviewed 2026-11-29. YR1: NCRONTAB text. PE3: the word kubeconfig. TM2: a table row about sudo errors."
+      }
+    },
+    "azure-enterprise-infra-planner": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-enterprise-infra-planner",
+      "sha256": "f2e7855eb0086a663bab64ec30b6f8d369e85ff4e554c7ad84563eab367f044c",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 30,
+        "severity": "MEDIUM",
+        "findings": {
+          "HIGH:PE3": 16
+        },
+        "exception": "Reviewed 2026-11-29. PE3: the project folder .azure, not the Azure CLI profile."
+      }
+    },
+    "azure-kubernetes": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-kubernetes",
+      "sha256": "78105f7c4ea18f0b665f3ab752d407552704ce579abfeda397474d3cd7708b78",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 100,
+        "severity": "CRITICAL",
+        "findings": {
+          "HIGH:PE3": 22,
+          "HIGH:PE4": 1,
+          "HIGH:TM2": 1,
+          "HIGH:TM4": 4,
+          "LOW:TM1": 2,
+          "LOW:TM2": 1,
+          "MEDIUM:EA2": 3,
+          "MEDIUM:PE2": 2,
+          "MEDIUM:RP1": 1
+        },
+        "exception": "Reviewed 2026-11-29. TM4, PE4: rows that tell users to remove privileged settings. TM2: rm in a Dockerfile build layer. PE3: kubeconfig arguments."
+      }
+    },
+    "azure-kusto": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-kusto",
+      "sha256": "78c2967b03577057aec8b9368b178d511ecd56d478ab75bc75f89827cf904847",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "azure-quotas": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-quotas",
+      "sha256": "30525f58fe112a85305a5e9f5c1e7b5a3b25d6b43240a3e5d810e0c6017a8793",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 12,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:EA2": 2
+        }
+      }
+    },
+    "azure-reliability": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-reliability",
+      "sha256": "cbb8b6237bc3a5ceb26cfd5a661d80c371db8e56b39c60630df1f0de3bc17fbe",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 8,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:EA2": 1
+        }
+      }
+    },
+    "azure-resource-lookup": {
+      "source": "azure",
+      "group": "azure",
+      "path": "skills/azure-resource-lookup",
+      "sha256": "215ca02b059909f93f8b8b00140828be253e7f3968beda13a7be4c62182bfba1",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 20,
+        "severity": "LOW",
+        "findings": {
+          "HIGH:OH1": 1
+        },
+        "exception": "Reviewed 2026-11-29. OH1: instruction to run a generated Resource Graph query."
+      }
+    },
+    "cost-analysis": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/azure-cost/skills/cost-analysis",
+      "sha256": "a1d2a529c80bb3a2e8b65c8cdacfb7e37b0ba7c6170219fa1967ce61c6d84716",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 17,
+        "severity": "LOW",
+        "findings": {
+          "HIGH:PE3": 1
+        },
+        "exception": "Reviewed 2026-11-29. PE3: 'Never expose access tokens'."
+      }
+    },
+    "cost-estimation": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/azure-cost/skills/cost-estimation",
+      "sha256": "380802144db40fe6eee3720d1c8d63552c6f50ec493721dad7422660e0e4e79c",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 17,
+        "severity": "LOW",
+        "findings": {
+          "HIGH:PE3": 1
+        },
+        "exception": "Reviewed 2026-11-29. PE3: 'never expose access tokens'."
+      }
+    },
+    "cost-optimization": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/azure-cost/skills/cost-optimization",
+      "sha256": "c2735a87f03d154821c544c513fdc6f57a29f27262952423c4b3b65f174fbaf9",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "verify-observability-fix": {
+      "source": "azure",
+      "group": "azure",
+      "path": ".github/plugins/azure-observability/skills/verify-observability-fix",
+      "sha256": "4caba0061c57597036c0d52b9a2687a864af5e2c44b81e00f8f50a2b45b69111",
+      "requires": [
+        "Azure subscription"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 100,
+        "severity": "CRITICAL",
+        "findings": {
+          "CRITICAL:TT3": 1,
+          "HIGH:AR3": 1,
+          "HIGH:P1": 1,
+          "HIGH:PE3": 1,
+          "LOW:E2": 1,
+          "MEDIUM:AST4": 1,
+          "MEDIUM:EA2": 6,
+          "MEDIUM:LP3": 1,
+          "MEDIUM:TT2": 1
+        },
+        "exception": "Reviewed 2026-11-29. TT3, PE3: the script sends an Azure CLI token only to https://*.prometheus.monitor.azure.com, without redirects. AR3, P1: a sentence that forbids bypassing restrictions."
+      }
+    },
+    "dynamo-troubleshoot": {
+      "source": "nvidia",
+      "group": "gpu-ai",
+      "path": "skills/dynamo-troubleshoot",
+      "sha256": "ce2d4217cbc50993be37cebb78d01044ceb44ef8f764de0fa46a330bb1ded6db",
+      "requires": [
+        "NVIDIA Dynamo",
+        "kubectl with read access"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash and publisher signature",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 22,
+        "severity": "MEDIUM",
+        "findings": {
+          "MEDIUM:AST4": 1,
+          "MEDIUM:E1": 1,
+          "MEDIUM:LP3": 1
+        },
+        "review": "LP3: no allowed-tools declared. E1: curl to 127.0.0.1. AST4: read-only kubectl through argument lists. Script read in full."
+      }
+    },
+    "runai-diagnose-failed-workload": {
+      "source": "nvidia",
+      "group": "gpu-ai",
+      "path": "skills/runai-diagnose-failed-workload",
+      "sha256": "54e0b127edbc3310f545cd67de56585bbefd8c8323cad6af8700bb952aed281c",
+      "requires": [
+        "NVIDIA Run:ai",
+        "Run:ai MCP server (not configured in this repository)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash and publisher signature",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 7,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:LP3": 1
+        },
+        "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
+      }
+    },
+    "runai-get-cluster-health-summary": {
+      "source": "nvidia",
+      "group": "gpu-ai",
+      "path": "skills/runai-get-cluster-health-summary",
+      "sha256": "8bb175b421120f0c13ecf5b1ae209761c94ec6b3b7b5f838f004ef6beaf4aa02",
+      "requires": [
+        "NVIDIA Run:ai",
+        "Run:ai MCP server (not configured in this repository)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash and publisher signature",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 7,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:LP3": 1
+        },
+        "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
+      }
+    },
+    "runai-get-utilization-overview": {
+      "source": "nvidia",
+      "group": "gpu-ai",
+      "path": "skills/runai-get-utilization-overview",
+      "sha256": "68de57cbdf249d9a66f89fc61865d4a6ddf2d6a19a24ec5ab2cf87be7c0c3fb2",
+      "requires": [
+        "NVIDIA Run:ai",
+        "Run:ai MCP server (not configured in this repository)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash and publisher signature",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 7,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:LP3": 1
+        },
+        "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
+      }
+    },
+    "runai-get-workload-health-summary": {
+      "source": "nvidia",
+      "group": "gpu-ai",
+      "path": "skills/runai-get-workload-health-summary",
+      "sha256": "361957f553c3b64977d6879d3100cd62636f15cc225703fac3253c02f3655cab",
+      "requires": [
+        "NVIDIA Run:ai",
+        "Run:ai MCP server (not configured in this repository)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash and publisher signature",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 7,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:LP3": 1
+        },
+        "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
+      }
+    },
+    "red-hat-diagnostics": {
+      "source": "red-hat",
+      "group": "linux",
+      "path": "rh-basic/skills/red-hat-diagnostics",
+      "sha256": "469ac8a16ac3ad37380dd647a0e27dbe3ea365d2f7d7c72395d7d96be9479562",
+      "requires": [
+        "Red Hat product for the collected diagnostics"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "red-hat-cve-explainer": {
+      "source": "red-hat",
+      "group": "linux",
+      "path": "rh-basic/skills/red-hat-cve-explainer",
+      "sha256": "86f501ab62cadf1fef66b9525856a64cde3e74ec8c84a859139a7da2129df4a3",
+      "requires": [
+        "Red Hat security MCP server or public CVE pages (optional)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "red-hat-product-lifecycle": {
+      "source": "red-hat",
+      "group": "linux",
+      "path": "rh-basic/skills/red-hat-product-lifecycle",
+      "sha256": "6496020605bea9f56de67bff4780af7dbcf41fdc7a54ebf03fe508697b9d4bdd",
+      "requires": [
+        "Python 3 and access to access.redhat.com"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 7,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:LP3": 1
+        },
+        "review": "LP3: no allowed-tools declared. The script only sends GET requests to access.redhat.com. Read in full."
+      }
+    },
+    "resolution-advisor": {
+      "source": "red-hat",
+      "group": "ansible",
+      "path": "rh-automation/skills/resolution-advisor",
+      "symlinks": {
+        "references/aap/execution-governance.md": "rh-automation/skills/execution-risk-analyzer/references/aap/execution-governance.md",
+        "references/aap/governance-readiness.md": "rh-automation/skills/governance-readiness-assessor/references/aap/governance-readiness.md",
+        "references/aap/job-troubleshooting.md": "rh-automation/skills/job-failure-analyzer/references/aap/job-troubleshooting.md"
+      },
+      "sha256": "2f6a5c9505ea1ebe46c0afa9a553cf69dfd93d9baf069926aa842b68496e979a",
+      "requires": [
+        "A classified AAP job error"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 23,
+        "severity": "MEDIUM",
+        "findings": {
+          "MEDIUM:EA2": 2,
+          "MEDIUM:PE2": 7
+        },
+        "review": "EA2 and PE2: prose about alerting gaps and sudo errors. No commands are run."
+      }
+    },
+    "aap-platform-health-check": {
+      "source": "ansible",
+      "group": "ansible",
+      "path": "skills/aap-mcp-server/aap-platform-health-check",
+      "sha256": "06a552c290e419a1c636b61b38e9e89297c2af63fd41d4bbfd7c0ff7531fc312",
+      "requires": [
+        "Ansible Automation Platform 2.5 or later",
+        "AAP MCP server (aap-mcp)",
+        "Platform Auditor role"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+    },
+    "aap-pre-upgrade-readiness": {
+      "source": "ansible",
+      "group": "ansible",
+      "path": "skills/aap-mcp-server/aap-pre-upgrade-readiness",
+      "sha256": "946da29e846bfeb738b9d4390481ef3d8904f473b0e2a2fd4347a0b69becae9c",
+      "requires": [
+        "Ansible Automation Platform 2.5 or later",
+        "AAP MCP server (aap-mcp)",
+        "Platform Auditor role"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+    },
+    "aap-supportability-assessment": {
+      "source": "ansible",
+      "group": "ansible",
+      "path": "skills/aap-mcp-server/aap-supportability-assessment",
+      "sha256": "031b45d976bbd235aa75baeaf14cc9be9746598e3d7889f1a14ac16872ff1ca3",
+      "requires": [
+        "Ansible Automation Platform 2.5 or later",
+        "AAP MCP server (aap-mcp)",
+        "Platform Auditor role"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+    },
+    "aap-validate-deployment-topology": {
+      "source": "ansible",
+      "group": "ansible",
+      "path": "skills/aap-mcp-server/aap-validate-deployment-topology",
+      "sha256": "37f9285376362ddc5d2ddf51b0b3363bf911f172a132562ebede93b005b4fc6f",
+      "requires": [
+        "Ansible Automation Platform 2.5 or later",
+        "AAP MCP server (aap-mcp)",
+        "Platform Auditor role"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+    },
+    "aap-effective-access-review": {
+      "source": "ansible",
+      "group": "ansible",
+      "path": "skills/aap-effective-access-review",
+      "sha256": "01d97f675ecd2999370e0c1d17f01291b1db2b1a4570d6ce4c98be27e17aa06e",
+      "requires": [
+        "Ansible Automation Platform 2.5 or later",
+        "AAP MCP server (aap-mcp)",
+        "Platform Auditor role"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+    }
+  },
+  "rejected": {
+    "host-fact-inspector": {
+      "source": "red-hat",
+      "reason": "Reads host variables, which can hold credentials, and depends on skills that were not approved."
+    },
+    "playbook-executor": {
+      "source": "red-hat",
+      "reason": "Runs playbooks."
+    },
+    "remediation": {
+      "source": "red-hat",
+      "reason": "Changes hosts."
+    },
+    "model-deploy": {
+      "source": "red-hat",
+      "reason": "Deploys models."
+    },
+    "compute-sanitizer-diagnose-cuda-bugs": {
+      "source": "nvidia",
+      "reason": "The signature does not verify against the NVIDIA root certificate."
+    }
+  }
+}

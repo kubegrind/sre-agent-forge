@@ -1,0 +1,51 @@
+import json
+
+import check_mcp_policy
+import check_mcp_tools
+import pytest
+
+
+def tool(name, read_only=True):
+    return {"name": name, "annotations": {"readOnlyHint": read_only}}
+
+
+@pytest.mark.parametrize(
+    ("tools", "wanted", "allowed", "expected"),
+    [
+        ([tool("a")], {"a"}, {"a"}, []),
+        ([tool("a"), tool("w", False)], {"a"}, set(), []),
+        ([tool("a")], {"a", "b"}, set(), ["b: not exposed by the server"]),
+        ([tool("a", False)], {"a"}, set(), ["a: not marked read-only"]),
+        ([{"name": "a"}], {"a"}, set(), ["a: not marked read-only"]),
+        ([tool("a"), tool("b")], {"a"}, {"a"}, ["b: exposed, not in --tool"]),
+        ([tool("a")], set(), {"a", "b"}, ["b: in --tool but missing"]),
+    ],
+)
+def test_tool_problems(tools, wanted, allowed, expected):
+    assert check_mcp_tools.find_problems(tools, wanted, allowed) == expected
+
+
+def test_expand():
+    assert check_mcp_tools.expand("${A:-b}/${C}", {"C": "c"}) == "b/c"
+    assert check_mcp_tools.expand("${A}", {}) == "example"
+
+
+def test_agents_use_only_allowed_azure_tools():
+    args = check_mcp_tools.find_server("azure")["args"]
+    used = check_mcp_tools.agent_tools("azure")
+    assert used and used <= check_mcp_tools.allowlist(args)
+    assert json.dumps(args).count("--read-only") == 1
+
+
+def test_policy_check_needs_a_known_server(capsys):
+    assert check_mcp_policy.main(["azure"]) == 2
+    assert "linux-mcp" in capsys.readouterr().err
+
+
+def test_aap_tool_names_are_unique():
+    text = (check_mcp_policy.ROOT / "mcp/configs/aap-mcp.yaml").read_text(encoding="utf-8")
+    names = [
+        tool.split(".")[-1]
+        for tool in check_mcp_policy.yaml.safe_load(text)["toolsets"]["sre_read_only"]
+    ]
+    assert len(names) == len(set(names))

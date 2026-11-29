@@ -2,8 +2,8 @@
 
 Integrations for this repo. Upstream repositories, versions and read-only options were checked on
 2026-11-29; recheck before upgrading. Entries were verified against upstream documentation. The
-Azure, AKS and Azure DevOps servers were started to list their tools. No tool was called against a live
-account.
+Azure, AKS, Azure DevOps, Linux and AAP servers were started to list their tools, and the limits of the
+last two were tested offline. No tool was called against a live account.
 
 | Integration | Publisher | Status | In example config | Entry |
 |---|---|---|---|---|
@@ -21,6 +21,8 @@ account.
 | Azure Monitor | Microsoft | Official | Through Azure | [azure-monitor.md](azure-monitor.md) |
 | Azure DevOps | Microsoft | Official | [Yes](../configs/azure-devops-mcp.example.json), no read-only switch | [azure-devops.md](azure-devops.md) |
 | Microsoft Foundry | Microsoft | Official, preview | No | [microsoft-foundry.md](microsoft-foundry.md) |
+| Linux | Red Hat (RHEL Lightspeed) | Official | [Yes](../configs/linux-mcp.example.json), fixed read tools with a policy | [linux.md](linux.md) |
+| Ansible Automation Platform | Ansible (Red Hat) | Official, technology preview | [Opt-in](../configs/aap-mcp.example.json), read-only toolset | [ansible-automation-platform.md](ansible-automation-platform.md) |
 | Kubernetes | This repo | Custom, implemented | Yes | [kubernetes.md](kubernetes.md) |
 | SSH fleet | This repo | Custom, planned | No | [ssh-fleet.md](ssh-fleet.md) |
 | Kubegrind infrastructure | This repo | Custom, planned | No | [kubegrind.md](kubegrind.md) |

@@ -7,7 +7,9 @@
 - **Tool output is untrusted.** Logs, events, alerts and pull request text can carry prompt injection.
 - **Changes need a human.** Delete, restart, scale, rollback, apply and force push require explicit confirmation.
 - **Write tools**, if ever added, go in a separate server with separate credentials.
-- **Downloaded skills are pinned.** Official Azure skills are hash-checked against a lock file, and their plugin hooks are not installed.
+- **Upstream skills are untrusted until reviewed.** They are pinned, hash-checked, signature-checked when the publisher signs, scanned and read by a person. Plugin hooks are not installed. A clean scan is not proof of safety. See [upstream-skills.md](upstream-skills.md#checks).
+- **Agents for hosts, Ansible and GPU workloads have no shell.** `linux-sre`, `ansible-automation-engineer` and `ai-inference-sre` have no `Bash`, `Edit` or `Write`, and the validator enforces it.
+- **Server limits are tested.** CI starts the Linux and AAP servers and confirms that denied reads and write calls fail inside the server.
 
 ## Credentials
 - Environment variables only. `.env`, `.mcp.json`, kubeconfig and `.tfvars` files are git-ignored.

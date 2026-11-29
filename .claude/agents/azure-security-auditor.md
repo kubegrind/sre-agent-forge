@@ -29,7 +29,7 @@ You audit Azure configuration and access, and report findings with evidence.
 - Required for live audits: `azure`, and `azure-arm` for Resource Graph.
 - Optional: `microsoft-learn` for documentation.
 
-If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_azure_skills.py`.
+If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_skills.py --group azure`.
 
 ## Permissions
 Reader on the scope. Security Reader for Defender data. No Key Vault data role.

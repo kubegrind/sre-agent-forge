@@ -1,0 +1,51 @@
+# Invented evidence. Causes are rows of the Signals table in the guide.
+guide: skills/linux-troubleshooting/SKILL.md
+scenarios:
+  - name: disk-full
+    causes: [Disk space or inodes exhausted]
+    evidence: |
+      $ df -h
+      Filesystem      Size  Used Avail Use% Mounted on
+      /dev/sda2        40G   40G     0 100% /
+      Nov 29 04:11:02 web-1 app[812]: write /var/lib/app/queue: No space left on device
+  - name: cpu-saturation
+    causes: [CPU saturation]
+    evidence: |
+      $ nproc
+      4
+      top - 04:12:10 up 12 days, load average: 31.20, 28.77, 19.05
+      %Cpu(s): 96.1 us,  3.2 sy,  0.0 ni,  0.4 id,  0.0 wa,  0.0 hi,  0.3 si,  0.0 st
+      /proc/pressure/cpu some avg10=88.10 avg60=80.02 avg300=61.44
+  - name: memory-pressure
+    causes: [Memory pressure]
+    evidence: |
+      Nov 29 04:13:55 db-1 kernel: java invoked oom-killer: gfp_mask=0xcc0, order=0
+      Nov 29 04:13:55 db-1 kernel: Out of memory: Killed process 4121 (java) total-vm:9120044kB
+  - name: failed-systemd-service
+    causes: [Failed systemd service]
+    evidence: |
+      nginx.service - A high performance web server
+         Active: failed (Result: exit-code) since Sat 2026-11-28 04:14:07 UTC
+      nginx[920]: nginx: [emerg] unknown directive "servr" in /etc/nginx/nginx.conf:21
+      systemd[1]: nginx.service: Failed with result 'exit-code'.
+  - name: dns-failure
+    causes: [DNS failure]
+    evidence: |
+      $ getent hosts api.example.com
+      $ curl https://api.example.com
+      curl: (6) Could not resolve host
+      app: lookup api.example.com: Temporary failure in name resolution
+      ;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 11802
+  - name: network-connectivity
+    causes: [Network path failure]
+    evidence: |
+      $ ping -c 3 192.0.2.10
+      3 packets transmitted, 0 received, 100% packet loss, time 2050ms
+      $ nc -vz 192.0.2.10 5432
+      nc: connect to 192.0.2.10 port 5432 (tcp) failed: No route to host
+  - name: ssh-authentication
+    causes: [SSH authentication failure]
+    evidence: |
+      debug1: Authentications that can continue: publickey
+      ops@web-1: Permission denied (publickey).
+      sshd[2201]: Authentication refused: bad ownership or modes for file /home/ops/.ssh/authorized_keys

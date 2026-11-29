@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from install_azure_skills import load_lock
+from install_skills import load_lock
 from validate_repo import validate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,6 +13,11 @@ SKILL = "skills/incident-response/SKILL.md"
 CONFIG = "mcp/configs/claude-code.example.json"
 AZURE = "mcp/configs/azure-mcp.example.json"
 SRE = ".claude/agents/azure-sre.md"
+LINUX = ".claude/agents/linux-sre.md"
+ANSIBLE = ".claude/agents/ansible-automation-engineer.md"
+LOCK = "skills/upstream.lock.json"
+AAP = "mcp/configs/aap-mcp.yaml"
+POLICY = "mcp/configs/linux-mcp-policy.example.yaml"
 AKS = ".claude/agents/azure-kubernetes-troubleshooter.md"
 
 
@@ -65,7 +70,29 @@ def test_repository_is_valid(repo):
         ("mcp/configs/azure-aks-mcp.example.json", "readonly", "admin", "access-level readonly"),
         ("mcp/configs/azure-devops-mcp.example.json", "mcp@2.11.0", "mcp@latest", "pin a version"),
         ("mcp/configs/azure-environment.example", "AKS_MCP_PATH=", "AKS_MCP_PATH=x", "no value"),
-        ("skills/azure-skills.lock.json", '"commit": "', '"commit": "x', "full SHA"),
+        (LOCK, '"commit": "', '"commit": "x', "full SHA"),
+        (LOCK, '"status": "approved"', '"status": "review-required"', "not 'approved'"),
+        (LOCK, '"exception": ', '"old": ', "without a recorded exception"),
+        (LOCK, '"root_sha256": ', '"old": ', "signature verification must stay on"),
+        (LOCK, '"license_files": ', '"old": ', "license_files is missing"),
+        (LOCK, '"label": "official"', '"label": "trusted"', "label must be"),
+        (LOCK, '"local_modifications": ', '"old": ', "local_modifications is missing"),
+        (LOCK, '"host-fact-inspector": ', '"resolution-advisor": ', "is rejected"),
+        (LOCK, '"aks-known-issues": ', '"azure-kusto": ', "defines a name twice"),
+        ("docs/upstream-skills.md", "| `dynamo-troubleshoot` |", "| x |", "is not listed"),
+        ("docs/upstream-skills.md", "de63a5c968f1", "000000000000", "locked commit of nvidia"),
+        (LINUX, "'Skill'", "'Skill', 'Bash'", "must not have Bash"),
+        (LINUX, "get_disk_usage'", "read_file'", "denied by the linux-mcp policy"),
+        (ANSIBLE, "__jobs_list'", "__credentials_list'", "not in the read-only AAP toolset"),
+        (ANSIBLE, "__jobs_list'", "__hosts_list'", "not in the read-only AAP toolset"),
+        (AAP, "allow_write_operations: false", "allow_write_operations: true", "must be false"),
+        (AAP, "controller.jobs_list", "controller.job_templates_launch_create", "allowed read"),
+        (AAP, "controller.jobs_list", "controller.jobs_stdout_retrieve", "allowed read"),
+        ("mcp/configs/aap-mcp.example.json", "/mcp/sre_read_only", "/mcp", "sre_read_only"),
+        (POLICY, '"-read_file", ', "", "read_file must be denied"),
+        (POLICY, '"*.example.com"', '"*"', "too broad"),
+        ("mcp/configs/linux-mcp.example.json", '"fixed"', '"both"', "must keep its pin"),
+        ("mcp/configs/linux-mcp.example.json", "server==1.8.0", "server", "must keep its pin"),
         (".gitignore", "/skills/azure-kusto/", "", "/skills/azure-kusto/ is missing"),
         ("docs/azure.md", "| `azure-kusto` |", "| x |", "azure-kusto is not listed"),
         (CONFIG, "Bearer ${GITHUB_PAT}", "Bearer abc", "variable reference"),

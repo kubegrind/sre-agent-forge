@@ -53,74 +53,88 @@ def allowlist(args: list[str]) -> set[str]:
     return {args[i + 1] for i, arg in enumerate(args[:-1]) if arg == "--tool"}
 
 
-def list_tools(server: dict, home: str) -> list[dict]:
-    if "command" not in server:
-        raise SystemExit("only local servers can be checked")
-    command = expand(server["command"], dict(os.environ))
-    args = [expand(arg, dict(os.environ)) for arg in server.get("args", [])]
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(CREDENTIAL_PREFIXES)}
-    env |= {k: expand(v, dict(os.environ)) for k, v in server.get("env", {}).items()}
-    # "prod" and an empty profile keep the server away from any signed-in account. Other values let
-    # Azure MCP fall back to an interactive sign-in, silently on Windows.
-    env |= {
-        "AZURE_CONFIG_DIR": home,
-        "AZURE_TOKEN_CREDENTIALS": "prod",
-        "KUBECONFIG": str(Path(home) / "none"),
-    }
-    executable = shutil.which(command)
-    if not executable:
-        raise SystemExit(f"{command}: not found")
-    process = subprocess.Popen(  # noqa: S603 - command comes from this repository's config
-        [executable, *args],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        env=env,
-    )
-    timer = threading.Timer(TIMEOUT_SECONDS, process.kill)
-    timer.start()
+class Session:
+    """A local stdio server from the example configuration, started without credentials."""
 
-    def send(message: dict) -> None:
-        process.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
-        process.stdin.flush()
+    def __init__(self, server: dict, home: str) -> None:
+        if "command" not in server:
+            raise SystemExit("only local servers can be checked")
+        command = expand(server["command"], dict(os.environ))
+        args = [expand(arg, dict(os.environ)) for arg in server.get("args", [])]
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith(CREDENTIAL_PREFIXES)}
+        env |= {k: expand(v, dict(os.environ)) for k, v in server.get("env", {}).items()}
+        # "prod" and an empty profile keep the server away from any signed-in account. Other values
+        # let Azure MCP fall back to an interactive sign-in, silently on Windows.
+        env |= {
+            "AZURE_CONFIG_DIR": home,
+            "AZURE_TOKEN_CREDENTIALS": "prod",
+            "KUBECONFIG": str(Path(home) / "none"),
+        }
+        executable = shutil.which(command)
+        if not executable:
+            raise SystemExit(f"{command}: not found")
+        self.process = subprocess.Popen(  # noqa: S603 - command comes from this repository's config
+            [executable, *args],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=env,
+            cwd=ROOT,
+        )
+        self.timer = threading.Timer(TIMEOUT_SECONDS, self.process.kill)
+        self.number = 0
 
-    def call(number: int, method: str, params: dict) -> dict:
-        send({"id": number, "method": method, "params": params})
-        for line in process.stdout:
+    def __enter__(self) -> Session:
+        self.timer.start()
+        client = {"name": "check", "version": "0"}
+        version = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client}
+        try:
+            self.call("initialize", version)
+            self.send({"method": "notifications/initialized"})
+        except BaseException:
+            self.__exit__()
+            raise
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.timer.cancel()
+        if os.name == "nt":
+            # npx.cmd starts a child process that kill() would leave running.
+            subprocess.run(  # noqa: S603
+                ["taskkill", "/F", "/T", "/PID", str(self.process.pid)],  # noqa: S607
+                capture_output=True,
+                check=False,
+            )
+        self.process.kill()
+        self.process.wait()
+
+    def send(self, message: dict) -> None:
+        self.process.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
+        self.process.stdin.flush()
+
+    def call(self, method: str, params: dict) -> dict:
+        self.number += 1
+        self.send({"id": self.number, "method": method, "params": params})
+        for line in self.process.stdout:
             try:
                 reply = json.loads(line)
             except ValueError:
                 continue
-            if reply.get("id") == number:
+            if reply.get("id") == self.number:
                 if "error" in reply:
                     raise SystemExit(f"{method}: {reply['error']}")
                 return reply["result"]
         raise SystemExit(f"{method}: the server closed the connection")
 
-    try:
-        client = {"name": "check", "version": "0"}
-        version = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client}
-        call(1, "initialize", version)
-        send({"method": "notifications/initialized"})
+    def tools(self) -> list[dict]:
         tools: list[dict] = []
-        cursor, number = None, 2
+        cursor = None
         while True:
-            page = call(number, "tools/list", {"cursor": cursor} if cursor else {})
+            page = self.call("tools/list", {"cursor": cursor} if cursor else {})
             tools += page["tools"]
-            cursor, number = page.get("nextCursor"), number + 1
+            cursor = page.get("nextCursor")
             if not cursor:
                 return tools
-    finally:
-        timer.cancel()
-        if os.name == "nt":
-            # npx.cmd starts a child process that kill() would leave running.
-            subprocess.run(  # noqa: S603
-                ["taskkill", "/F", "/T", "/PID", str(process.pid)],  # noqa: S607
-                capture_output=True,
-                check=False,
-            )
-        process.kill()
-        process.wait()
 
 
 def find_problems(tools: list[dict], wanted: set[str], allowed: set[str]) -> list[str]:
@@ -144,7 +158,8 @@ def main() -> int:
     name = sys.argv[1]
     server = find_server(name)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
-        tools = list_tools(server, home)
+        with Session(server, home) as session:
+            tools = session.tools()
     wanted = agent_tools(name)
     problems = find_problems(tools, wanted, allowlist(server.get("args", [])))
     print(

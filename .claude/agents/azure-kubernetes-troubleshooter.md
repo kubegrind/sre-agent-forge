@@ -35,7 +35,7 @@ Load `aks-troubleshooting` first. With an exact known error signature, load `aks
 - Optional: `azure-arm` for Resource Graph. `microsoft-learn` for documentation.
 - `aks-mcp` also exposes `call_kubectl` whatever components are enabled. It is not listed here because it can read Secrets.
 
-If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_azure_skills.py`.
+If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_skills.py --group azure`.
 
 ## Permissions
 Azure: Reader on the cluster and node resource groups, Monitoring Reader, Log Analytics Reader. Kubernetes: Azure Kubernetes Service RBAC Reader, or `mcp/custom/kubernetes-mcp/deploy/rbac.yaml`. Not Cluster Admin.

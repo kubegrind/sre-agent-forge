@@ -29,7 +29,7 @@ You find where Azure money goes and what can be saved without harming reliabilit
 - Required for live analysis: `azure-arm` for cost queries and Resource Graph, and `azure` for Advisor, metrics and compute.
 - Optional: `microsoft-learn` for documentation.
 
-If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_azure_skills.py`.
+If a server is not configured, say so and work from pasted evidence, giving the user the read commands to run. If an official skill is missing, ask the user to run `python scripts/install_skills.py --group azure`.
 
 ## Permissions
 Cost Management Reader and Reader on the scope, and Monitoring Reader for utilization. Billing-account data needs a billing role. Reservation and savings plan details may need their own reader roles.

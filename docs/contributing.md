@@ -11,7 +11,7 @@
 
 **Agents.** Write an agent only for a restricted tool list, a workflow across skills, or an enforced output format; otherwise write a skill. List each agent in the root README. Format: [agent-template.md](agent-template.md).
 
-**MCP.** Use the vendor's official server when one exists, and do not call a community server official. Add a catalog entry first. Vendor skills are installed from a pinned commit, not copied. A custom server goes in `mcp/custom/<name>-mcp/`, modeled on `kubernetes-mcp`, with a README, lock file, tests and least-privilege permissions.
+**MCP.** Use the vendor's official server when one exists, and do not call a community server official. Add a catalog entry first. Upstream skills are added to `skills/upstream.lock.json` after the [review](upstream-skills.md#add-a-skill), never copied. A custom server goes in `mcp/custom/<name>-mcp/`, modeled on `kubernetes-mcp`, with a README, lock file, tests and least-privilege permissions.
 
 **Code.** Comment only on what the code cannot say: constraints, security decisions, surprising behavior. Skill scripts use the standard library only.
 
@@ -21,6 +21,8 @@
 uv run --no-project --with pyyaml==6.0.4 python scripts/validate_repo.py
 uv run --no-project --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
 uv run --no-project python scripts/check_mcp_tools.py azure
+uv run --no-project --with pyyaml==6.0.4 python scripts/check_mcp_policy.py linux-mcp
+uv run --no-project python scripts/install_skills.py --all --scan
 uvx ruff@0.17.6 check scripts skills
 uvx ruff@0.17.6 format --check scripts skills
 
@@ -30,4 +32,6 @@ uv run ruff check . && uv run ruff format --check .
 uv run pytest
 ```
 
-CI also builds and scans the image, audits dependencies and scans for secrets.
+Scenarios in `tests/scenarios/` hold invented evidence. A test checks that the Signals table of the guide classifies each one, so add a scenario with each new signal.
+
+CI also builds and scans the image, checks the AAP server, audits dependencies and scans for secrets. A weekly workflow reports upstream changes.

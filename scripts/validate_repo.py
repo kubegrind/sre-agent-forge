@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+import install_skills
+import skill_gate
 import yaml
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -40,6 +42,29 @@ READ_ONLY_TOOLS = {"mcp__azure-devops__pipelines_run", "mcp__azure-arm__arm_exec
 # Alerts name the secret type and location; the agent must not repeat values.
 SECRET_TOOLS_ALLOWED = {"mcp__github__list_secret_scanning_alerts"}
 SECRET_TOOL = re.compile(r"secret|appsettings|credential|password|kubectl|connection-?string")
+UPSTREAM_PAGES = ("docs/azure.md", "docs/upstream-skills.md")
+SOURCE_KEYS = {"repository", "organization", "label", "commit", "license", "license_files"}
+SKILL_KEYS = {
+    "source",
+    "group",
+    "path",
+    "sha256",
+    "requires",
+    "integrated",
+    "audited",
+    "verification",
+    "validation",
+    "local_modifications",
+    "security",
+}
+# These agents propose changes and never run commands.
+NO_SHELL_AGENTS = {"linux-sre", "ansible-automation-engineer", "ai-inference-sre"}
+# Reads that can expose credentials or arbitrary files.
+DENIED_LINUX_TOOLS = ("read_file", "read_log_file", "list_files")
+DENIED_AAP_TOOL = re.compile(
+    r"credential|setting|variable|activity|authenticator|token|webhook|stdout|launch|relaunch|"
+    r"survey|ad_hoc"
+)
 LINK = re.compile(r"\[[^\]\n]*\]\(([^)\s]+)\)")
 FENCE = re.compile(r"^\s*(```|~~~).*?^\s*\1\s*$", re.M | re.S)
 SECRET_KEY = re.compile(r"token|secret|password|authorization|_key$|pat$", re.I)
@@ -84,10 +109,10 @@ def check_skills(root: Path, errors: list[str]) -> set[str]:
     skills: set[str] = set()
     index = (root / "skills/README.md").read_text(encoding="utf-8")
     vendor = vendor_skills(root, errors)
-    for folder in sorted(path for path in (root / "skills").iterdir() if path.is_dir()):
+    for folder in sorted(path for path in (root / "skills").glob("[!.]*") if path.is_dir()):
         if folder.name in vendor:
-            if not (folder / ".azure-skills-install.json").is_file():
-                errors.append(f"{folder}: name is reserved by azure-skills.lock.json")
+            if not install_skills.is_ours(folder):
+                errors.append(f"{folder}: name is reserved by upstream.lock.json")
             continue
         path = folder / "SKILL.md"
         if not path.is_file():
@@ -103,22 +128,45 @@ def check_skills(root: Path, errors: list[str]) -> set[str]:
 
 
 def vendor_skills(root: Path, errors: list[str]) -> set[str]:
-    """Official skills named in the lock file. They are installed on demand and never committed."""
-    path = root / "skills/azure-skills.lock.json"
-    lock = json.loads(path.read_text(encoding="utf-8"))
+    """Upstream skills named in the lock file. They are installed on demand and never committed."""
+    path = root / "skills/upstream.lock.json"
+    try:
+        lock = install_skills.load_lock(path)
+    except install_skills.InstallError as exc:
+        errors.append(f"{path}: {exc}")
+        return set()
     ignored = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
-    documented = (root / "docs/azure.md").read_text(encoding="utf-8")
-    if not re.fullmatch(r"[0-9a-f]{40}", lock["commit"]):
-        errors.append(f"{path}: commit must be a full SHA")
-    if lock["commit"][:12] not in documented:
-        errors.append("docs/azure.md: does not name the locked commit")
+    pages = {name: (root / name).read_text(encoding="utf-8") for name in UPSTREAM_PAGES}
+    for name, source in lock["sources"].items():
+        for key in sorted(SOURCE_KEYS - source.keys()):
+            errors.append(f"{path}: {name}: {key} is missing")
+        commit = source.get("commit", "")
+        if not re.fullmatch(r"[0-9a-f]{40}", commit):
+            errors.append(f"{path}: {name}: commit must be a full SHA")
+        if source.get("label") not in ("official", "community"):
+            errors.append(f"{path}: {name}: label must be official or community")
+        if not source.get("license_files"):
+            errors.append(f"{path}: {name}: no license file")
+        if name == "nvidia" and not source.get("signature", {}).get("root_sha256"):
+            errors.append(f"{path}: nvidia: signature verification must stay on")
+        if commit[:12] not in pages["docs/upstream-skills.md"]:
+            errors.append(f"docs/upstream-skills.md: does not name the locked commit of {name}")
     for name, entry in lock["skills"].items():
-        if not NAME.fullmatch(name) or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]):
+        for key in sorted(SKILL_KEYS - entry.keys()):
+            errors.append(f"{path}: {name}: {key} is missing")
+        if not NAME.fullmatch(name) or not re.fullmatch(r"[0-9a-f]{64}", entry.get("sha256", "")):
             errors.append(f"{path}: {name}: invalid name or hash")
+        if entry.get("source") not in lock["sources"]:
+            errors.append(f"{path}: {name}: unknown source")
+        for problem in skill_gate.lock_problems(entry):
+            errors.append(f"{path}: {name}: {problem}")
         if f"/skills/{name}/" not in ignored:
             errors.append(f".gitignore: /skills/{name}/ is missing")
-        if f"| `{name}` |" not in documented:
-            errors.append(f"docs/azure.md: {name} is not listed")
+        page = "docs/azure.md" if entry.get("group") == "azure" else "docs/upstream-skills.md"
+        if f"| `{name}` |" not in pages[page]:
+            errors.append(f"{page}: {name} is not listed")
+    for name in sorted(lock["rejected"].keys() & lock["skills"].keys()):
+        errors.append(f"{path}: {name} is rejected and cannot be installed")
     return set(lock["skills"])
 
 
@@ -137,9 +185,40 @@ def kubernetes_tools(root: Path) -> set[str]:
     }
 
 
+def check_aap_config(root: Path, errors: list[str]) -> set[str]:
+    """The read-only toolset that agents may use."""
+    path = root / "mcp/configs/aap-mcp.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for key in ("allow_write_operations", "skills_enabled", "ignore-certificate-errors"):
+        if config.get(key) is not False:
+            errors.append(f"{path}: {key} must be false")
+    if set(config["toolsets"]) != {"sre_read_only"}:
+        errors.append(f"{path}: sre_read_only must be the only toolset")
+    names = {tool.split(".")[-1] for tools in config["toolsets"].values() for tool in tools}
+    for name in sorted(names):
+        if not name.endswith(("_list", "_retrieve")) or DENIED_AAP_TOOL.search(name):
+            errors.append(f"{path}: {name} is not an allowed read tool")
+    return names
+
+
+def check_linux_policy(root: Path, errors: list[str]) -> None:
+    path = root / "mcp/configs/linux-mcp-policy.example.yaml"
+    for rule in yaml.safe_load(path.read_text(encoding="utf-8"))["rules"]:
+        if rule["action"] == "deny":
+            continue
+        tools = set(rule["tools"])
+        if "@run_script" in tools or "*" in tools or rule["host"] in ("*", "localhost"):
+            errors.append(f"{path}: {rule['host']}: rule is too broad")
+        for name in DENIED_LINUX_TOOLS:
+            if name in tools or ("@fixed" in tools and f"-{name}" not in tools):
+                errors.append(f"{path}: {name} must be denied")
+
+
 def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str]) -> None:
     index = (root / "README.md").read_text(encoding="utf-8")
     known_kubernetes = kubernetes_tools(root)
+    aap_tools = check_aap_config(root, errors)
+    check_linux_policy(root, errors)
     for path in sorted((root / ".claude/agents").glob("*.md")):
         data, body = front_matter(path, errors)
         check_identity(path, path.stem, data, errors)
@@ -171,6 +250,12 @@ def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str])
             args = servers.get(server, {}).get("args", [])
             if "--tool" in args and name not in args:
                 errors.append(f"{path}: {tool} is not in the server's --tool allowlist")
+            if server == "linux-mcp" and name in DENIED_LINUX_TOOLS:
+                errors.append(f"{path}: {tool} is denied by the linux-mcp policy")
+            if server == "aap-mcp" and name not in aap_tools:
+                errors.append(f"{path}: {tool} is not in the read-only AAP toolset")
+        if path.stem in NO_SHELL_AGENTS and {"Bash", "Edit", "Write"} & set(map(str, tools)):
+            errors.append(f"{path}: must not have Bash, Edit or Write")
         if len(tools) != len(set(map(str, tools))):
             errors.append(f"{path}: duplicate tools")
         if used:
@@ -250,6 +335,18 @@ def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None
         errors.append(f"{path}: azure must use --disable-proxy-tools")
     if name == "aks-mcp" and "readonly" not in args:
         errors.append(f"{path}: aks-mcp must use --access-level readonly")
+    env = server.get("env", {})
+    if name == "linux-mcp" and (
+        env.get("LINUX_MCP_TOOLSET") != "fixed"
+        or env.get("LINUX_MCP_HOST_MODE") != "remote-only"
+        or env.get("LINUX_MCP_VERIFY_HOST_KEYS") != "True"
+        or env.get("LINUX_MCP_REDACTION__ENABLED") != "true"
+        or "LINUX_MCP_POLICY_PATH" not in env
+        or not any(re.fullmatch(r"linux-mcp-server==[\d.]+", arg) for arg in args)
+    ):
+        errors.append(f"{path}: linux-mcp must keep its pin, policy, redaction and fixed toolset")
+    if name == "aap-mcp" and not server.get("url", "").endswith("/mcp/sre_read_only"):
+        errors.append(f"{path}: aap-mcp must use the sre_read_only toolset")
     for tool in (args[i + 1] for i, arg in enumerate(args[:-1]) if arg == "--tool"):
         if SECRET_TOOL.search(tool):
             errors.append(f"{path}: {name}: {tool} can return secrets")

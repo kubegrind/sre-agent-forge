@@ -1,0 +1,45 @@
+# Configuration for ansible/aap-mcp-server. Copy it to the server's folder; it is read at start.
+# Only read operations are generated, and only the tools below can be reached.
+allow_write_operations: false
+skills_enabled: false
+enable_metrics: false
+ignore-certificate-errors: false
+
+services:
+  - name: controller
+    local_path: data/controller-schema.json
+  - name: gateway
+    local_path: data/gateway-schema.json
+  - name: galaxy
+    enabled: false
+  - name: eda
+    enabled: false
+  - name: lightspeed
+    enabled: false
+
+toolsets:
+  sre_read_only:
+    - gateway.status_retrieve
+    - gateway.me_list
+    - gateway.feature_flags_state_retrieve
+    - gateway.organizations_list
+    - gateway.users_list
+    - gateway.teams_list
+    - gateway.role_definitions_list
+    - gateway.role_user_assignments_list
+    - gateway.role_team_assignments_list
+    - controller.config_retrieve
+    - controller.instance_groups_list
+    - controller.instance_groups_retrieve
+    - controller.instances_retrieve
+    - controller.mesh_visualizer_retrieve
+    - controller.metrics_retrieve
+    - controller.execution_environments_list
+    - controller.projects_list
+    - controller.job_templates_list
+    - controller.workflow_job_templates_list
+    - controller.inventories_list
+    - controller.jobs_list
+    - controller.jobs_retrieve
+    - controller.jobs_job_events_list
+    - controller.jobs_job_host_summaries_list

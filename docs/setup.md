@@ -42,6 +42,12 @@ MCP servers are configured per project. Add `--scope user` to `claude mcp add` t
 
 Keep the server names from the example; agents refer to tools as `mcp__<server>__<tool>`. Permissions for each server are in the [catalog](../mcp/catalog/README.md). Running, testing and deploying the Kubernetes server is in its [README](../mcp/custom/kubernetes-mcp/README.md).
 
+## Linux and Ansible Automation Platform
+Copy `mcp/configs/ansible-linux-environment.example` values into `.env`, then follow the pages for [Linux](../mcp/catalog/linux.md) and [AAP](../mcp/catalog/ansible-automation-platform.md).
+
+## Upstream skills
+`python scripts/install_skills.py` lists the groups. See [upstream-skills.md](upstream-skills.md).
+
 ## Azure
 Official Azure servers and skills need a few more steps: see [azure.md](azure.md).
 

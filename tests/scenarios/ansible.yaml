@@ -1,0 +1,43 @@
+# Invented evidence, with placeholder values only. Causes are rows of the Signals table in the guide.
+guide: .claude/agents/ansible-automation-engineer.md
+scenarios:
+  - name: undefined-variable
+    causes: [Undefined variable]
+    evidence: |
+      fatal: [web-1]: FAILED! => {"msg": "The task includes an option with an undefined variable. 'app_port' is undefined"}
+  - name: invalid-module
+    causes: [Invalid module or missing collection]
+    evidence: |
+      ERROR! couldn't resolve module/action 'community.general.ufww'. This often indicates a misspelling.
+  - name: failed-task
+    causes: [Failed task]
+    evidence: |
+      TASK [Reload application] ***
+      fatal: [web-1]: FAILED! => {"changed": true, "msg": "non-zero return code", "rc": 3}
+  - name: non-idempotent
+    causes: [Possibly not idempotent]
+    evidence: |
+      - name: Append a setting
+        ansible.builtin.shell: echo "max_connections = 200" >> /etc/app/app.conf
+      # second run: changed=1
+  - name: unsafe-privilege-escalation
+    causes: [Unsafe privilege escalation]
+    evidence: |
+      - name: Let the deploy user do everything
+        ansible.builtin.copy:
+          dest: /etc/sudoers.d/deploy
+          content: "deploy ALL=(ALL) NOPASSWD: ALL"
+          mode: "0777"
+  - name: destructive-task
+    causes: [Destructive task]
+    evidence: |
+      - name: Clear the data directory
+        ansible.builtin.file:
+          path: "{{ data_dir }}"
+          state: absent
+  - name: credential-exposure
+    causes: [Credential exposure]
+    evidence: |
+      all:
+        vars:
+          ansible_password: EXAMPLE-NOT-A-SECRET
