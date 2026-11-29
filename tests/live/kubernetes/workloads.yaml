@@ -25,6 +25,7 @@ spec:
         limits:
           nvidia.com/gpu: 1
 ---
+# Crashes once. In a crash loop the kubelet soon deletes the previous container and its log.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -34,7 +35,23 @@ spec:
   containers:
     - name: app
       image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
-      command: ["python", "-c", "print('password=EXAMPLE-CANARY-VALUE-3'); raise SystemExit(3)"]
+      command:
+        - python
+        - -c
+        - |
+          import pathlib, sys, time
+          print("password=EXAMPLE-CANARY-VALUE-3", flush=True)
+          marker = pathlib.Path("/state/crashed")
+          if not marker.exists():
+              marker.touch()
+              sys.exit(3)
+          time.sleep(3600)
+      volumeMounts:
+        - name: state
+          mountPath: /state
+  volumes:
+    - name: state
+      emptyDir: {}
 ---
 apiVersion: apps/v1
 kind: Deployment
