@@ -19,6 +19,7 @@ Find the cause of a Linux host problem without changing the host.
 - GPUs on a Kubernetes node, use gpu-kubernetes-troubleshooting instead
 - VPC, subnet or security group design, use cloud-networking instead
 - A live outage across several services, use incident-response alongside this skill
+- The question is about metrics over time in Prometheus, use host-metrics instead
 - Database engine tuning, use database-administration instead
 
 ## Steps

@@ -109,7 +109,16 @@ def test_scenarios_are_marked_as_simulated(area):
 def test_documentation_separates_simulated_from_real():
     text = (ROOT / "docs/testing.md").read_text(encoding="utf-8")
     rows = [line for line in text.splitlines() if line.startswith("| ")]
-    for area in ("Linux hosts", "Kubernetes", "Ansible", "AAP", "GPU", "Run:ai", "NVIDIA Dynamo"):
+    for area in (
+        "Linux hosts",
+        "Kubernetes",
+        "Prometheus and Grafana",
+        "Ansible",
+        "AAP",
+        "GPU",
+        "Run:ai",
+        "NVIDIA Dynamo",
+    ):
         row = next((line for line in rows if line.startswith(f"| {area} ")), "")
         assert row.count("|") == 5, area
     for area in ("AAP", "GPU", "Run:ai", "NVIDIA Dynamo"):

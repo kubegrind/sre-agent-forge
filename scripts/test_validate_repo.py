@@ -17,6 +17,8 @@ LINUX = ".claude/agents/linux-sre.md"
 ANSIBLE = ".claude/agents/ansible-automation-engineer.md"
 AI = ".claude/agents/ai-inference-sre.md"
 LINUX_CONFIG = "mcp/configs/linux-mcp.example.json"
+OBSERVABILITY = ".claude/agents/observability-sre.md"
+PROMETHEUS = "mcp/configs/prometheus-mcp.example.json"
 LOCK = "skills/upstream.lock.json"
 AAP = "mcp/configs/aap-mcp.yaml"
 POLICY = "mcp/configs/linux-mcp-policy.example.yaml"
@@ -98,6 +100,16 @@ def test_repository_is_valid(repo):
         ),
         (LINUX_CONFIG, "os.path.isabs(p) and ", "", "must keep its pin, policy"),
         (LINUX, "'Skill'", "'Skill', 'Bash'", "must not have Bash"),
+        (OBSERVABILITY, "'Skill'", "'Skill', 'Write'", "must not have Bash"),
+        (OBSERVABILITY, "prometheus__ready'", "prometheus__quit'", "is not allowed"),
+        (OBSERVABILITY, "prometheus__ready'", "prometheus__config'", "is not allowed"),
+        (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=reload", "must name read tools"),
+        (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=all", "must name read tools"),
+        (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=ready,quit", "must name read tools"),
+        (PROMETHEUS, "--no-dangerous", "--dangerous", "must use --no-dangerous"),
+        (PROMETHEUS, "127.0.0.1:0", ":8080", "must use --web.listen-address"),
+        (CONFIG, "--usage-stats=disabled", "--usage-stats=enabled", "grafana must use"),
+        (CONFIG, '"--disable-write"', '"--debug"', "grafana must use"),
         (LINUX, "get_disk_usage'", "read_file'", "denied by the linux-mcp policy"),
         (ANSIBLE, "__jobs_list'", "__credentials_list'", "not in the read-only AAP toolset"),
         (ANSIBLE, "__jobs_list'", "__hosts_list'", "not in the read-only AAP toolset"),

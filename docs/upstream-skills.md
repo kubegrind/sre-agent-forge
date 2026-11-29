@@ -43,6 +43,8 @@ Restart Claude Code afterwards.
 | [NVIDIA/skills](https://github.com/NVIDIA/skills) | NVIDIA | `de63a5c968f1` | Apache-2.0 and CC-BY-4.0 | Hash and NVIDIA signature |
 | [RHEcosystemAppEng/agentic-plugins](https://github.com/RHEcosystemAppEng/agentic-plugins) | Red Hat Ecosystem Engineering | `89ba2311fa91` | Apache-2.0 | Hash |
 | [ansible/aap-skills](https://github.com/ansible/aap-skills) | Ansible (Red Hat) | `1090eb3e2fb6` | Apache-2.0 | Hash |
+| [prometheus/prometheus-mcp](https://github.com/prometheus/prometheus-mcp) | Prometheus | `7c35348e5368` | Apache-2.0 | Hash |
+| [grafana/skills](https://github.com/grafana/skills) | Grafana Labs | `8fb72a527961` | Apache-2.0 | Hash |
 
 ## Skills
 
@@ -64,12 +66,24 @@ All are official upstream. `python scripts/install_skills.py` marks skills that 
 | `aap-supportability-assessment` | `ansible` | AAP supportability | Same |
 | `aap-validate-deployment-topology` | `ansible` | AAP topology | Same |
 | `aap-effective-access-review` | `ansible` | Access of one AAP user or team | Same |
+| `check-system-health` | `observability` | Prometheus and target health | Prometheus MCP server |
+| `find-top-resource-consumers` | `observability` | Ranking consumers | Same |
+| `investigate-error-rates` | `observability` | Failing requests | Same |
+| `optimize-high-cardinality` | `observability` | Finding the label | Same |
+| `troubleshoot-missing-data` | `observability` | Missing metrics | Same |
+| `tune-prometheus-config` | `observability` | Prometheus performance | Same |
+| `promql` | `observability` | Writing and fixing queries | Prometheus or compatible |
+| `prometheus-cardinality-troubleshooter` | `observability` | Safe remediation of cardinality | Same |
 
 - Generic Linux, Ansible and GPU troubleshooting needs none of these products. `linux-troubleshooting`, `gpu-kubernetes-troubleshooting` and `ansible-automation-engineer` work without them. The GPU Operator, Dynamo, Run:ai, OpenShift AI and AAP are optional.
 - The `aap-*` skills are for Ansible Automation Platform, not for Ansible in general.
 - The Run:ai skills are guidance only: see [Run:ai](#runai).
 - The `aap-*` skills are installed with one declared [modification](#modifications).
 - `resolution-advisor` mentions skills that are not installed, such as `job-failure-analyzer`. Its three linked reference files are installed as plain files.
+
+- The Prometheus skills are the runbooks of `prometheus-mcp`, at the commit of the release that is used. Some mention `config` and `flags`, which the example does not enable.
+- `promql` shows a `labeldrop` of a label in one example. `prometheus-cardinality-troubleshooter` explains why not to do that, and the agent follows it.
+- `prometheus-cardinality-troubleshooter` refers to Grafana Cloud skills that are not installed.
 
 ## Run:ai
 
@@ -98,6 +112,10 @@ The upstream content is verified first. Then the declared replacement must match
 | `host-fact-inspector` | Reads host variables, which can hold credentials, and depends on skills that were not approved |
 | `playbook-executor`, `remediation`, `model-deploy` | Change systems |
 | `compute-sanitizer-diagnose-cuda-bugs` | Its signature does not verify against NVIDIA's root certificate |
+| `review-prometheus-rules` | SkillSpector reports a high finding (P6) on the words "list_rules returns every rule group". It looks like a false positive. A maintainer has to decide |
+| `dashboarding`, `alerting-irm` and other Grafana setup skills | Create or change dashboards, alerting or infrastructure |
+| `profilecli-insights` | Pre-approves Bash commands |
+| `grafana/skills` `prometheus` | Repeats `promql` |
 | Ansible development tools MCP server | Installs and runs tools, without read-only annotations |
 
 ## Checks

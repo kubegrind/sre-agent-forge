@@ -1,0 +1,10 @@
+groups:
+  - name: api
+    rules:
+      - record: service:http_requests:rate1m
+        expr: sum by (service) (rate(http_requests_total[1m]))
+      - alert: HighErrorRate
+        expr: sum by (service) (rate(http_requests_total{code="500"}[1m])) / sum by (service) (rate(http_requests_total[1m])) > 0.01
+        for: 2s
+        labels: {severity: page}
+        annotations: {summary: Errors are above one percent}

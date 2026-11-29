@@ -46,6 +46,26 @@
       "license_files": {
         "LICENSE": "c08fb72cd4f19805ebb605c7285aa919e43c61dd23e5be0e9eaa94876e1879bb"
       }
+    },
+    "prometheus": {
+      "repository": "prometheus/prometheus-mcp",
+      "organization": "Prometheus",
+      "label": "official",
+      "commit": "7c35348e536816c4b793366b0268825dc66b05b1",
+      "license": "Apache-2.0",
+      "license_files": {
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      }
+    },
+    "grafana": {
+      "repository": "grafana/skills",
+      "organization": "Grafana Labs",
+      "label": "official",
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "license": "Apache-2.0",
+      "license_files": {
+        "LICENSE": "efb4d91baa7cd9559d3452f79deb2b3d9dc819c83d7058a1f90ac70484a1a23e"
+      }
     }
   },
   "skills": {
@@ -945,6 +965,187 @@
       },
       "integration": "usable",
       "installed_sha256": "7e42622231cef107a224af8bd3b28743eac9425e4dbe0ce84c93f9932be739b8"
+    },
+    "check-system-health": {
+      "source": "prometheus",
+      "group": "observability",
+      "path": "pkg/mcp/assets/skills/check-system-health",
+      "sha256": "dd36388a5af31db253c063c9dfa44e564fec14f95baa57d33526e2a3c45074d0",
+      "requires": [
+        "Prometheus MCP server (prometheus)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Mentions the flags tool, which is not enabled in the example configuration."
+    },
+    "find-top-resource-consumers": {
+      "source": "prometheus",
+      "group": "observability",
+      "path": "pkg/mcp/assets/skills/find-top-resource-consumers",
+      "sha256": "0276ce0324a619ca3016008abb5992749d7b280be7de337b6f36e4432678fd1d",
+      "requires": [
+        "Prometheus MCP server (prometheus)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "investigate-error-rates": {
+      "source": "prometheus",
+      "group": "observability",
+      "path": "pkg/mcp/assets/skills/investigate-error-rates",
+      "sha256": "2eabbdce2da01a8eb800783cc09faeb2e1f9110a94a1603566bd47aa15dd892f",
+      "requires": [
+        "Prometheus MCP server (prometheus)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "optimize-high-cardinality": {
+      "source": "prometheus",
+      "group": "observability",
+      "path": "pkg/mcp/assets/skills/optimize-high-cardinality",
+      "sha256": "a4ef5f3f9b370c800a745999e7c185c9b5a45e0ce571c9377febd9411dae6f71",
+      "requires": [
+        "Prometheus MCP server (prometheus)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "troubleshoot-missing-data": {
+      "source": "prometheus",
+      "group": "observability",
+      "path": "pkg/mcp/assets/skills/troubleshoot-missing-data",
+      "sha256": "50c46eeedb45eb02499097c0cb1011efecbdfd5ea0b1d6661499e6503f0db91d",
+      "requires": [
+        "Prometheus MCP server (prometheus)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Mentions the config tool, which is not enabled in the example configuration."
+    },
+    "tune-prometheus-config": {
+      "source": "prometheus",
+      "group": "observability",
+      "path": "pkg/mcp/assets/skills/tune-prometheus-config",
+      "sha256": "c0ddb981545669dd3f005ea4eeb3c0b702ad1cbfb70cff18c351cbe18b54cdac",
+      "requires": [
+        "Prometheus MCP server (prometheus)"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Mentions the config and flags tools, which are not enabled in the example configuration."
+    },
+    "promql": {
+      "source": "grafana",
+      "group": "observability",
+      "path": "skills/grafana-core/promql",
+      "sha256": "1e99f3d0056600c4947eb876927843c9b2bbc57a8f2ef4660c3ccb098350f9ec",
+      "requires": [
+        "Prometheus or a compatible data source"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "references/patterns.md shows a labeldrop of user_id, which the cardinality skill forbids. Follow the cardinality skill. Examples use curl."
+    },
+    "prometheus-cardinality-troubleshooter": {
+      "source": "grafana",
+      "group": "observability",
+      "path": "skills/grafana-cloud/prometheus-cardinality-troubleshooter",
+      "sha256": "db73cf5ac02d65f5e1686565c82109fcd27e121e1496d16bac6b482a10217fd9",
+      "requires": [
+        "Prometheus or a compatible data source"
+      ],
+      "integrated": "2026-11-29",
+      "audited": "2026-11-29",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      },
+      "notes": "Refers to other Grafana skills that are not installed."
     }
   },
   "rejected": {
@@ -967,6 +1168,22 @@
     "compute-sanitizer-diagnose-cuda-bugs": {
       "source": "nvidia",
       "reason": "The signature does not verify against the NVIDIA root certificate."
+    },
+    "dashboarding": {
+      "source": "grafana",
+      "reason": "Creates and changes dashboards through the HTTP API."
+    },
+    "alerting-irm": {
+      "source": "grafana",
+      "reason": "Configures alerting, contact points and on-call."
+    },
+    "profilecli-insights": {
+      "source": "grafana",
+      "reason": "Pre-approves Bash commands."
+    },
+    "review-prometheus-rules": {
+      "source": "prometheus",
+      "reason": "SkillSpector reports a high finding (P6) on 'list_rules returns every rule group'. It looks like a false positive and needs a maintainer's exception."
     }
   }
 }

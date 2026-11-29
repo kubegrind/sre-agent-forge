@@ -42,6 +42,9 @@ MCP servers are configured per project. Add `--scope user` to `claude mcp add` t
 
 Keep the server names from the example; agents refer to tools as `mcp__<server>__<tool>`. Permissions for each server are in the [catalog](../mcp/catalog/README.md). Running, testing and deploying the Kubernetes server is in its [README](../mcp/custom/kubernetes-mcp/README.md).
 
+## Prometheus and Grafana
+See [observability.md](observability.md#setup).
+
 ## Linux and Ansible Automation Platform
 Copy `mcp/configs/ansible-linux-environment.example` values into `.env`. `LINUX_MCP_POLICY_PATH` must be an absolute path: earlier versions had a relative default, and the server now refuses to start without it. Then follow the pages for [Linux](../mcp/catalog/linux.md) and [AAP](../mcp/catalog/ansible-automation-platform.md).
 

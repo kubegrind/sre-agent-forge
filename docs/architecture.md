@@ -31,6 +31,7 @@ Official MCP servers are preferred. A custom server fills a gap recorded in the 
 | `kubernetes-troubleshooter` | `kubernetes-mcp`, `argocd` |
 | `incident-responder` | `kubernetes-mcp`, `grafana`, `argocd`, `github`, `aws-mcp`, `azure`, `azure-arm`, `azure-devops` |
 | `log-triage-agent` | `kubernetes-mcp`, `grafana`, `aws-mcp` |
+| `observability-sre` | `prometheus`, `grafana`, `kubernetes-mcp`, `argocd`, `github` |
 | `linux-sre` | `linux-mcp` |
 | `ansible-automation-engineer` | `aap-mcp` |
 | `ai-inference-sre` | `kubernetes-mcp`, `grafana` |

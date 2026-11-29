@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "prometheus": {
+      "type": "stdio",
+      "command": "${PROMETHEUS_MCP_PATH}",
+      "args": [
+        "--web.listen-address=127.0.0.1:0",
+        "--no-dangerous.enable-tsdb-admin-tools",
+        "--no-docs.auto-update",
+        "--prometheus.timeout=30s",
+        "--prometheus.truncation-limit=500",
+        "--mcp.tools=list_alerts",
+        "--mcp.tools=list_rules",
+        "--mcp.tools=list_targets",
+        "--mcp.tools=targets_metadata",
+        "--mcp.tools=tsdb_stats",
+        "--mcp.tools=alertmanagers",
+        "--mcp.tools=exemplar_query",
+        "--mcp.tools=build_info",
+        "--mcp.tools=runtime_info",
+        "--mcp.tools=healthy",
+        "--mcp.tools=ready"
+      ],
+      "env": {
+        "PROMETHEUS_MCP_PROMETHEUS_URL": "${PROMETHEUS_URL}",
+        "PROMETHEUS_MCP_HTTP_CONFIG": "${PROMETHEUS_MCP_HTTP_CONFIG:-}"
+      }
+    }
+  }
+}

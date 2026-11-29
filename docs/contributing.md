@@ -22,6 +22,7 @@ uv run --no-project --with pyyaml==6.0.4 python scripts/validate_repo.py
 uv run --no-project --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
 uv run --no-project python scripts/check_mcp_tools.py azure
 uv run --no-project --with pyyaml==6.0.4 python scripts/check_mcp_policy.py linux-mcp
+uv run --no-project --with pyyaml==6.0.4 python scripts/check_promql.py
 uv run --no-project python scripts/install_skills.py --all --scan
 uvx ruff@0.17.6 check scripts skills tests
 uvx ruff@0.17.6 format --check scripts skills tests
@@ -33,5 +34,7 @@ uv run pytest
 ```
 
 What is simulated and what runs against real systems is in [testing.md](testing.md). Scenarios in `tests/scenarios/` hold invented evidence. A test checks that the Signals table of the guide classifies each one, so add a scenario with each new signal.
+
+PromQL in the observability skills is a named example: a comment with the name, then the query. `check_promql.py` needs Docker, or `PROMTOOL` with the path of promtool.
 
 CI also builds and scans the image, checks the AAP server, runs the live tests, audits dependencies and scans for secrets. A weekly workflow reports upstream changes.

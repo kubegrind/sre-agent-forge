@@ -10,6 +10,7 @@ Three kinds of test, and they prove different things.
 |---|---|---|---|
 | Linux hosts | 15 scenarios | Debian container with systemd, in CI. On EC2, by hand: Ubuntu 24.04 and Amazon Linux 2023, healthy and with a full filesystem, OOM kill, CPU saturation, failed service, DNS and network failure, SSH denial, package lock | PCP, hardware faults, production hosts |
 | Kubernetes | `kubernetes-mcp` unit tests | kind cluster with the shipped RBAC, in CI. On EC2, by hand: k3s with metrics server, OOM, image pull, missing runtime and a broken in-cluster API | Managed clusters, scale |
+| Prometheus and Grafana | 11 scenarios with 49 query results from Prometheus's own engine, 54 examples parsed | Prometheus 3.16, Grafana 13.3, node exporter and an invented service in containers, with both MCP servers: every tool the agent lists except Loki, every example query, denied writes, outages of both, in CI | Loki, Alertmanager, Thanos and Mimir, Grafana Cloud, Kubernetes metrics from a cluster, production load |
 | Ansible | 11 scenarios | `ansible-core` in CI. On EC2, by hand: 16 runs over SSH on two distributions | Roles and collections, production hosts |
 | AAP | Pinned server with a stub gateway: every tool, write calls, tokens | None | Real AAP, skills against real data, RBAC of Platform Auditor |
 | GPU | 12 scenarios | None on a GPU. On nodes without one, real: the scheduler's answer, the device plugin's start failure, and a missing `nvidia` runtime | Drivers, working device plugin, GPU Operator, DCGM, CUDA, Xid errors |
@@ -18,7 +19,7 @@ Three kinds of test, and they prove different things.
 | Azure | Tool lists of the servers, without signing in | None | Any subscription |
 | Agents | Structure, tool lists, limits | None | Model reasoning and full agent sessions |
 
-A scenario file says `kind: simulated`. Live tests are in `tests/live/`. Call a result validated on real infrastructure only if it is in the "Real, throwaway" column.
+A scenario file says `kind: simulated`. Scenarios in `tests/observability/` name the steps, evidence and conclusion that are expected, and `scripts/check_promql.py` evaluates their queries. No test checks how a model uses them. Live tests are in `tests/live/`. Call a result validated on real infrastructure only if it is in the "Real, throwaway" column.
 
 ## Run the live tests
 
@@ -26,12 +27,13 @@ Docker is needed, and kind, kubectl and uv for Kubernetes. The tests use their o
 
 ```bash
 python tests/live/run_linux.py
+python tests/live/run_observability.py
 python tests/live/run_kubernetes.py "$(command -v kind)"
 ```
 
 The Linux host container is privileged because it runs systemd. It is reachable only on its own Docker network.
 
-CI runs both on every pull request and weekly.
+CI runs them on every pull request and weekly.
 
 ## EC2 test
 

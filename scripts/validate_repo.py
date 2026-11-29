@@ -60,9 +60,39 @@ SKILL_KEYS = {
 }
 INTEGRATIONS = ("usable", "guidance-only")
 # These agents propose changes and never run commands.
-NO_SHELL_AGENTS = {"linux-sre", "ansible-automation-engineer", "ai-inference-sre"}
+NO_SHELL_AGENTS = {
+    "linux-sre",
+    "ansible-automation-engineer",
+    "ai-inference-sre",
+    "observability-sre",
+}
 # Reads that can expose credentials or arbitrary files.
 DENIED_LINUX_TOOLS = ("read_file", "read_log_file", "list_files")
+# prometheus-mcp always loads these, whatever --mcp.tools says.
+PROMETHEUS_CORE_TOOLS = {
+    "docs_list",
+    "docs_read",
+    "docs_search",
+    "label_names",
+    "label_values",
+    "metric_metadata",
+    "query",
+    "range_query",
+    "runbooks_list",
+    "runbooks_read",
+    "series",
+}
+# These stop or reload Prometheus, delete data, or can show internal addresses.
+DENIED_PROMETHEUS_TOOLS = {
+    "all",
+    "clean_tombstones",
+    "config",
+    "delete_series",
+    "flags",
+    "quit",
+    "reload",
+    "snapshot",
+}
 DENIED_AAP_TOOL = re.compile(
     r"credential|setting|variable|activity|authenticator|token|webhook|stdout|launch|relaunch|"
     r"survey|ad_hoc"
@@ -292,6 +322,8 @@ def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str])
                 errors.append(f"{path}: {tool} is not in the server's --tool allowlist")
             if server == "linux-mcp" and name in DENIED_LINUX_TOOLS:
                 errors.append(f"{path}: {tool} is denied by the linux-mcp policy")
+            if server == "prometheus" and name in DENIED_PROMETHEUS_TOOLS:
+                errors.append(f"{path}: {tool} is not allowed")
             if server == "aap-mcp" and name not in aap_tools:
                 errors.append(f"{path}: {tool} is not in the read-only AAP toolset")
         if path.stem in NO_SHELL_AGENTS and {"Bash", "Edit", "Write"} & set(map(str, tools)):
@@ -387,11 +419,25 @@ def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None
         or not any(re.fullmatch(r"linux-mcp-server==[\d.]+", arg) for arg in args)
     ):
         errors.append(f"{path}: linux-mcp must keep its pin, policy, redaction and fixed toolset")
+    if name == "grafana" and not {"--disable-write", "--usage-stats=disabled"} <= set(args):
+        errors.append(f"{path}: grafana must use --disable-write and --usage-stats=disabled")
+    if name == "prometheus":
+        check_prometheus_server(path, args, errors)
     if name == "aap-mcp" and not server.get("url", "").endswith("/mcp/sre_read_only"):
         errors.append(f"{path}: aap-mcp must use the sre_read_only toolset")
     for tool in (args[i + 1] for i, arg in enumerate(args[:-1]) if arg == "--tool"):
         if SECRET_TOOL.search(tool):
             errors.append(f"{path}: {name}: {tool} can return secrets")
+
+
+def check_prometheus_server(path: Path, args: list[str], errors: list[str]) -> None:
+    for required in ("--no-dangerous.enable-tsdb-admin-tools", "--web.listen-address=127.0.0.1:0"):
+        if required not in args:
+            errors.append(f"{path}: prometheus must use {required}")
+    tools = {arg.split("=", 1)[1] for arg in args if arg.startswith("--mcp.tools=")}
+    if not tools or tools & DENIED_PROMETHEUS_TOOLS or any("," in tool for tool in tools):
+        # Without an allowlist the server also exposes quit and reload.
+        errors.append(f"{path}: prometheus must name read tools with --mcp.tools")
 
 
 def check_links(root: Path, errors: list[str]) -> None:

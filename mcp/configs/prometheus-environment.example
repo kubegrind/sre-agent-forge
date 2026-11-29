@@ -1,0 +1,10 @@
+# Variables for prometheus-mcp.example.json. See mcp/catalog/prometheus.md.
+
+# Absolute path of the verified prometheus-mcp binary
+PROMETHEUS_MCP_PATH=
+
+# Base address without credentials
+PROMETHEUS_URL=
+
+# Absolute path of a Prometheus http_config file for authentication and TLS. Optional.
+PROMETHEUS_MCP_HTTP_CONFIG=

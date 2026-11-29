@@ -15,6 +15,12 @@ Code review, converted from kubegrind/Claude-Code-Reviewing-Prompts
 Infrastructure and platform
 - kubernetes-troubleshooting, pod crashes, scheduling, networking, node pressure, RBAC
 - linux-troubleshooting, CPU, memory, disk, systemd, network, DNS, SSH, packages, kernel, original
+- host-metrics, CPU, memory, disk, I/O and network of hosts with PromQL, original
+- kubernetes-metrics, pods, limits, throttling, OOM, nodes with PromQL, original
+- latency-investigation, percentiles, saturation, dependencies, releases, original
+- alert-investigation, firing, flapping and silent alerts, rule health, original
+- grafana-investigation, dashboards, panels, data sources, annotations, original
+- incident-metrics-correlation, timeline of symptoms, deployments and restarts, original
 - gpu-kubernetes-troubleshooting, GPU scheduling, device plugin, GPU Operator, DCGM, CUDA compatibility, original
 - terraform-review, state safety, IAM least privilege, plan review, module design
 - terraform-authoring, module scaffolding, testing strategy, state backend and CI/CD setup, built from antonbabenko/terraform-skill
@@ -34,7 +40,7 @@ Azure, custom
 - azure-incident-response, cross-service Azure incident evidence via Resource Health, Azure Monitor, activity log and deployments
 - azure-rbac-review, Azure role assignments, managed identities, least privilege, authorization failures
 
-Upstream, not stored here: 32 skills from Microsoft, NVIDIA, Red Hat and Ansible, installed by `scripts/install_skills.py`, listed in `docs/upstream-skills.md` and `docs/azure.md`
+Upstream, not stored here: 40 skills from Microsoft, NVIDIA, Red Hat, Ansible, Prometheus and Grafana, installed by `scripts/install_skills.py`, listed in `docs/upstream-skills.md` and `docs/azure.md`
 
 .NET, ops-relevant subset built from dotnet/skills
 - dotnet-diagnostics, runtime performance investigation, dotnet-trace/dump/counters/gcdump, CPU/memory/hang/GC

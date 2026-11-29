@@ -1,0 +1,281 @@
+# Invented series. promtool evaluates every query on them: see scripts/check_promql.py.
+# query: an example of a skill. expr: a query that an agent would adapt. steps: tools of the agent.
+kind: simulated
+scenarios:
+  - name: high-cpu
+    prompt: CPU on web-1 is high, why?
+    skills: [host-metrics]
+    steps: [list_targets, label_values, query, range_query]
+    series:
+      'node_cpu_seconds_total{instance="web-1",cpu="0",mode="idle"}': '0+3x40'
+      'node_cpu_seconds_total{instance="web-1",cpu="0",mode="user"}': '0+57x40'
+      'node_cpu_seconds_total{instance="web-2",cpu="0",mode="idle"}': '0+54x40'
+      'node_cpu_seconds_total{instance="web-2",cpu="0",mode="user"}': '0+6x40'
+      'node_load5{instance="web-1"}': '6x40'
+      'node_load5{instance="web-2"}': '0.2x40'
+      'node_pressure_cpu_waiting_seconds_total{instance="web-1"}': '0+36x40'
+      'node_pressure_cpu_waiting_seconds_total{instance="web-2"}': '0+0.6x40'
+    evidence:
+      - query: host-metrics/cpu-busy
+        samples: {'{instance="web-1"}': 0.95, '{instance="web-2"}': 0.1}
+      - query: host-metrics/cpu-by-mode
+        samples: {'{instance="web-1",mode="user"}': 0.95, '{instance="web-2",mode="user"}': 0.1}
+      - query: host-metrics/load-per-core
+        samples: {'{instance="web-1"}': 6, '{instance="web-2"}': 0.2}
+      - query: host-metrics/cpu-pressure
+        samples: {'{instance="web-1"}': 0.6, '{instance="web-2"}': 0.01}
+    conclusion: web-1 is saturated by user CPU. Tasks wait 60% of the time. web-2 is the healthy control.
+    not_proven: Which process uses the CPU.
+    recommendation: Find the top consumer on web-1 before adding capacity.
+
+  - name: memory-pressure
+    prompt: db-1 is slow and something was killed.
+    skills: [host-metrics]
+    steps: [query, range_query]
+    series:
+      'node_memory_MemAvailable_bytes{instance="db-1"}': '200x40'
+      'node_memory_MemTotal_bytes{instance="db-1"}': '8000x40'
+      'node_pressure_memory_waiting_seconds_total{instance="db-1"}': '0+24x40'
+      'node_vmstat_pgmajfault{instance="db-1"}': '0+30000x40'
+      'node_vmstat_oom_kill{instance="db-1"}': '0x80 0+0x20'
+      'node_vmstat_oom_kill{instance="db-2"}': '0x40'
+    evidence:
+      - query: host-metrics/memory-available-ratio
+        samples: {'{instance="db-1"}': 0.025}
+      - query: host-metrics/memory-pressure
+        samples: {'{instance="db-1"}': 0.4}
+      - query: host-metrics/major-page-faults
+        samples: {'{instance="db-1"}': 500}
+      - query: host-metrics/oom-kills
+        samples: {}
+    conclusion: db-1 is under memory pressure with 2.5% available. No host-level OOM kill is recorded, so the report of a kill is not confirmed.
+    not_proven: What was killed, and a leak.
+    recommendation: Check the kernel log on db-1 and the growth of its processes.
+
+  - name: kubernetes-pod-exhaustion
+    prompt: Pods of the api in namespace shop keep restarting.
+    skills: [kubernetes-metrics]
+    steps: [query, list_pods, get_pod_events]
+    series:
+      'container_memory_working_set_bytes{namespace="shop",pod="api-1",container="app"}': '490x40'
+      'kube_pod_container_resource_limits{namespace="shop",pod="api-1",container="app",resource="memory"}': '500x40'
+      'kube_pod_container_status_last_terminated_reason{namespace="shop",pod="api-1",container="app",reason="OOMKilled"}': '1x40'
+      'kube_pod_container_status_restarts_total{namespace="shop",pod="api-1",container="app"}': '3x40'
+      'container_cpu_cfs_throttled_periods_total{namespace="shop",pod="api-1",container="app"}': '0+6x40'
+      'container_cpu_cfs_periods_total{namespace="shop",pod="api-1",container="app"}': '0+600x40'
+      'kube_deployment_status_replicas_unavailable{namespace="shop",deployment="api"}': '1x40'
+      'kube_node_status_condition{node="n1",condition="Ready",status="true"}': '1x40'
+    evidence:
+      - query: kubernetes-metrics/memory-of-limit
+        samples: {'{namespace="shop",pod="api-1",container="app"}': 0.98}
+      - query: kubernetes-metrics/oom-killed
+        samples: {'kube_pod_container_status_last_terminated_reason{namespace="shop",pod="api-1",container="app",reason="OOMKilled"}': 1}
+      - query: kubernetes-metrics/cpu-throttled-ratio
+        samples: {'{namespace="shop",pod="api-1",container="app"}': 0.01}
+      - query: kubernetes-metrics/deployment-unavailable
+        samples: {'kube_deployment_status_replicas_unavailable{namespace="shop",deployment="api"}': 1}
+      - query: kubernetes-metrics/node-not-ready
+        samples: {}
+    conclusion: api-1 hits its memory limit and was OOM killed. CPU throttling and the node are excluded.
+    not_proven: A leak. Usage after each restart decides.
+    recommendation: Compare growth between restarts, then fix the leak or raise the limit.
+
+  - name: high-http-latency
+    prompt: Investigate why my Kubernetes application is experiencing high latency.
+    skills: [latency-investigation, kubernetes-metrics]
+    steps: [query, range_query, search_dashboards, get_dashboard_panel_queries, list_pods]
+    series:
+      'http_request_duration_seconds_bucket{service="api",le="0.1"}': '0+60x40'
+      'http_request_duration_seconds_bucket{service="api",le="0.5"}': '0+300x40'
+      'http_request_duration_seconds_bucket{service="api",le="2"}': '0+600x40'
+      'http_request_duration_seconds_bucket{service="api",le="+Inf"}': '0+600x40'
+      'http_request_duration_seconds_sum{service="api"}': '0+480x40'
+      'http_request_duration_seconds_count{service="api"}': '0+600x40'
+      'http_requests_total{service="api",code="200"}': '0+600x40'
+      'http_requests_total{service="api",code="500"}': '0+0x40'
+      'container_cpu_cfs_throttled_periods_total{namespace="shop",pod="api-1",container="app"}': '0+450x40'
+      'container_cpu_cfs_periods_total{namespace="shop",pod="api-1",container="app"}': '0+600x40'
+    evidence:
+      - query: latency-investigation/p95
+        samples: {'{service="api"}': 1.85}
+      - query: latency-investigation/slow-share
+        samples: {'{service="api"}': 0.5}
+      - query: latency-investigation/mean
+        samples: {'{service="api"}': 0.8}
+      - query: latency-investigation/throughput
+        samples: {'{service="api"}': 10}
+      - query: latency-investigation/error-ratio
+        samples: {'{service="api"}': 0}
+      - query: kubernetes-metrics/cpu-throttled-ratio
+        samples: {'{namespace="shop",pod="api-1",container="app"}': 0.75}
+    conclusion: Half of the requests exceed 500 ms, p95 is about 1.85 s. Errors are excluded. The container is throttled in 75% of its periods, which fits the latency.
+    not_proven: Dependencies and the start time, until they are checked.
+    recommendation: Compare the onset of throttling with the onset of latency, then raise or remove the CPU limit.
+
+  - name: increased-error-rate
+    prompt: Users see failures since an hour.
+    skills: [investigate-error-rates, incident-metrics-correlation]
+    steps: [query, range_query, list_alerts]
+    series:
+      'http_requests_total{service="api",version="1.4",code="200"}': '0+540x40'
+      'http_requests_total{service="api",version="1.4",code="500"}': '0+60x40'
+      'http_requests_total{service="api",version="1.3",code="200"}': '0+599.4x40'
+      'http_requests_total{service="api",version="1.3",code="500"}': '0+0.6x40'
+    evidence:
+      - query: latency-investigation/error-ratio
+        samples: {'{service="api"}': 0.0505}
+      - query: incident-metrics-correlation/error-ratio-by-version
+        samples: {'{service="api",version="1.4"}': 0.1, '{service="api",version="1.3"}': 0.001}
+    conclusion: 5% of requests fail, almost all on version 1.4. Version 1.3 is the healthy control.
+    not_proven: Which change in 1.4 is the cause.
+    recommendation: Consider a rollback of 1.4, and read its logs.
+
+  - name: missing-metrics
+    prompt: The api dashboard shows no data.
+    skills: [troubleshoot-missing-data, alert-investigation]
+    steps: [list_targets, series, label_values, query]
+    series:
+      'up{job="web",instance="web-1"}': '1x40'
+      'up{job="worker",instance="worker-1"}': '0x40'
+      'http_requests_total{job="api"}': '100x10 stale'
+    evidence:
+      - query: alert-investigation/input-missing
+        samples: {'{job="api"}': 1}
+      - query: alert-investigation/target-down
+        samples: {'up{job="worker",instance="worker-1"}': 0}
+      - expr: http_requests_total{job="api"}
+        samples: {}
+      - expr: http_requests_total{job="api"}
+        at: 5m
+        samples: {'http_requests_total{job="api"}': 100}
+    conclusion: Job api is no longer a target, and its series ended about 10 minutes after the start. This differs from worker, which is a target that fails.
+    not_proven: Who removed the job.
+    recommendation: Check service discovery and the scrape configuration for api.
+
+  - name: high-cardinality
+    prompt: Prometheus memory grows.
+    skills: [optimize-high-cardinality, prometheus-cardinality-troubleshooter]
+    steps: [tsdb_stats, label_values, query]
+    series:
+      'http_requests_total{service="api",path="/users/1"}': '1x40'
+      'http_requests_total{service="api",path="/users/2"}': '1x40'
+      'http_requests_total{service="api",path="/users/3"}': '1x40'
+      'http_requests_total{service="api",path="/users/4"}': '1x40'
+      'http_requests_total{service="web",path="/"}': '1x40'
+      'up{job="api"}': '1x40'
+    evidence:
+      - expr: 'topk(1, count by (__name__) ({__name__=~".+"}))'
+        samples: {'http_requests_total{}': 5}
+      - expr: count(count by (path) (http_requests_total))
+        samples: {'{}': 5}
+      - expr: count by (service) (http_requests_total)
+        samples: {'{service="api"}': 4, '{service="web"}': 1}
+    conclusion: The path label of http_requests_total holds user IDs in service api.
+    not_proven: The memory saved, until it is measured.
+    recommendation: Template the path in the application. Do not labeldrop path, which would merge series.
+
+  - name: firing-alert
+    prompt: HighErrorRate is firing, is it real?
+    skills: [alert-investigation]
+    steps: [list_alerts, list_rules, query, alerting_rules_read, alerting_silences_read]
+    series:
+      'ALERTS{alertname="HighErrorRate",alertstate="firing",service="api"}': '_x10 1x30'
+      'ALERTS_FOR_STATE{alertname="HighErrorRate",service="api"}': '_x10 600x30'
+      'http_requests_total{service="api",code="200"}': '0+480x40'
+      'http_requests_total{service="api",code="500"}': '0+120x40'
+      'prometheus_rule_evaluation_failures_total{rule_group="api"}': '0x40'
+      'prometheus_notifications_alertmanagers_discovered': '0x40'
+    evidence:
+      - query: alert-investigation/firing
+        samples: {'ALERTS{alertname="HighErrorRate",alertstate="firing",service="api"}': 1}
+      - query: alert-investigation/firing-since
+        samples: {'{alertname="HighErrorRate",service="api"}': 1200}
+      - query: latency-investigation/error-ratio
+        samples: {'{service="api"}': 0.2}
+      - query: alert-investigation/rule-failures
+        samples: {}
+      - query: alert-investigation/alertmanager-missing
+        samples: {'prometheus_notifications_alertmanagers_discovered': 0}
+    conclusion: The alert is true. The error ratio is 20%, firing for 20 minutes. Nobody is notified, because no Alertmanager is discovered.
+    not_proven: The cause of the errors.
+    recommendation: Treat as an incident, and fix the notification path.
+
+  - name: dashboard-abnormal
+    prompt: The latency panel is stuck at 2 seconds.
+    skills: [grafana-investigation, latency-investigation]
+    steps: [search_dashboards, get_dashboard_summary, get_dashboard_panel_queries, list_datasources, query_prometheus]
+    series:
+      'http_request_duration_seconds_bucket{service="api",le="0.5"}': '0+30x40'
+      'http_request_duration_seconds_bucket{service="api",le="2"}': '0+120x40'
+      'http_request_duration_seconds_bucket{service="api",le="+Inf"}': '0+600x40'
+      'http_request_duration_seconds_sum{service="api"}': '0+4800x40'
+      'http_request_duration_seconds_count{service="api"}': '0+600x40'
+    evidence:
+      - query: latency-investigation/p95
+        samples: {'{service="api"}': 2}
+      - query: latency-investigation/mean
+        samples: {'{service="api"}': 8}
+    conclusion: The panel is capped. 2 s is the highest finite bucket, and the mean of 8 s proves that real latency is higher.
+    not_proven: The real percentile.
+    recommendation: Report the mean and the slow share, and propose wider buckets.
+
+  - name: deployment-correlation
+    prompt: Did the last deployment make the api slower?
+    skills: [incident-metrics-correlation, latency-investigation]
+    steps: [range_query, get_annotations, get_rollout_status, list_commits]
+    at: 80m
+    series:
+      'app_build_info{service="api",version="1.3"}': '1x90'
+      'app_build_info{service="api",version="1.4"}': '_x40 1x50'
+      'process_start_time_seconds{service="api",instance="a"}': '0x40 2400x50'
+      'http_requests_total{service="api",version="1.3",code="200"}': '0+600x90'
+      'http_requests_total{service="api",version="1.4",code="200"}': '_x40 0+600x50'
+      'http_request_duration_seconds_bucket{service="api",version="1.3",le="0.1"}': '0+600x90'
+      'http_request_duration_seconds_bucket{service="api",version="1.3",le="1"}': '0+600x90'
+      'http_request_duration_seconds_bucket{service="api",version="1.3",le="+Inf"}': '0+600x90'
+      'http_request_duration_seconds_bucket{service="api",version="1.4",le="0.1"}': '_x40 0+0x50'
+      'http_request_duration_seconds_bucket{service="api",version="1.4",le="1"}': '_x40 0+600x50'
+      'http_request_duration_seconds_bucket{service="api",version="1.4",le="+Inf"}': '_x40 0+600x50'
+    evidence:
+      - query: incident-metrics-correlation/version-appeared
+        samples: {'{service="api",version="1.4"}': 1}
+      - query: incident-metrics-correlation/restarts-in-window
+        samples: {'{service="api",instance="a"}': 1}
+      - query: incident-metrics-correlation/p95-by-version
+        samples: {'{service="api",version="1.3"}': 0.095, '{service="api",version="1.4"}': 0.955}
+    conclusion: Version 1.4 appeared within the last hour with a restart. Its p95 is ten times that of 1.3, which serves the same traffic as control. Order, scope and control agree, so the confidence is high.
+    not_proven: Which change in 1.4 is the cause.
+    recommendation: Propose a rollback of 1.4 to the owner.
+
+  # A healthy system must not look like an incident.
+  - name: healthy-baseline
+    prompt: Is everything fine?
+    skills: [check-system-health]
+    steps: [healthy, ready, list_targets, list_alerts]
+    series:
+      'up{job="api",instance="a"}': '1x40'
+      'node_memory_MemAvailable_bytes{instance="a"}': '6000x40'
+      'node_memory_MemTotal_bytes{instance="a"}': '8000x40'
+      'node_vmstat_oom_kill{instance="a"}': '2x40'
+      'node_filesystem_avail_bytes{instance="a",fstype="ext4"}': '5000x40'
+      'kube_pod_container_status_restarts_total{pod="p"}': '7x40'
+      'kube_node_status_condition{node="n1",condition="Ready",status="true"}': '1x40'
+      'kube_node_status_condition{node="n1",condition="MemoryPressure",status="true"}': '0x40'
+      'kube_deployment_status_replicas_unavailable{deployment="api"}': '0x40'
+      'prometheus_notifications_alertmanagers_discovered': '1x40'
+      'prometheus_rule_evaluation_failures_total': '4x40'
+    evidence:
+      - {query: alert-investigation/firing, samples: {}}
+      - {query: alert-investigation/target-down, samples: {}}
+      - {query: alert-investigation/input-missing, samples: {}}
+      - {query: alert-investigation/rule-failures, samples: {}}
+      - {query: alert-investigation/alertmanager-missing, samples: {}}
+      - {query: host-metrics/oom-kills, samples: {}}
+      - {query: host-metrics/disk-full-in-4h, samples: {}}
+      - {query: kubernetes-metrics/restarts, samples: {}}
+      - {query: kubernetes-metrics/node-not-ready, samples: {}}
+      - {query: kubernetes-metrics/node-pressure, samples: {}}
+      - {query: kubernetes-metrics/deployment-unavailable, samples: {}}
+    conclusion: No abnormal signal in what was measured.
+    not_proven: Anything without a metric.
+    recommendation: None.

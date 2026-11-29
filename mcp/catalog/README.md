@@ -3,13 +3,15 @@
 Integrations for this repo. Upstream repositories, versions and read-only options were checked on
 2026-11-29; recheck before upgrading. Entries were verified against upstream documentation. The
 Azure, AKS, Azure DevOps, Linux and AAP servers were started to list their tools, and the limits of the
-last two were tested offline. No tool was called against a live account.
+last two were tested offline. Prometheus and Grafana were called in throwaway
+containers. No tool was called against a live account.
 
 | Integration | Publisher | Status | In example config | Entry |
 |---|---|---|---|---|
 | GitHub | GitHub | Official | Yes, read-only endpoint | [github.md](github.md) |
 | AWS | AWS | Official | Yes, read-only proxy | [aws.md](aws.md) |
 | Terraform | HashiCorp | Official | Yes, public registry only | [terraform.md](terraform.md) |
+| Prometheus | Prometheus project | Official, release candidate | [Yes](../configs/prometheus-mcp.example.json), read tool allowlist | [prometheus.md](prometheus.md) |
 | Grafana | Grafana Labs | Official | Yes, writes disabled | [grafana.md](grafana.md) |
 | Argo CD | argoproj-labs | Argo community, not core Argo | Yes, read-only mode | [argocd.md](argocd.md) |
 | Docker | Docker | Official; no local-engine inspection | No | [docker.md](docker.md) |

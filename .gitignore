@@ -66,10 +66,16 @@ Thumbs.db
 /skills/azure-quotas/
 /skills/azure-reliability/
 /skills/azure-resource-lookup/
+/skills/check-system-health/
 /skills/cost-analysis/
 /skills/cost-estimation/
 /skills/cost-optimization/
 /skills/dynamo-troubleshoot/
+/skills/find-top-resource-consumers/
+/skills/investigate-error-rates/
+/skills/optimize-high-cardinality/
+/skills/prometheus-cardinality-troubleshooter/
+/skills/promql/
 /skills/red-hat-cve-explainer/
 /skills/red-hat-diagnostics/
 /skills/red-hat-product-lifecycle/
@@ -78,4 +84,6 @@ Thumbs.db
 /skills/runai-get-cluster-health-summary/
 /skills/runai-get-utilization-overview/
 /skills/runai-get-workload-health-summary/
+/skills/troubleshoot-missing-data/
+/skills/tune-prometheus-config/
 /skills/verify-observability-fix/

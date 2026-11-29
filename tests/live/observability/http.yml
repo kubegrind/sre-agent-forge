@@ -1,0 +1,3 @@
+basic_auth:
+  username: reader
+  password_file: /repo/tests/live/observability/password

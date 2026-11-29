@@ -8,7 +8,8 @@
 - **Changes need a human.** Delete, restart, scale, rollback, apply and force push require explicit confirmation.
 - **Write tools**, if ever added, go in a separate server with separate credentials.
 - **Upstream skills are untrusted until reviewed.** They are pinned, hash-checked, signature-checked when the publisher signs, scanned and read by a person. Plugin hooks are not installed. A clean scan is not proof of safety. See [upstream-skills.md](upstream-skills.md#checks).
-- **Agents for hosts, Ansible and GPU workloads have no shell.** `linux-sre`, `ansible-automation-engineer` and `ai-inference-sre` have no `Bash`, `Edit` or `Write`, and the validator enforces it.
+- **Agents for hosts, Ansible, GPU workloads and monitoring have no shell.** `linux-sre`, `ansible-automation-engineer`, `ai-inference-sre` and `observability-sre` have no `Bash`, `Edit` or `Write`, and the validator enforces it.
+- **Usage statistics** of the Azure, AKS and Grafana servers are turned off in the examples.
 - **Server limits are tested.** CI starts the Linux and AAP servers and confirms that denied reads and write calls fail inside the server, and that the Linux server does not start without an absolute policy path. [testing.md](testing.md) lists what is simulated.
 
 ## Credentials

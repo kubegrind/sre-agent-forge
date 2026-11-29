@@ -15,7 +15,7 @@ Choose an SLI, set a defensible target, and alert on budget burn.
 
 ## When Not to Use
 - General dashboard/alarm setup unrelated to a formal SLO, use aws-observability-monitoring instead
-- The SLO is fine and the question is why a specific alarm fired, use aws-incident-response or incident-response
+- The SLO is fine and the question is why a specific alarm fired, use alert-investigation, aws-incident-response or incident-response
 - Progressive delivery mechanics that reference an SLO as a gate (canary analysis), use argo-rollout-strategy — this skill defines the target, that skill consumes it
 
 ## Steps

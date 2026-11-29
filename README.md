@@ -1,6 +1,6 @@
 # SRE Agent Forge
 
-Claude Code agents, skills and MCP integrations for SRE and platform work: Kubernetes, Linux, GPU inference, Ansible, Terraform, Argo CD, AWS, Azure, incident response and code review.
+Claude Code agents, skills and MCP integrations for SRE and platform work: Kubernetes, Linux, monitoring, GPU inference, Ansible, Terraform, Argo CD, AWS, Azure, incident response and code review.
 
 - **Agents** run an investigation with a fixed workflow, tool list and output format.
 - **Skills** hold the operational knowledge agents and Claude use.
@@ -27,7 +27,7 @@ claude
 Agents and skills load automatically in this folder. Optional steps:
 
 - **Windows:** if skills do not appear, run `powershell -ExecutionPolicy Bypass -File scripts/fix-skills-link.ps1`.
-- **Upstream skills:** run `python scripts/install_skills.py --group <group>` to add reviewed skills from Microsoft (`azure`), NVIDIA (`gpu-ai`), Red Hat (`linux`) and Ansible (`ansible`), then restart Claude Code. See [docs/upstream-skills.md](docs/upstream-skills.md).
+- **Upstream skills:** run `python scripts/install_skills.py --group <group>` to add reviewed skills from Microsoft (`azure`), NVIDIA (`gpu-ai`), Red Hat (`linux`), Ansible (`ansible`), Prometheus and Grafana (`observability`), then restart Claude Code. See [docs/upstream-skills.md](docs/upstream-skills.md).
 
 To use them in another project, see [docs/setup.md](docs/setup.md#use-in-other-projects).
 
@@ -86,6 +86,7 @@ Set the variables it names ([how](docs/setup.md#mcp-servers)), start `claude`, a
 |---|---|---|
 | Kubernetes, GitHub, AWS, Terraform, Grafana, Argo CD, Coolify | `claude-code.example.json` | [setup](docs/setup.md#mcp-servers) |
 | Azure, AKS, Azure DevOps | `azure-*.example.json` | [Azure](docs/azure.md#setup) |
+| Prometheus | `prometheus-mcp.example.json` | [Observability](docs/observability.md#setup) |
 | Linux hosts over SSH | `linux-mcp.example.json` | [Linux](mcp/catalog/linux.md) |
 | Ansible Automation Platform | `aap-mcp.example.json` | [AAP](mcp/catalog/ansible-automation-platform.md) |
 
@@ -98,6 +99,7 @@ Keep the server names from the examples, because agents refer to them. Credentia
 | `kubernetes-troubleshooter` | Workload problems: crashes, scheduling, networking, rollouts |
 | `incident-responder` | A production incident, from triage to postmortem |
 | `log-triage-agent` | Root-cause hypothesis from logs, metrics and traces |
+| `observability-sre` | Root cause from Prometheus and Grafana: latency, errors, resources, alerts, dashboards |
 | `linux-sre` | Linux hosts: CPU, memory, disk, services, network, SSH |
 | `ansible-automation-engineer` | Playbook review, failed runs, Ansible Automation Platform assessment |
 | `ai-inference-sre` | GPU and AI inference workloads on Kubernetes. Run:ai: guidance only |
@@ -113,9 +115,19 @@ Keep the server names from the examples, because agents refer to them. Credentia
 
 The full list is in [skills/README.md](skills/README.md). Skills are original, adapted (source named in the list), or upstream. Upstream skills are installed on demand and listed in [docs/upstream-skills.md](docs/upstream-skills.md).
 
+## Monitoring and observability
+
+`observability-sre` investigates with the official Prometheus and Grafana MCP servers and their official skills. It queries metrics, reads dashboards, checks alerts, correlates deployments, and reports evidence, root cause and recommendations. It changes nothing.
+
+```
+Use the observability-sre agent: investigate why my Kubernetes application is experiencing high latency
+```
+
+Setup, skills, an example report and limits are in [docs/observability.md](docs/observability.md).
+
 ## MCP integrations
 
-Supported: GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify, Microsoft's Azure, AKS and Azure DevOps servers, Red Hat's Linux server, the Ansible Automation Platform server, and a custom read-only [Kubernetes server](mcp/custom/kubernetes-mcp/README.md). See the [catalog](mcp/catalog/README.md) for status; some entries are documentation only.
+Supported: GitHub, AWS, Terraform, Prometheus, Grafana, Argo CD, Docker, Cloudflare, Coolify, Microsoft's Azure, AKS and Azure DevOps servers, Red Hat's Linux server, the Ansible Automation Platform server, and a custom read-only [Kubernetes server](mcp/custom/kubernetes-mcp/README.md). See the [catalog](mcp/catalog/README.md) for status; some entries are documentation only.
 
 ## Problems
 
