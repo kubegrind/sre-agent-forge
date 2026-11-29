@@ -15,6 +15,8 @@ AZURE = "mcp/configs/azure-mcp.example.json"
 SRE = ".claude/agents/azure-sre.md"
 LINUX = ".claude/agents/linux-sre.md"
 ANSIBLE = ".claude/agents/ansible-automation-engineer.md"
+AI = ".claude/agents/ai-inference-sre.md"
+LINUX_CONFIG = "mcp/configs/linux-mcp.example.json"
 LOCK = "skills/upstream.lock.json"
 AAP = "mcp/configs/aap-mcp.yaml"
 POLICY = "mcp/configs/linux-mcp-policy.example.yaml"
@@ -81,6 +83,20 @@ def test_repository_is_valid(repo):
         (LOCK, '"aks-known-issues": ', '"azure-kusto": ', "defines a name twice"),
         ("docs/upstream-skills.md", "| `dynamo-troubleshoot` |", "| x |", "is not listed"),
         ("docs/upstream-skills.md", "de63a5c968f1", "000000000000", "locked commit of nvidia"),
+        (LOCK, '"integration": "guidance-only"', '"integration": "maybe"', "integration must be"),
+        (LOCK, '"installed_sha256": ', '"old": ', "needs installed_sha256"),
+        (LOCK, '"reason": "SKILL.md links', '"old": "', "needs a reason"),
+        ("docs/overlays/aap-output-format.md", "# Report format", "# Other", "does not match"),
+        ("docs/upstream-skills.md", "**Guidance only**", "Live", "marked as guidance only"),
+        (AI, "guidance only: no live Run:ai access", "needs Run:ai", "marked as guidance only"),
+        (LINUX_CONFIG, '"${LINUX_MCP_POLICY_PATH}"', '""', "must keep its pin, policy"),
+        (
+            LINUX_CONFIG,
+            "${LINUX_MCP_POLICY_PATH}",
+            "${LINUX_MCP_POLICY_PATH:-mcp/configs/linux-mcp-policy.example.yaml}",
+            "must keep its pin, policy",
+        ),
+        (LINUX_CONFIG, "os.path.isabs(p) and ", "", "must keep its pin, policy"),
         (LINUX, "'Skill'", "'Skill', 'Bash'", "must not have Bash"),
         (LINUX, "get_disk_usage'", "read_file'", "denied by the linux-mcp policy"),
         (ANSIBLE, "__jobs_list'", "__credentials_list'", "not in the read-only AAP toolset"),

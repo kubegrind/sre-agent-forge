@@ -1,6 +1,7 @@
 # Variables for linux-mcp.example.json and aap-mcp.example.json. See docs/upstream-skills.md.
 
-# linux-mcp: your copy of linux-mcp-policy.example.yaml, and an SSH account without root or sudo
+# linux-mcp: absolute path of your copy of linux-mcp-policy.example.yaml (required), and an SSH
+# account without root or sudo
 LINUX_MCP_POLICY_PATH=
 LINUX_MCP_USER=
 

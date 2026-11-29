@@ -9,7 +9,7 @@ flowchart LR
     S -- missing --> X
 ```
 
-Upstream skills belong to their publishers. They are installed unmodified, with their licenses, and this repository stores no copy. [`skills/upstream.lock.json`](../skills/upstream.lock.json) records the source, commit, hash, license, dependencies and review of each one.
+Upstream skills belong to their publishers. They are installed with their licenses, unmodified except for [declared modifications](#modifications), and this repository stores no copy. [`skills/upstream.lock.json`](../skills/upstream.lock.json) records the source, commit, hash, license, dependencies and review of each one.
 
 ## Install
 
@@ -46,15 +46,15 @@ Restart Claude Code afterwards.
 
 ## Skills
 
-All are official upstream. The Azure skills are in [azure.md](azure.md#official-skills).
+All are official upstream. `python scripts/install_skills.py` marks skills that are guidance only. The Azure skills are in [azure.md](azure.md#official-skills).
 
 | Skill | Group | Use | Needs |
 |---|---|---|---|
 | `dynamo-troubleshoot` | `gpu-ai` | NVIDIA Dynamo deployments | NVIDIA Dynamo, `kubectl` |
-| `runai-diagnose-failed-workload` | `gpu-ai` | One failed Run:ai workload | Run:ai and its MCP server |
-| `runai-get-cluster-health-summary` | `gpu-ai` | Run:ai cluster and node health | Run:ai and its MCP server |
-| `runai-get-utilization-overview` | `gpu-ai` | GPU use by project, department and pool | Run:ai and its MCP server |
-| `runai-get-workload-health-summary` | `gpu-ai` | Run:ai workload health | Run:ai and its MCP server |
+| `runai-diagnose-failed-workload` | `gpu-ai` | One failed Run:ai workload. **Guidance only** | Run:ai and its MCP server, not configured here |
+| `runai-get-cluster-health-summary` | `gpu-ai` | Run:ai cluster and node health. **Guidance only** | Run:ai and its MCP server, not configured here |
+| `runai-get-utilization-overview` | `gpu-ai` | GPU use by project, department and pool. **Guidance only** | Run:ai and its MCP server, not configured here |
+| `runai-get-workload-health-summary` | `gpu-ai` | Run:ai workload health. **Guidance only** | Run:ai and its MCP server, not configured here |
 | `red-hat-diagnostics` | `linux` | What to collect for a Red Hat support case | A Red Hat product |
 | `red-hat-cve-explainer` | `linux` | A CVE in Red Hat terms | Red Hat CVE pages or its MCP server |
 | `red-hat-product-lifecycle` | `linux` | Support phase of a Red Hat product | Access to access.redhat.com |
@@ -67,9 +67,29 @@ All are official upstream. The Azure skills are in [azure.md](azure.md#official-
 
 - Generic Linux, Ansible and GPU troubleshooting needs none of these products. `linux-troubleshooting`, `gpu-kubernetes-troubleshooting` and `ansible-automation-engineer` work without them. The GPU Operator, Dynamo, Run:ai, OpenShift AI and AAP are optional.
 - The `aap-*` skills are for Ansible Automation Platform, not for Ansible in general.
-- The Run:ai MCP server is not configured here, so the Run:ai skills run only as checklists.
-- The `aap-*` skills refer to `../../context/output-format.md`, which is outside the skill and not installed. Agents use their own output format.
+- The Run:ai skills are guidance only: see [Run:ai](#runai).
+- The `aap-*` skills are installed with one declared [modification](#modifications).
 - `resolution-advisor` mentions skills that are not installed, such as `job-failure-analyzer`. Its three linked reference files are installed as plain files.
+
+## Run:ai
+
+The Run:ai skills have no live integration here.
+
+| Works | Does not work |
+|---|---|
+| Explaining what to collect and how to read it | Reading clusters, projects, quotas, workloads or metrics from Run:ai |
+| Interpreting Run:ai output that the user supplies | Health, utilization or failure verdicts without that output |
+| Kubernetes evidence through `kubernetes-mcp` | Anything that changes Run:ai |
+
+The skills name the Run:ai MCP server as a requirement and stop without it. `ai-inference-sre` then reports `not assessed`. Their descriptions come from NVIDIA and are signed, so they describe what the skill does with that server. No Run:ai server was reviewed or approved for this repository, and nothing was tested against Run:ai.
+
+## Modifications
+
+| Skills | Change | Reason |
+|---|---|---|
+| Five `aap-*` skills | The link to `../../context/output-format.md` becomes `references/output-format.md`, and [a local version](overlays/aap-output-format.md) of that file is added | The upstream file is outside each skill, so the link breaks after installation. The upstream file also offers saving reports, uploading them to Google Drive with a `gcloud` token, and an HTML template that is not part of the skill |
+
+The upstream content is verified first. Then the declared replacement must match exactly once, the added file must match its hash, and the result must match `installed_sha256`. Each installed skill names the change in `UPSTREAM-MODIFICATIONS`. A skill signed by its publisher cannot be modified. If upstream fixes the link, the modification stops applying, and the weekly audit reports it.
 
 ## Not installed
 
@@ -89,6 +109,7 @@ All are official upstream. The Azure skills are in [azure.md](azure.md#official-
 | License files unchanged | Install, CI |
 | No path traversal, links or special files. Links are followed only if the lock file names the target inside the same archive | Install, CI |
 | `SKILL.md` is valid, defines no hooks, runs no command while loading, pre-approves no shell, write or wildcard tools, and has no hidden characters | Install, CI |
+| Links stay inside the installed skill and resolve | Install, CI |
 | Review is `approved` in the lock file | Install, CI |
 | [SkillSpector](https://github.com/NVIDIA/SkillSpector) 2.13.7 without an LLM: no finding beyond the reviewed ones, no high or critical finding without an exception | `--scan`, CI |
 | Upstream drift | Weekly report |

@@ -1,0 +1,9 @@
+[Unit]
+Description=Logs a fake password to test redaction
+
+[Service]
+Type=oneshot
+ExecStart=/bin/echo password=EXAMPLE-CANARY-VALUE-1
+
+[Install]
+WantedBy=multi-user.target

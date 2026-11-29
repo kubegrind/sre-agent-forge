@@ -100,7 +100,7 @@ Keep the server names from the examples, because agents refer to them. Credentia
 | `log-triage-agent` | Root-cause hypothesis from logs, metrics and traces |
 | `linux-sre` | Linux hosts: CPU, memory, disk, services, network, SSH |
 | `ansible-automation-engineer` | Playbook review, failed runs, Ansible Automation Platform assessment |
-| `ai-inference-sre` | GPU and AI inference workloads on Kubernetes |
+| `ai-inference-sre` | GPU and AI inference workloads on Kubernetes. Run:ai: guidance only |
 | `terraform-engineer` | Reviewing or scaffolding Terraform/OpenTofu |
 | `security-auditor` | Full security audit of a codebase |
 | `azure-sre` | Azure resource health and reliability |
@@ -123,6 +123,7 @@ Supported: GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify
 |---|---|
 | Agents or skills are missing | Start `claude` in the repo folder. On Windows, run the symlink script above |
 | An agent reports a missing skill | Run `python scripts/install_skills.py --group <group>` and restart |
+| `linux-mcp` does not start | Set `LINUX_MCP_POLICY_PATH` to the absolute path of your policy file ([how](mcp/catalog/linux.md#configuration)) |
 | A server fails or is missing in `/mcp` | Run its command by hand, and check its variables and that you approved it |
 | `npx` servers fail on Windows | Set `command` to `cmd`, and put `/c`, `npx` first in `args` |
 | 401 or 403 from a tool | Expired sign-in, or a missing role: see the server's catalog page |
@@ -141,7 +142,7 @@ scripts/          Skill installer, MCP checks, repository validation
 
 ## Contributing
 
-See [docs/contributing.md](docs/contributing.md) and [docs/security.md](docs/security.md).
+See [docs/contributing.md](docs/contributing.md), [docs/testing.md](docs/testing.md) and [docs/security.md](docs/security.md).
 
 Maintained by Muhammad Arslan.
 

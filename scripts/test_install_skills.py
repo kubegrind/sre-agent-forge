@@ -412,6 +412,177 @@ def test_audit_reports_security_and_signature_findings(good, monkeypatch):
     assert "trust-anchor-changed" in kinds(monkeypatch, lock, tar)
 
 
+LINKED = SKILL + b"See [format](../../context/format.md).\n"
+FIXED = SKILL + b"See [format](references/format.md).\n"
+FORMAT = b"# Format\n"
+
+
+def modified_lock(tmp_path, **change):
+    overlay = tmp_path / "docs/overlays/format.md"
+    overlay.parent.mkdir(parents=True)
+    overlay.write_bytes(FORMAT)
+    changes = {
+        "reason": "broken link",
+        "replace": [
+            {"file": "SKILL.md", "old": "../../context/format.md", "new": "references/format.md"}
+        ],
+        "add": {
+            "references/format.md": {
+                "source": "docs/overlays/format.md",
+                "sha256": installer.sha256(FORMAT),
+            }
+        },
+        **change,
+    }
+    installed = installer.tree_hash({"SKILL.md": FIXED, "references/format.md": FORMAT})
+    entry = make_entry(
+        {"SKILL.md": LINKED}, local_modifications=changes, installed_sha256=installed
+    )
+    return make_lock(entry)
+
+
+def prepare(lock, root, content=LINKED):
+    """What `install` does with one skill, with the overlays of a temporary repository."""
+    entry, files = lock["skills"]["demo"], {"SKILL.md": content}
+    installer.verify("demo", entry, files)
+    files = installer.modify("demo", entry, lock["sources"]["src"], files, root)
+    assert installer.tree_hash(files) == installer.final_hash(entry)
+    return files
+
+
+def test_declared_modification_is_applied(tmp_path, monkeypatch):
+    lock = modified_lock(tmp_path)
+    files = prepare(lock, tmp_path)
+    assert files["SKILL.md"] == FIXED and skill_gate.link_problems(files) == []
+    target = tmp_path / "skills"
+    target.mkdir()
+    monkeypatch.setattr(
+        installer, "prepare", lambda name, entry, source, upstream: prepare(lock, tmp_path)
+    )
+    run(lock, archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", LINKED)), target)
+    assert installer.check(lock["skills"], target) == []
+    assert "broken link" in (target / "demo/UPSTREAM-MODIFICATIONS").read_text()
+    assert json.loads((target / "demo" / installer.MARKER).read_text())["modified"] is True
+    (target / "demo/references/format.md").write_text("changed")
+    assert installer.check(lock["skills"], target) == ["demo: differs from the lock file"]
+
+
+def test_upstream_is_verified_before_it_is_modified(tmp_path):
+    with pytest.raises(installer.InstallError, match="does not match"):
+        prepare(modified_lock(tmp_path), tmp_path, LINKED + b"x")
+
+
+def test_modified_content_must_match_the_lock(tmp_path):
+    lock = modified_lock(tmp_path)
+    entry = {**lock["skills"]["demo"], "installed_sha256": "0" * 64, "local_modifications": "none"}
+    with pytest.raises(installer.InstallError, match="modified content"):
+        installer.prepare("demo", entry, lock["sources"]["src"], {"SKILL.md": LINKED})
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"replace": [{"file": "SKILL.md", "old": "absent", "new": ""}]}, "no longer applies"),
+        ({"replace": [{"file": "SKILL.md", "old": "e", "new": ""}]}, "no longer applies"),
+        ({"add": {"x.md": {"source": "docs/overlays/../x", "sha256": ""}}}, "unsafe"),
+        ({"add": {"../x.md": {"source": "docs/overlays/format.md", "sha256": ""}}}, "unsafe"),
+        ({"add": {"SKILL.md": {"source": "docs/overlays/format.md", "sha256": ""}}}, "exists"),
+        ({"add": {"x.md": {"source": "docs/overlays/format.md", "sha256": "0"}}}, "not match"),
+    ],
+)
+def test_unsafe_modifications_are_rejected(tmp_path, change, expected):
+    with pytest.raises(installer.InstallError, match=expected):
+        prepare(modified_lock(tmp_path, **change), tmp_path)
+
+
+def test_signed_skills_cannot_be_modified(tmp_path):
+    lock = modified_lock(tmp_path)
+    with pytest.raises(installer.InstallError, match="signed"):
+        installer.modify("demo", lock["skills"]["demo"], {"signature": {}}, {"SKILL.md": LINKED})
+
+
+def test_links_that_leave_a_skill_are_rejected(good, tmp_path):
+    tar = archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", LINKED))
+    with pytest.raises(installer.InstallError, match="leaves the skill"):
+        run(make_lock(make_entry({"SKILL.md": LINKED})), tar, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        ("references/a.md", ""),
+        ("references", ""),
+        ("./references/a.md#part", ""),
+        ("#part", ""),
+        ("https://example.com/x", ""),
+        ("references/b.md", "broken"),
+        ("../other/SKILL.md", "leaves"),
+        ("references/../../x.md", "leaves"),
+        ("%2e%2e/x.md", "leaves"),
+        ("/etc/passwd", "leaves"),
+    ],
+)
+def test_link_problems(link, expected):
+    files = {"SKILL.md": f"[x]({link})".encode(), "references/a.md": b"[up](../SKILL.md)"}
+    problems = " ".join(skill_gate.link_problems(files))
+    assert expected in problems and bool(problems) == bool(expected)
+
+
+def test_example_code_is_not_a_link():
+    assert skill_gate.link_problems({"SKILL.md": b"```\n[x](../y.md)\n```\n"}) == []
+
+
+def test_aap_skills_are_usable_after_installation():
+    lock = installer.load_lock()
+    names = [name for name in lock["skills"] if name.startswith("aap-")]
+    assert len(names) == 5
+    for name in names:
+        entry = lock["skills"][name]
+        (change,) = entry["local_modifications"]["replace"]
+        assert "../" not in change["new"] and "../../context" in change["old"]
+        files = {"SKILL.md": change["old"].encode()}
+        files = installer.modify(name, entry, lock["sources"][entry["source"]], files)
+        assert skill_gate.link_problems(files) == []
+
+
+def test_local_report_format_has_no_write_or_upload_steps():
+    text = (installer.ROOT / installer.OVERLAYS / "aap-output-format.md").read_text("utf-8")
+    for word in ("gcloud", "curl", "pandoc", "googleapis", "xdg-open", "`reports/"):
+        assert word not in text
+
+
+def test_guidance_only_skills_are_announced(capsys, tmp_path, monkeypatch):
+    lock = installer.load_lock()
+    names = [n for n, e in lock["skills"].items() if e["integration"] == "guidance-only"]
+    assert names and all(name.startswith("runai-") for name in names)
+    assert installer.listing(lock, tmp_path).count("[guidance-only]") == len(names)
+    monkeypatch.setattr(installer, "fetch", lambda *_: {})
+    monkeypatch.setattr(installer, "install", lambda *_: {})
+    assert installer.main(["--group", "gpu-ai"]) == 0
+    output = capsys.readouterr().out
+    assert "Guidance only" in output and all(name in output for name in names)
+    assert installer.main(["--group", "linux"]) == 0
+    assert "Guidance only" not in capsys.readouterr().out
+
+
+def test_relock_keeps_modifications(tmp_path, monkeypatch):
+    lock = modified_lock(tmp_path)
+    original = installer.modify
+    monkeypatch.setattr(installer, "modify", lambda *args: original(*args, tmp_path))
+    tar = archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", LINKED + b"new"))
+    entry = installer.relock(lock, "src", tar, "b" * 40)["skills"]["demo"]
+    expected = {"SKILL.md": FIXED + b"new", "references/format.md": FORMAT}
+    assert entry["installed_sha256"] == installer.tree_hash(expected)
+    assert entry["security"]["status"] == "review-required"
+
+
+def test_audit_reports_a_modification_that_no_longer_applies(tmp_path, monkeypatch):
+    lock = modified_lock(tmp_path)
+    tar = archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", FIXED))
+    assert kinds(monkeypatch, lock, tar) == ["changed", "modification"]
+
+
 def test_audit_failure_is_reported(good, monkeypatch):
     lock, _ = good
 

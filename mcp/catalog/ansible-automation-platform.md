@@ -46,7 +46,7 @@ A user with only the Platform Auditor role.
 - Job data includes extra variables, and user lists include names and addresses. Keep secrets in AAP credentials, not in extra variables.
 - AAP skills that read credentials, settings or activity streams report those parts as not assessed.
 - Telemetry is sent only if an analytics key is set. None is set here.
-- It was not connected to a live AAP here.
+- Tested only against a stub, see [testing](../../docs/testing.md). Not connected to a real AAP.
 
 ## Related agents
 `ansible-automation-engineer`

@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
 from collections import Counter
 from pathlib import Path
+from urllib.parse import unquote
 
 Files = dict[str, bytes]
 
@@ -42,6 +44,8 @@ HIDDEN_RANGES = (
     (0xE0000, 0xE007F),
 )
 HIDDEN = re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in HIDDEN_RANGES) + "]")
+LINK = re.compile(r"\[[^\]\n]*\]\(([^)\s]+)\)")
+FENCE = re.compile(r"^\s*(```|~~~).*?^\s*\1\s*$", re.M | re.S)
 TEXT_SUFFIXES = {".md", ".txt", ".py", ".sh", ".ps1", ".js", ".json", ".yaml", ".yml", ".toml"}
 
 
@@ -81,6 +85,27 @@ def static_problems(name: str, files: Files) -> list[str]:
             hidden = HIDDEN.search(content.decode("utf-8", "replace"))
             if hidden:
                 problems.append(f"{inner}: hidden character U+{ord(hidden[0]):04X}")
+    return problems
+
+
+def link_problems(files: Files) -> list[str]:
+    """Links in a skill that leave its folder or point at nothing once it is installed."""
+    problems = []
+    for inner, content in files.items():
+        if not inner.endswith(".md"):
+            continue
+        text = FENCE.sub("", content.decode("utf-8", "replace"))
+        for target in LINK.findall(text):
+            path = unquote(target.split("#")[0])
+            if not path or re.match(r"[a-z][a-z0-9+.-]*:|<", path, re.I):
+                continue
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(inner), path))
+            if path.startswith("/") or resolved == ".." or resolved.startswith("../"):
+                problems.append(f"{inner}: link leaves the skill: {path}")
+            elif resolved != "." and not any(
+                name == resolved or name.startswith(f"{resolved}/") for name in files
+            ):
+                problems.append(f"{inner}: broken link: {path}")
     return problems
 
 

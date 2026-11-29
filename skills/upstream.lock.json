@@ -70,7 +70,8 @@
         "findings": {
           "MEDIUM:EA2": 1
         }
-      }
+      },
+      "integration": "usable"
     },
     "aks-known-issues": {
       "source": "azure",
@@ -91,7 +92,8 @@
         "score": 0,
         "severity": "LOW",
         "findings": {}
-      }
+      },
+      "integration": "usable"
     },
     "aks-troubleshooting": {
       "source": "azure",
@@ -118,7 +120,8 @@
           "MEDIUM:LP3": 1
         },
         "exception": "Reviewed 2026-11-29. AE1: relative links to bundled scripts. PE3: the word kubeconfig. TM1: curl -k to test TLS reachability."
-      }
+      },
+      "integration": "usable"
     },
     "assess-observability-health": {
       "source": "azure",
@@ -145,7 +148,8 @@
           "MEDIUM:LP3": 1
         },
         "exception": "Reviewed 2026-11-29. PE3 and P3: sentences that forbid acquiring a kubeconfig or sending telemetry."
-      }
+      },
+      "integration": "usable"
     },
     "azure-advisor": {
       "source": "azure",
@@ -166,7 +170,8 @@
         "score": 0,
         "severity": "LOW",
         "findings": {}
-      }
+      },
+      "integration": "usable"
     },
     "azure-advisor-cost-optimization": {
       "source": "azure",
@@ -191,7 +196,8 @@
           "MEDIUM:EA2": 3
         },
         "exception": "Reviewed 2026-11-29. AE1: a relative link to a reference file."
-      }
+      },
+      "integration": "usable"
     },
     "azure-compliance": {
       "source": "azure",
@@ -212,7 +218,8 @@
         "score": 0,
         "severity": "LOW",
         "findings": {}
-      }
+      },
+      "integration": "usable"
     },
     "azure-diagnostics": {
       "source": "azure",
@@ -241,7 +248,8 @@
           "MEDIUM:PE2": 1
         },
         "exception": "Reviewed 2026-11-29. YR1: NCRONTAB text. PE3: the word kubeconfig. TM2: a table row about sudo errors."
-      }
+      },
+      "integration": "usable"
     },
     "azure-enterprise-infra-planner": {
       "source": "azure",
@@ -265,7 +273,8 @@
           "HIGH:PE3": 16
         },
         "exception": "Reviewed 2026-11-29. PE3: the project folder .azure, not the Azure CLI profile."
-      }
+      },
+      "integration": "usable"
     },
     "azure-kubernetes": {
       "source": "azure",
@@ -297,7 +306,8 @@
           "MEDIUM:RP1": 1
         },
         "exception": "Reviewed 2026-11-29. TM4, PE4: rows that tell users to remove privileged settings. TM2: rm in a Dockerfile build layer. PE3: kubeconfig arguments."
-      }
+      },
+      "integration": "usable"
     },
     "azure-kusto": {
       "source": "azure",
@@ -318,7 +328,8 @@
         "score": 0,
         "severity": "LOW",
         "findings": {}
-      }
+      },
+      "integration": "usable"
     },
     "azure-quotas": {
       "source": "azure",
@@ -341,7 +352,8 @@
         "findings": {
           "MEDIUM:EA2": 2
         }
-      }
+      },
+      "integration": "usable"
     },
     "azure-reliability": {
       "source": "azure",
@@ -364,7 +376,8 @@
         "findings": {
           "MEDIUM:EA2": 1
         }
-      }
+      },
+      "integration": "usable"
     },
     "azure-resource-lookup": {
       "source": "azure",
@@ -388,7 +401,8 @@
           "HIGH:OH1": 1
         },
         "exception": "Reviewed 2026-11-29. OH1: instruction to run a generated Resource Graph query."
-      }
+      },
+      "integration": "usable"
     },
     "cost-analysis": {
       "source": "azure",
@@ -412,7 +426,8 @@
           "HIGH:PE3": 1
         },
         "exception": "Reviewed 2026-11-29. PE3: 'Never expose access tokens'."
-      }
+      },
+      "integration": "usable"
     },
     "cost-estimation": {
       "source": "azure",
@@ -436,7 +451,8 @@
           "HIGH:PE3": 1
         },
         "exception": "Reviewed 2026-11-29. PE3: 'never expose access tokens'."
-      }
+      },
+      "integration": "usable"
     },
     "cost-optimization": {
       "source": "azure",
@@ -457,7 +473,8 @@
         "score": 0,
         "severity": "LOW",
         "findings": {}
-      }
+      },
+      "integration": "usable"
     },
     "verify-observability-fix": {
       "source": "azure",
@@ -489,7 +506,8 @@
           "MEDIUM:TT2": 1
         },
         "exception": "Reviewed 2026-11-29. TT3, PE3: the script sends an Azure CLI token only to https://*.prometheus.monitor.azure.com, without redirects. AR3, P1: a sentence that forbids bypassing restrictions."
-      }
+      },
+      "integration": "usable"
     },
     "dynamo-troubleshoot": {
       "source": "nvidia",
@@ -516,7 +534,8 @@
           "MEDIUM:LP3": 1
         },
         "review": "LP3: no allowed-tools declared. E1: curl to 127.0.0.1. AST4: read-only kubectl through argument lists. Script read in full."
-      }
+      },
+      "integration": "usable"
     },
     "runai-diagnose-failed-workload": {
       "source": "nvidia",
@@ -541,7 +560,9 @@
           "MEDIUM:LP3": 1
         },
         "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
-      }
+      },
+      "integration": "guidance-only",
+      "notes": "Needs the Run:ai MCP server, which is not configured here. No live Run:ai data, so no verdicts."
     },
     "runai-get-cluster-health-summary": {
       "source": "nvidia",
@@ -566,7 +587,9 @@
           "MEDIUM:LP3": 1
         },
         "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
-      }
+      },
+      "integration": "guidance-only",
+      "notes": "Needs the Run:ai MCP server, which is not configured here. No live Run:ai data, so no verdicts."
     },
     "runai-get-utilization-overview": {
       "source": "nvidia",
@@ -591,7 +614,9 @@
           "MEDIUM:LP3": 1
         },
         "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
-      }
+      },
+      "integration": "guidance-only",
+      "notes": "Needs the Run:ai MCP server, which is not configured here. No live Run:ai data, so no verdicts."
     },
     "runai-get-workload-health-summary": {
       "source": "nvidia",
@@ -616,7 +641,9 @@
           "MEDIUM:LP3": 1
         },
         "review": "LP3: no allowed-tools declared. MCP reads only, plus optional kubectl describe, logs and get events."
-      }
+      },
+      "integration": "guidance-only",
+      "notes": "Needs the Run:ai MCP server, which is not configured here. No live Run:ai data, so no verdicts."
     },
     "red-hat-diagnostics": {
       "source": "red-hat",
@@ -637,7 +664,8 @@
         "score": 0,
         "severity": "LOW",
         "findings": {}
-      }
+      },
+      "integration": "usable"
     },
     "red-hat-cve-explainer": {
       "source": "red-hat",
@@ -658,7 +686,8 @@
         "score": 0,
         "severity": "LOW",
         "findings": {}
-      }
+      },
+      "integration": "usable"
     },
     "red-hat-product-lifecycle": {
       "source": "red-hat",
@@ -682,7 +711,8 @@
           "MEDIUM:LP3": 1
         },
         "review": "LP3: no allowed-tools declared. The script only sends GET requests to access.redhat.com. Read in full."
-      }
+      },
+      "integration": "usable"
     },
     "resolution-advisor": {
       "source": "red-hat",
@@ -712,7 +742,9 @@
           "MEDIUM:PE2": 7
         },
         "review": "EA2 and PE2: prose about alerting gaps and sudo errors. No commands are run."
-      }
+      },
+      "integration": "usable",
+      "notes": "Works on an error that the user or agent has already classified. Mentions skills that are not installed."
     },
     "aap-platform-health-check": {
       "source": "ansible",
@@ -728,7 +760,22 @@
       "audited": "2026-11-29",
       "verification": "hash",
       "validation": "passed",
-      "local_modifications": "none",
+      "local_modifications": {
+        "reason": "SKILL.md links to references/output-format.md instead of ../../context/output-format.md, which is outside the skill. The added file is a local version without saving and upload steps.",
+        "replace": [
+          {
+            "file": "SKILL.md",
+            "old": "[`context/output-format.md`](../../context/output-format.md)",
+            "new": "[`references/output-format.md`](references/output-format.md)"
+          }
+        ],
+        "add": {
+          "references/output-format.md": {
+            "source": "docs/overlays/aap-output-format.md",
+            "sha256": "7f85d0bd17f24f43904a1115ca77726aafebd8a0e4df9f34e48de78af2a39723"
+          }
+        }
+      },
       "security": {
         "status": "approved",
         "scanner": "SkillSpector 2.13.7",
@@ -736,7 +783,8 @@
         "severity": "LOW",
         "findings": {}
       },
-      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+      "integration": "usable",
+      "installed_sha256": "b92f75fdcbc705440cc59659cf0c94e43ff3ceec0062a54156a399c09d2819b7"
     },
     "aap-pre-upgrade-readiness": {
       "source": "ansible",
@@ -752,7 +800,22 @@
       "audited": "2026-11-29",
       "verification": "hash",
       "validation": "passed",
-      "local_modifications": "none",
+      "local_modifications": {
+        "reason": "SKILL.md links to references/output-format.md instead of ../../context/output-format.md, which is outside the skill. The added file is a local version without saving and upload steps.",
+        "replace": [
+          {
+            "file": "SKILL.md",
+            "old": "[`context/output-format.md`](../../context/output-format.md)",
+            "new": "[`references/output-format.md`](references/output-format.md)"
+          }
+        ],
+        "add": {
+          "references/output-format.md": {
+            "source": "docs/overlays/aap-output-format.md",
+            "sha256": "7f85d0bd17f24f43904a1115ca77726aafebd8a0e4df9f34e48de78af2a39723"
+          }
+        }
+      },
       "security": {
         "status": "approved",
         "scanner": "SkillSpector 2.13.7",
@@ -760,7 +823,8 @@
         "severity": "LOW",
         "findings": {}
       },
-      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+      "integration": "usable",
+      "installed_sha256": "a098017b14019f22606a9030022948e1ae824718cd66b947f6fbfed792d9a9ad"
     },
     "aap-supportability-assessment": {
       "source": "ansible",
@@ -776,7 +840,22 @@
       "audited": "2026-11-29",
       "verification": "hash",
       "validation": "passed",
-      "local_modifications": "none",
+      "local_modifications": {
+        "reason": "SKILL.md links to references/output-format.md instead of ../../context/output-format.md, which is outside the skill. The added file is a local version without saving and upload steps.",
+        "replace": [
+          {
+            "file": "SKILL.md",
+            "old": "[`context/output-format.md`](../../context/output-format.md)",
+            "new": "[`references/output-format.md`](references/output-format.md)"
+          }
+        ],
+        "add": {
+          "references/output-format.md": {
+            "source": "docs/overlays/aap-output-format.md",
+            "sha256": "7f85d0bd17f24f43904a1115ca77726aafebd8a0e4df9f34e48de78af2a39723"
+          }
+        }
+      },
       "security": {
         "status": "approved",
         "scanner": "SkillSpector 2.13.7",
@@ -784,7 +863,8 @@
         "severity": "LOW",
         "findings": {}
       },
-      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+      "integration": "usable",
+      "installed_sha256": "b84913c4f8fede2fe890e5eef31142365aa069e3e720260be79c6bb928ff3970"
     },
     "aap-validate-deployment-topology": {
       "source": "ansible",
@@ -800,7 +880,22 @@
       "audited": "2026-11-29",
       "verification": "hash",
       "validation": "passed",
-      "local_modifications": "none",
+      "local_modifications": {
+        "reason": "SKILL.md links to references/output-format.md instead of ../../context/output-format.md, which is outside the skill. The added file is a local version without saving and upload steps.",
+        "replace": [
+          {
+            "file": "SKILL.md",
+            "old": "[`context/output-format.md`](../../context/output-format.md)",
+            "new": "[`references/output-format.md`](references/output-format.md)"
+          }
+        ],
+        "add": {
+          "references/output-format.md": {
+            "source": "docs/overlays/aap-output-format.md",
+            "sha256": "7f85d0bd17f24f43904a1115ca77726aafebd8a0e4df9f34e48de78af2a39723"
+          }
+        }
+      },
       "security": {
         "status": "approved",
         "scanner": "SkillSpector 2.13.7",
@@ -808,7 +903,8 @@
         "severity": "LOW",
         "findings": {}
       },
-      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+      "integration": "usable",
+      "installed_sha256": "7ce69bde6180a9c84f8f96cb3f70617ab163a1cc6ad5f424a0bf1541a6b95266"
     },
     "aap-effective-access-review": {
       "source": "ansible",
@@ -824,7 +920,22 @@
       "audited": "2026-11-29",
       "verification": "hash",
       "validation": "passed",
-      "local_modifications": "none",
+      "local_modifications": {
+        "reason": "SKILL.md links to references/output-format.md instead of ../../context/output-format.md, which is outside the skill. The added file is a local version without saving and upload steps.",
+        "replace": [
+          {
+            "file": "SKILL.md",
+            "old": "[`context/output-format.md`](../../context/output-format.md)",
+            "new": "[`references/output-format.md`](references/output-format.md)"
+          }
+        ],
+        "add": {
+          "references/output-format.md": {
+            "source": "docs/overlays/aap-output-format.md",
+            "sha256": "7f85d0bd17f24f43904a1115ca77726aafebd8a0e4df9f34e48de78af2a39723"
+          }
+        }
+      },
       "security": {
         "status": "approved",
         "scanner": "SkillSpector 2.13.7",
@@ -832,7 +943,8 @@
         "severity": "LOW",
         "findings": {}
       },
-      "notes": "Refers to ../../context/output-format.md, which is outside the skill and not installed."
+      "integration": "usable",
+      "installed_sha256": "7e42622231cef107a224af8bd3b28743eac9425e4dbe0ce84c93f9932be739b8"
     }
   },
   "rejected": {

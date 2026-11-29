@@ -1,0 +1,9 @@
+[Unit]
+Description=Service that always fails
+
+[Service]
+Type=oneshot
+ExecStart=/bin/false
+
+[Install]
+WantedBy=multi-user.target

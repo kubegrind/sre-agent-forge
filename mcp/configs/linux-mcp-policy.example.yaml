@@ -1,4 +1,5 @@
-# Policy for linux-mcp-server. Copy it, list your own hosts, and set LINUX_MCP_POLICY_PATH.
+# Policy for linux-mcp-server. Copy it outside any repository, list your own hosts, and set
+# LINUX_MCP_POLICY_PATH to the absolute path of your copy.
 # The first matching rule applies. A call that matches no rule is denied, including localhost.
 rules:
   - host: "*.example.com"

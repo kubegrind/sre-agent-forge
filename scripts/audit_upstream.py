@@ -73,6 +73,13 @@ def audit_skill(
         return []
     findings = [finding("changed", f"new hash {installer.tree_hash(files)}")]
     findings += [finding("validation", text) for text in skill_gate.static_problems(name, files)]
+    try:
+        files_installed = installer.modify(name, entry, source, files)
+        findings += [
+            finding("validation", text) for text in skill_gate.link_problems(files_installed)
+        ]
+    except installer.InstallError as exc:
+        findings.append(finding("modification", str(exc)))
     with tempfile.TemporaryDirectory() as temporary:
         folder = Path(temporary) / name
         installer.write_files(folder, files)

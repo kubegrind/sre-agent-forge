@@ -1,7 +1,8 @@
 """Install reviewed upstream skills, pinned to a commit and hash-verified.
 
-The skills belong to their publishers and are installed unmodified, with their licenses, into
-git-ignored folders under skills/. This repository holds no copy of them.
+The skills belong to their publishers and are installed with their licenses into git-ignored folders
+under skills/. This repository holds no copy of them. They are unmodified, except where the lock file
+declares a modification; each one is listed in the installed skill.
 
   python scripts/install_skills.py                      list the groups and skills
   python scripts/install_skills.py --all                install everything
@@ -40,6 +41,8 @@ LOCK = ROOT / "skills/upstream.lock.json"
 MARKER = ".upstream-install.json"
 LEGACY_MARKERS = (".azure-skills-install.json",)
 LICENSE_PREFIX = "UPSTREAM-"
+MODIFICATIONS = f"{LICENSE_PREFIX}MODIFICATIONS"
+OVERLAYS = "docs/overlays"
 SIGNATURE_FILE = "skill.oms.sig"
 MAX_ARCHIVE_BYTES = 200 * 1024 * 1024
 MAX_FILE_BYTES = 20 * 1024 * 1024
@@ -203,6 +206,49 @@ def verify(name: str, entry: dict, files: Files) -> None:
         raise InstallError(f"{name}: {'; '.join(problems)}")
 
 
+def final_hash(entry: dict) -> str:
+    """The hash of the skill as installed."""
+    return entry.get("installed_sha256", entry["sha256"])
+
+
+def modify(name: str, entry: dict, source: dict, files: Files, root: Path = ROOT) -> Files:
+    """Apply the modifications that the lock file declares to a verified skill."""
+    changes = entry.get("local_modifications")
+    if changes in (None, "none"):
+        return files
+    if "signature" in source:
+        raise InstallError(f"{name}: a signed skill cannot be modified")
+    files = dict(files)
+    for change in changes["replace"]:
+        old, new = change["old"].encode(), change["new"].encode()
+        if files.get(change["file"], b"").count(old) != 1:
+            raise InstallError(f"{name}: a declared modification no longer applies")
+        files[change["file"]] = files[change["file"]].replace(old, new)
+    for inner, added in changes["add"].items():
+        path = PurePosixPath(added["source"])
+        if path.parent.as_posix() != OVERLAYS or not safe_inner(PurePosixPath(inner)):
+            raise InstallError(f"{name}: unsafe local file {inner}")
+        if inner in files:
+            raise InstallError(f"{name}: {inner} already exists upstream")
+        content = (root / path).read_bytes()
+        if sha256(content) != added["sha256"]:
+            raise InstallError(f"{name}: {path} does not match the lock file")
+        files[inner] = content
+    return files
+
+
+def prepare(name: str, entry: dict, source: dict, upstream: Files) -> Files:
+    """Verify the upstream content first, then the content that is installed."""
+    verify(name, entry, upstream)
+    files = modify(name, entry, source, upstream)
+    if tree_hash(files) != final_hash(entry):
+        raise InstallError(f"{name}: modified content does not match the lock file")
+    problems = skill_gate.static_problems(name, files) + skill_gate.link_problems(files)
+    if problems:
+        raise InstallError(f"{name}: {'; '.join(problems)}")
+    return files
+
+
 def verify_signature(name: str, folder: Path, root_certificate: Path) -> None:
     """Check the publisher's signature over every file of the skill."""
     signature = folder / SIGNATURE_FILE
@@ -258,7 +304,8 @@ def marker(name: str, entry: dict, source: dict) -> bytes:
         "path": entry["path"],
         "commit": source["commit"],
         "license": source["license"],
-        "sha256": entry["sha256"],
+        "sha256": final_hash(entry),
+        "modified": entry.get("local_modifications", "none") != "none",
     }
     return (json.dumps(record, indent=2) + "\n").encode()
 
@@ -280,7 +327,8 @@ def install(
     content = {name: archives[e["source"]].skill(name, e) for name, e in selected.items()}
     licenses = {s: read_licenses(archives[s], lock["sources"][s]) for s in archives}
     for name, entry in selected.items():
-        verify(name, entry, content[name])
+        source = lock["sources"][entry["source"]]
+        content[name] = prepare(name, entry, source, content[name])
 
     reports: dict[str, dict] = {}
     staging = Path(tempfile.mkdtemp(prefix=".install-", dir=target))
@@ -305,6 +353,11 @@ def install(
             extra = {
                 f"{LICENSE_PREFIX}{file}": text for file, text in licenses[entry["source"]].items()
             }
+            changes = entry.get("local_modifications", "none")
+            if changes != "none":
+                extra[MODIFICATIONS] = (
+                    f"Modified by sre-agent-forge: {changes['reason']}\n".encode()
+                )
             write_files(folder, {**extra, MARKER: marker(name, entry, source)})
         for name in selected:
             replace(staging / name, target / name, staging / f"{name}.old")
@@ -338,7 +391,7 @@ def check(selected: dict[str, dict], target: Path) -> list[str]:
         folder = target / name
         if not is_ours(folder):
             problems.append(f"{name}: not installed")
-        elif tree_hash(installed_files(folder)) != entry["sha256"]:
+        elif tree_hash(installed_files(folder)) != final_hash(entry):
             problems.append(f"{name}: differs from the lock file")
         else:
             problems += [f"{name}: {problem}" for problem in skill_gate.lock_problems(entry)]
@@ -368,6 +421,9 @@ def relock(lock: dict, source_name: str, archive: Archive, commit: str) -> dict:
             if tree_hash(files) != entry["sha256"]:
                 pending = {"status": "review-required", "reason": f"content changed at {commit}"}
                 entry = {**entry, "sha256": tree_hash(files), "security": pending}
+                if "installed_sha256" in entry:
+                    changed = modify(name, entry, sources[source_name], files)
+                    entry["installed_sha256"] = tree_hash(changed)
         skills[name] = entry
     return {
         **lock,
@@ -390,8 +446,9 @@ def listing(lock: dict, target: Path) -> str:
     for name, entry in lock["skills"].items():
         state = "installed" if is_ours(target / name) else "-"
         source = lock["sources"][entry["source"]]
+        mode = "" if entry["integration"] == "usable" else f"  [{entry['integration']}]"
         groups.setdefault(entry["group"], []).append(
-            f"  {name:38} {source['repository']:38} {state}"
+            f"  {name:38} {source['repository']:38} {state}{mode}"
         )
     lines = [f"{group}\n" + "\n".join(rows) for group, rows in groups.items()]
     return "\n".join([*lines, "\nChoose names, --group GROUP or --all."])
@@ -450,6 +507,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
     print(f"Installed {len(selected)} skills.")
+    guidance = [name for name, entry in selected.items() if entry["integration"] != "usable"]
+    if guidance:
+        print(f"Guidance only, not connected to a live system here: {', '.join(guidance)}")
     return 0
 
 

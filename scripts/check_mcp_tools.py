@@ -21,6 +21,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+EXAMPLE_POLICY = ROOT / "mcp/configs/linux-mcp-policy.example.yaml"
 TIMEOUT_SECONDS = 240
 CREDENTIAL_PREFIXES = ("AZURE", "ARM_", "MSI_", "IDENTITY_", "KUBE", "AWS_", "GITHUB_", "SYSTEM_")
 
@@ -56,19 +57,22 @@ def allowlist(args: list[str]) -> set[str]:
 class Session:
     """A local stdio server from the example configuration, started without credentials."""
 
-    def __init__(self, server: dict, home: str) -> None:
+    def __init__(self, server: dict, home: str, extra: dict[str, str] | None = None) -> None:
         if "command" not in server:
             raise SystemExit("only local servers can be checked")
-        command = expand(server["command"], dict(os.environ))
-        args = [expand(arg, dict(os.environ)) for arg in server.get("args", [])]
+        # linux-mcp refuses to start without the absolute path of a policy.
+        variables = {"LINUX_MCP_POLICY_PATH": str(EXAMPLE_POLICY), **os.environ}
+        command = expand(server["command"], variables)
+        args = [expand(arg, variables) for arg in server.get("args", [])]
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith(CREDENTIAL_PREFIXES)}
-        env |= {k: expand(v, dict(os.environ)) for k, v in server.get("env", {}).items()}
+        env |= {k: expand(v, variables) for k, v in server.get("env", {}).items()}
         # "prod" and an empty profile keep the server away from any signed-in account. Other values
         # let Azure MCP fall back to an interactive sign-in, silently on Windows.
         env |= {
             "AZURE_CONFIG_DIR": home,
             "AZURE_TOKEN_CREDENTIALS": "prod",
             "KUBECONFIG": str(Path(home) / "none"),
+            **(extra or {}),
         }
         executable = shutil.which(command)
         if not executable:

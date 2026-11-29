@@ -11,9 +11,10 @@ https://github.com/rhel-lightspeed/linux-mcp-server (PyPI `linux-mcp-server` 1.8
 ## Configuration
 Server name `linux-mcp` in [linux-mcp.example.json](../configs/linux-mcp.example.json).
 
-1. Copy [linux-mcp-policy.example.yaml](../configs/linux-mcp-policy.example.yaml), list your hosts, and set `LINUX_MCP_POLICY_PATH` to its absolute path. The example allows only `*.example.com`, so nothing works until you do this.
-2. Set `LINUX_MCP_USER`.
-3. Connect once with `ssh` to record each host key. Unknown host keys are refused.
+1. Copy [linux-mcp-policy.example.yaml](../configs/linux-mcp-policy.example.yaml) to a folder that only you can write, such as `~/.config/linux-mcp/policy.yaml`, and list your hosts.
+2. Set `LINUX_MCP_POLICY_PATH` to its **absolute** path. There is no default, and `~` is not expanded. The server does not start with an unset, empty, relative or missing path.
+3. Set `LINUX_MCP_USER`.
+4. Connect once with `ssh` to record each host key. Unknown host keys are refused.
 
 ## Authentication
 SSH with an agent or the key from your SSH configuration. The server does not search `~/.ssh` for keys.
@@ -37,9 +38,10 @@ A dedicated account without root and without sudo. `systemd-journal` group membe
 - Redaction is on and best effort. Process arguments and logs can still hold secrets.
 - Commands stop after 30 seconds. Ask for bounded log lines; output limits for other tools are the server's own.
 - Keep `stdio`. The HTTP transport needs its own authorization setup.
-- With no policy file, stdio allows every tool on every host. Do not remove `LINUX_MCP_POLICY_PATH`.
+- With no policy, the server itself allows every tool on every host, and an empty variable counts as no policy. The start command in the example refuses that. Keep it when you copy the configuration. A relative path is refused because it would load whatever policy lies in the working directory.
+- A malformed policy, or one without a matching rule, denies every call.
 - Dependencies are resolved as of a fixed date, and not locked by hash.
-- The server was not connected to a live host here.
+- Tested against a real SSH host in a container, see [testing](../../docs/testing.md). Not tested on a production host.
 
 ## Related agents
 `linux-sre`

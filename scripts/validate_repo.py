@@ -55,8 +55,10 @@ SKILL_KEYS = {
     "verification",
     "validation",
     "local_modifications",
+    "integration",
     "security",
 }
+INTEGRATIONS = ("usable", "guidance-only")
 # These agents propose changes and never run commands.
 NO_SHELL_AGENTS = {"linux-sre", "ansible-automation-engineer", "ai-inference-sre"}
 # Reads that can expose credentials or arbitrary files.
@@ -160,6 +162,10 @@ def vendor_skills(root: Path, errors: list[str]) -> set[str]:
             errors.append(f"{path}: {name}: unknown source")
         for problem in skill_gate.lock_problems(entry):
             errors.append(f"{path}: {name}: {problem}")
+        if entry.get("integration") not in INTEGRATIONS:
+            errors.append(f"{path}: {name}: integration must be one of {INTEGRATIONS}")
+        check_modifications(root, path, name, entry, lock, errors)
+        check_guidance_only(root, name, entry, pages, errors)
         if f"/skills/{name}/" not in ignored:
             errors.append(f".gitignore: /skills/{name}/ is missing")
         page = "docs/azure.md" if entry.get("group") == "azure" else "docs/upstream-skills.md"
@@ -168,6 +174,40 @@ def vendor_skills(root: Path, errors: list[str]) -> set[str]:
     for name in sorted(lock["rejected"].keys() & lock["skills"].keys()):
         errors.append(f"{path}: {name} is rejected and cannot be installed")
     return set(lock["skills"])
+
+
+def check_modifications(
+    root: Path, path: Path, name: str, entry: dict, lock: dict, errors: list[str]
+) -> None:
+    changes = entry.get("local_modifications", "none")
+    if (changes == "none") == ("installed_sha256" in entry):
+        errors.append(f"{path}: {name}: a modified skill needs installed_sha256, others must not")
+    if changes == "none":
+        return
+    if "signature" in lock["sources"].get(entry.get("source"), {}):
+        errors.append(f"{path}: {name}: a signed skill cannot be modified")
+    if not changes.get("reason"):
+        errors.append(f"{path}: {name}: a modification needs a reason")
+    for added in changes["add"].values():
+        source = root / added["source"]
+        if not source.is_file() or install_skills.sha256(source.read_bytes()) != added["sha256"]:
+            errors.append(f"{path}: {name}: {added['source']} does not match the lock file")
+
+
+def check_guidance_only(
+    root: Path, name: str, entry: dict, pages: dict[str, str], errors: list[str]
+) -> None:
+    """A skill without its live integration must say so wherever it is offered."""
+    if entry.get("integration") != "guidance-only":
+        return
+    for label, text in pages.items():
+        for line in text.splitlines():
+            if line.startswith(f"| `{name}` |") and "guidance only" not in line.lower():
+                errors.append(f"{label}: {name} must be marked as guidance only")
+    for path in sorted((root / ".claude/agents").glob("*.md")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith(f"- `{name}` ") and "guidance only" not in line.lower():
+                errors.append(f"{path}: {name} must be marked as guidance only")
 
 
 def kubernetes_tools(root: Path) -> set[str]:
@@ -341,7 +381,9 @@ def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None
         or env.get("LINUX_MCP_HOST_MODE") != "remote-only"
         or env.get("LINUX_MCP_VERIFY_HOST_KEYS") != "True"
         or env.get("LINUX_MCP_REDACTION__ENABLED") != "true"
-        or "LINUX_MCP_POLICY_PATH" not in env
+        # No default: a relative path would depend on the working directory.
+        or env.get("LINUX_MCP_POLICY_PATH") != "${LINUX_MCP_POLICY_PATH}"
+        or not any("os.path.isabs(p) and os.path.isfile(p) or sys.exit" in arg for arg in args)
         or not any(re.fullmatch(r"linux-mcp-server==[\d.]+", arg) for arg in args)
     ):
         errors.append(f"{path}: linux-mcp must keep its pin, policy, redaction and fixed toolset")

@@ -1,4 +1,5 @@
 # Invented evidence, with placeholder values only. Causes are rows of the Signals table in the guide.
+kind: simulated
 guide: .claude/agents/ansible-automation-engineer.md
 scenarios:
   - name: undefined-variable

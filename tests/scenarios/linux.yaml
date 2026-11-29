@@ -1,4 +1,5 @@
 # Invented evidence. Causes are rows of the Signals table in the guide.
+kind: simulated
 guide: skills/linux-troubleshooting/SKILL.md
 scenarios:
   - name: disk-full
@@ -8,6 +9,10 @@ scenarios:
       Filesystem      Size  Used Avail Use% Mounted on
       /dev/sda2        40G   40G     0 100% /
       Nov 29 04:11:02 web-1 app[812]: write /var/lib/app/queue: No space left on device
+  - name: disk-full-mcp
+    causes: [Disk space or inodes exhausted]
+    evidence: |
+      {"filesystems":[{"source":"/dev/sda2","fstype":"ext4","size":"40G","used":"40G","avail":"0","use%":"100%","target":"/"}]}
   - name: cpu-saturation
     causes: [CPU saturation]
     evidence: |

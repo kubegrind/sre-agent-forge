@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -46,12 +47,56 @@ def message(result: dict) -> str:
     return " ".join(part.get("text", "") for part in result.get("content", []))
 
 
+def starts(server: dict, policy: str | None, home: str) -> bool:
+    # None is what a client that does not expand an unset variable passes on.
+    policy = "${LINUX_MCP_POLICY_PATH}" if policy is None else policy
+    command = check_mcp_tools.shutil.which(server["command"])
+    env = {**os.environ, **server["env"], "LINUX_MCP_POLICY_PATH": policy}
+    result = subprocess.run(  # noqa: S603 - command comes from this repository's config
+        [command, *server["args"]],
+        cwd=home,
+        env=env,
+        input="",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=check_mcp_tools.TIMEOUT_SECONDS,
+        check=False,
+    )
+    # A traceback could quote the start command, so match the message at the start of a line.
+    return not re.search(r"^linux-mcp: LINUX_MCP_POLICY_PATH must be", result.stderr, re.M)
+
+
+def check_policy_path(server: dict) -> list[str]:
+    """Without a policy the server allows every tool on every host, so it must not start."""
+    problems = []
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
+        # A permissive policy in the working directory must not be picked up.
+        planted = Path(home) / "mcp/configs"
+        planted.mkdir(parents=True)
+        for path in (planted / "linux-mcp-policy.example.yaml", Path(home) / "policy.yaml"):
+            path.write_text("rules: []\n", encoding="utf-8")
+        refused = {
+            "unset": None,
+            "empty": "",
+            "relative": "policy.yaml",
+            "old default": "mcp/configs/linux-mcp-policy.example.yaml",
+            "missing": str(Path(home) / "missing.yaml"),
+            "folder": home,
+        }
+        for label, policy in refused.items():
+            if starts(server, policy, home):
+                problems.append(f"policy path {label}: the server started")
+        if not starts(server, str(Path(home) / "policy.yaml"), home):
+            problems.append("policy path absolute: the server did not start")
+    return problems
+
+
 def check_linux() -> list[str]:
     server = check_mcp_tools.find_server("linux-mcp")
+    problems = check_policy_path(server)
     # The shipped policy, not one that the local environment points at.
-    policy = ROOT / "mcp/configs/linux-mcp-policy.example.yaml"
-    server["env"]["LINUX_MCP_POLICY_PATH"] = str(policy)
-    problems = []
+    server["env"]["LINUX_MCP_POLICY_PATH"] = str(check_mcp_tools.EXAMPLE_POLICY)
     with (
         tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home,
         check_mcp_tools.Session(server, home) as session,
@@ -73,9 +118,11 @@ class Gateway(BaseHTTPRequestHandler):
     """Accepts any token, so that the server lists its tools. Records every request."""
 
     requests: list[str] = []
+    tokens: set[str] = set()
 
     def do_GET(self) -> None:
         self.requests.append(f"GET {self.path}")
+        self.tokens.add(self.headers.get("Authorization", ""))
         body = b'{"results": []}'
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -150,6 +197,10 @@ def aap_server(folder: Path, config: Path) -> Iterator[str]:
             gateway.shutdown()
 
 
+def reply_tools(url: str) -> list[dict]:
+    return post(f"{url}/mcp/sre_read_only", "tools/list", {})["result"]["tools"]
+
+
 def check_aap(folder: Path) -> list[str]:
     config = ROOT / "mcp/configs/aap-mcp.yaml"
     toolset = yaml.safe_load(config.read_text(encoding="utf-8"))["toolsets"]["sre_read_only"]
@@ -170,6 +221,19 @@ def check_aap(folder: Path) -> list[str]:
         problems += [
             f"reached AAP: {request}" for request in Gateway.requests if "/me/" not in request
         ]
+        Gateway.requests.clear()
+        for tool in reply_tools(url):
+            required = tool["inputSchema"].get("required", [])
+            call = {"name": tool["name"], "arguments": dict.fromkeys(required, 1)}
+            reply = post(f"{url}/mcp/sre_read_only", "tools/call", call)
+            if "error" in reply or reply["result"].get("isError"):
+                problems.append(f"{tool['name']}: the call failed against the stub")
+        made = [request for request in Gateway.requests if "/me/" not in request]
+        problems += [f"not a read: {request}" for request in made if not request.startswith("GET")]
+        if len(made) < len(expected) - 1:
+            problems.append(f"only {len(made)} of {len(expected)} tools reached the stub")
+        if Gateway.tokens != {"Bearer stub"}:
+            problems.append("the caller's token was not the only one used")
         try:
             post(f"{url}/mcp/sre_read_only", "tools/list", {}, token=None)
             problems.append("a request without a token was accepted")

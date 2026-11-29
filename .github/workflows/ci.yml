@@ -35,8 +35,8 @@ jobs:
         run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
       - name: Lint Python scripts
         run: |
-          uvx ruff@0.17.6 check scripts skills
-          uvx ruff@0.17.6 format --check scripts skills
+          uvx ruff@0.17.6 check scripts skills tests
+          uvx ruff@0.17.6 format --check scripts skills tests
 
   upstream-skills:
     name: Upstream skills
@@ -100,6 +100,30 @@ jobs:
           npm --prefix "$RUNNER_TEMP/aap" run build
           uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/check_mcp_policy.py \
             aap-mcp "$RUNNER_TEMP/aap"
+
+  live:
+    name: Live tests on throwaway systems
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      KIND_VERSION: v0.33.0
+      KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: linux-mcp and Ansible against a real host
+        run: uv run --no-project --python 3.13 python tests/live/run_linux.py
+      - name: kubernetes-mcp against a real cluster
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/kind" \
+            "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          echo "${KIND_SHA256}  $RUNNER_TEMP/kind" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/kind"
+          uv run --no-project --python 3.13 python tests/live/run_kubernetes.py "$RUNNER_TEMP/kind"
 
   kubernetes-mcp:
     name: kubernetes-mcp / Python ${{ matrix.python }}

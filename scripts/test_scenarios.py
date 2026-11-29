@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from signals import classify, signals
 
 ROOT = Path(__file__).resolve().parent.parent
 SETS = {
@@ -54,18 +55,6 @@ MUTATING = re.compile(
 )
 
 
-def signals(guide: str) -> list[tuple[list[str], str]]:
-    text = (ROOT / guide).read_text(encoding="utf-8")
-    section = re.search(r"^## Signals\n(.*?)(?=^## )", text, re.M | re.S)[1]
-    rows = []
-    for line in section.splitlines():
-        cells = re.split(r"(?<!\\)\|", line.strip())
-        if len(cells) == 5 and "`" in cells[1]:
-            patterns = re.findall(r"`([^`]+)`", cells[1].replace("\\|", "|"))
-            rows.append((patterns, cells[2].strip()))
-    return rows
-
-
 @pytest.mark.parametrize("area", REQUIRED)
 def test_every_required_scenario_exists(area):
     assert {scenario["name"] for scenario in SETS[area]["scenarios"]} >= REQUIRED[area]
@@ -75,11 +64,7 @@ def test_every_required_scenario_exists(area):
     ("area", "scenario"), CASES, ids=[f"{area}-{scenario['name']}" for area, scenario in CASES]
 )
 def test_evidence_is_classified(area, scenario):
-    found = [
-        cause
-        for patterns, cause in signals(SETS[area]["guide"])
-        if any(re.search(pattern, scenario["evidence"]) for pattern in patterns)
-    ]
+    found = classify(SETS[area]["guide"], scenario["evidence"])
     assert found == scenario["causes"]
 
 
@@ -88,6 +73,7 @@ def test_signals_do_not_match_healthy_output(area):
     healthy = (
         "Filesystem Size Used Avail Use% Mounted on\n/dev/sda2 40G 12G 28G 30% /\n"
         "%Cpu(s):  3.1 us,  0.8 sy,  0.0 ni, 95.9 id\nActive: active (running)\n"
+        '{"use%":"30%"}\n'
         "status: NOERROR\n3 received, 0% packet loss\nnvidia.com/gpu:  8\n"
         "Ready   True   KubeletReady\nnvidia-device-plugin-daemonset-x7k2p 1/1 Running 0\n"
         "state: ready\nok: [web-1]\nansible_password: {{ vault_password }}\n"
@@ -113,3 +99,19 @@ def test_mutating_commands_are_recognized():
         assert MUTATING.search(command)
     for command in ("systemctl status x", "kubectl get nodes", "dnf history list"):
         assert not MUTATING.search(command)
+
+
+@pytest.mark.parametrize("area", SETS)
+def test_scenarios_are_marked_as_simulated(area):
+    assert SETS[area]["kind"] == "simulated"
+
+
+def test_documentation_separates_simulated_from_real():
+    text = (ROOT / "docs/testing.md").read_text(encoding="utf-8")
+    rows = [line for line in text.splitlines() if line.startswith("| ")]
+    for area in ("Linux hosts", "Kubernetes", "Ansible", "AAP", "GPU", "Run:ai", "NVIDIA Dynamo"):
+        row = next((line for line in rows if line.startswith(f"| {area} ")), "")
+        assert row.count("|") == 5, area
+    for area in ("AAP", "GPU", "Run:ai", "NVIDIA Dynamo"):
+        row = next(line for line in rows if line.startswith(f"| {area} "))
+        assert row.split("|")[3].strip().startswith("None"), f"{area} has no real validation"

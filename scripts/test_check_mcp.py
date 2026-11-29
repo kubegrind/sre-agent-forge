@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 
 import check_mcp_policy
 import check_mcp_tools
@@ -49,3 +52,29 @@ def test_aap_tool_names_are_unique():
         for tool in check_mcp_policy.yaml.safe_load(text)["toolsets"]["sre_read_only"]
     ]
     assert len(names) == len(set(names))
+
+
+@pytest.mark.parametrize("value", ["", "policy.yaml", "./policy.yaml", "missing", "folder"])
+def test_linux_start_command_refuses_unsafe_policy_paths(tmp_path, value):
+    """The guard runs before the server is imported, so this needs no server and no network."""
+    (tmp_path / "policy.yaml").write_text("rules: []")
+    value = {"missing": str(tmp_path / "missing.yaml"), "folder": str(tmp_path)}.get(value, value)
+    result = run_guard(tmp_path, value)
+    assert result.returncode and "must be the absolute path" in result.stderr
+
+
+def test_linux_start_command_accepts_an_absolute_policy_path(tmp_path):
+    (tmp_path / "policy.yaml").write_text("rules: []")
+    result = run_guard(tmp_path, str(tmp_path / "policy.yaml"))
+    # The guard lets it through, and only the missing server package stops it.
+    assert "ModuleNotFoundError" in result.stderr
+
+
+def run_guard(folder, value):
+    args = check_mcp_tools.find_server("linux-mcp")["args"]
+    command = [sys.executable, *args[args.index("python") + 1 :]]
+    assert command[1] == "-I"
+    env = {**os.environ, "LINUX_MCP_POLICY_PATH": value}
+    return subprocess.run(
+        command, cwd=folder, env=env, capture_output=True, text=True, check=False, timeout=60
+    )

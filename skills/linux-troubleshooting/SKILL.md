@@ -65,7 +65,7 @@ Each signal is a pattern to look for in the evidence.
 
 | Signal | Probable cause | Check next |
 |---|---|---|
-| `No space left on device`, `\s100%\s+/` | Disk space or inodes exhausted | `df -i`, largest directories, deleted files still open |
+| `No space left on device`, `\s100%\s+/`, `use%":\s*"100%"` | Disk space or inodes exhausted | `df -i`, largest directories, deleted files still open |
 | `Cpu\(s\):.*\s[0-4]\.\d id`, `cpu.*some avg10=[6-9]\d` | CPU saturation | Top processes, `steal` on virtual machines, throttling |
 | `Out of memory: Killed process`, `oom-kill:`, `memory.*full avg10=[1-9]\d` | Memory pressure | Which limit was hit: host or cgroup. Growth over time |
 | `Failed with result`, `Active: failed` | Failed systemd service | Exit status, dependencies, unit and drop-in changes |
