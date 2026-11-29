@@ -79,8 +79,8 @@ jobs:
     timeout-minutes: 15
     env:
       AAP_MCP_COMMIT: 174a08018c31b69279f1bfb2ed245ab57c86abd2
-      PROMETHEUS_MCP_VERSION: 0.19.0-rc.0
-      PROMETHEUS_MCP_SHA256: 3a0e5aae0c74cb61dc5bc73d3c525e97523792488be932dcd3b07acec4084138
+      PROM_MCP_RELEASE: 0.19.0-rc.0
+      PROM_MCP_SHA256: 3a0e5aae0c74cb61dc5bc73d3c525e97523792488be932dcd3b07acec4084138
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,10 +98,10 @@ jobs:
       - name: Check Prometheus and Grafana MCP tools
         run: |
           curl -fsSL -o "$RUNNER_TEMP/prometheus-mcp.tar.gz" \
-            "https://github.com/prometheus/prometheus-mcp/releases/download/v${PROMETHEUS_MCP_VERSION}/prometheus-mcp-${PROMETHEUS_MCP_VERSION}.linux-amd64.tar.gz"
-          echo "${PROMETHEUS_MCP_SHA256}  $RUNNER_TEMP/prometheus-mcp.tar.gz" | sha256sum --check
+            "https://github.com/prometheus/prometheus-mcp/releases/download/v${PROM_MCP_RELEASE}/prometheus-mcp-${PROM_MCP_RELEASE}.linux-amd64.tar.gz"
+          echo "${PROM_MCP_SHA256}  $RUNNER_TEMP/prometheus-mcp.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/prometheus-mcp.tar.gz" -C "$RUNNER_TEMP" --strip-components 1 \
-            "prometheus-mcp-${PROMETHEUS_MCP_VERSION}.linux-amd64/prometheus-mcp"
+            "prometheus-mcp-${PROM_MCP_RELEASE}.linux-amd64/prometheus-mcp"
           PROMETHEUS_MCP_PATH="$RUNNER_TEMP/prometheus-mcp" \
             uv run --no-project --python 3.13 python scripts/check_mcp_tools.py prometheus
           uv run --no-project --python 3.13 python scripts/check_mcp_tools.py grafana

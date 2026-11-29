@@ -158,3 +158,8 @@ def test_official_skills_are_reused_and_not_copied():
     assert {LOCK[name]["source"] for name in group} == {"prometheus", "grafana"}
     assert {"promql", "optimize-high-cardinality", "troubleshoot-missing-data"} <= group
     assert not group & set(ORIGINAL)
+
+
+def test_ci_sets_no_variable_that_the_prometheus_server_reads_as_a_flag():
+    text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert set(re.findall(r"PROMETHEUS_MCP_\w+", text)) == {"PROMETHEUS_MCP_PATH"}

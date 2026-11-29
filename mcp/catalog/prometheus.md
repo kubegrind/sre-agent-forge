@@ -68,6 +68,7 @@ Verify the connection: `python scripts/check_mcp_tools.py prometheus` lists the 
 | Symptom | Fix |
 |---|---|
 | Server missing in `/mcp` | Check `PROMETHEUS_MCP_PATH` and run the command by hand |
+| `ParseBool: parsing ...: invalid syntax` | The server reads every flag from a `PROMETHEUS_MCP_*` variable. Unset yours, for example `PROMETHEUS_MCP_VERSION` |
 | `connect: connection refused` | `PROMETHEUS_URL`, network, proxy |
 | 401 or 403 | The `http_config` file and the account |
 | Empty results | Time range, labels, stale series, or another tenant |
