@@ -66,6 +66,8 @@ When the `kubernetes-mcp` server is configured, prefer its read-only tools for e
 | Node and resource pressure | `get_node_health`, `get_resource_usage` |
 | Rollouts | `get_deployment_status`, `get_rollout_status` |
 
+`log_deleted: true` from `get_pod_logs`, or `unable to retrieve container logs` from `kubectl`, means the kubelet already deleted that container. It is not application output.
+
 NetworkPolicy, RBAC (`kubectl auth can-i`), PVC and CoreDNS checks have no tool; use read-only `kubectl`. Setup: `mcp/custom/kubernetes-mcp/README.md`.
 
 ## Output Format

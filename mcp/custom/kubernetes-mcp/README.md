@@ -171,6 +171,7 @@ allowlist in `gateway.py`, the method to `service.py`, the registration to `serv
 | `Could not reach the Kubernetes API` | Cluster down, VPN or proxy, or untrusted TLS certificate |
 | `401` | Expired token: create a new one or refresh cloud credentials |
 | `403` | Missing RBAC: compare with `deploy/rbac.yaml` |
+| `log_deleted: true` | The kubelet deleted the container and its log, common in a crash loop. Use events, the exit code in `describe_pod`, or a log store |
 | `400` on logs | Pod has several containers, container not started, or no previous instance |
 | `Metrics API not found` | Install metrics-server |
 | `Namespace is outside KUBERNETES_MCP_ALLOWED_NAMESPACES` | Adjust the allowlist |

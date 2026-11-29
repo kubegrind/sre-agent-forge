@@ -37,7 +37,12 @@ CASES = [
 
 def play(playbook: Path) -> tuple[int, str]:
     result = subprocess.run(  # noqa: S603
-        [*ANSIBLE, str(playbook)], capture_output=True, text=True, timeout=300, check=False
+        [*ANSIBLE, str(playbook)],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
     )
     return result.returncode, result.stdout + result.stderr
 

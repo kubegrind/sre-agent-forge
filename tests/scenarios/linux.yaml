@@ -54,3 +54,35 @@ scenarios:
       debug1: Authentications that can continue: publickey
       ops@web-1: Permission denied (publickey).
       sshd[2201]: Authentication refused: bad ownership or modes for file /home/ops/.ssh/authorized_keys
+  # The next ones repeat what real hosts returned in the EC2 test.
+  - name: disk-full-reserved-blocks
+    causes: [Disk space or inodes exhausted]
+    evidence: |
+      {"source":"/dev/loop0","fstype":"ext4","size":"54.7M","used":"53M","avail":"0","use%":"97%","target":"/full"}
+  - name: healthy-snap-mounts
+    causes: []
+    evidence: |
+      /dev/loop1       75M   75M     0 100% /snap/core22/3129
+      {"source":"/dev/loop1","fstype":"squashfs","size":"74.1M","used":"74.1M","avail":"0","use%":"100%","target":"/snap/core22/3129"}
+  - name: cgroup-oom
+    causes: [Memory pressure]
+    evidence: |
+      kernel: Memory cgroup out of memory: Killed process 1999 (python3) total-vm:427960kB
+  - name: service-killed-by-oom
+    causes: [Memory pressure, Failed systemd service]
+    evidence: |
+      systemd[1]: app.service: A process of this unit has been killed by the OOM killer.
+      systemd[1]: app.service: Failed with result 'oom-kill'.
+  - name: dns-failure-curl
+    causes: [DNS failure]
+    evidence: |
+      curl: (6) Could not resolve host: db.example.com
+  - name: dns-failure-nxdomain
+    causes: [DNS failure]
+    evidence: |
+      socket.gaierror: [Errno -2] Name or service not known
+  - name: network-timeout
+    causes: [Network path failure]
+    evidence: |
+      TimeoutError: timed out
+      curl: (28) Failed to connect to 192.0.2.10 port 5432 after 5003 ms: Timeout was reached

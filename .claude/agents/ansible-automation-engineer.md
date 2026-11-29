@@ -30,10 +30,11 @@ Each signal is a pattern to look for in a playbook or in output.
 
 | Signal | Finding | Advice |
 |---|---|---|
-| `is undefined` | Undefined variable | Where it should be defined, precedence, `default()` only if a default is correct |
+| `is undefined`, `has no attribute` | Undefined variable | Where it should be defined, precedence, `default()` only if a default is correct |
 | `couldn't resolve module/action` | Invalid module or missing collection | Fully qualified name, `requirements.yml`, execution environment |
-| `non-zero return code`, `UNREACHABLE!`, `MODULE FAILURE` | Failed task | First failure, return code, stderr, host facts |
+| `FAILED! => (?!.*(is undefined\|has no attribute))`, `non-zero return code`, `UNREACHABLE!`, `MODULE FAILURE` | Failed task | First failure, return code, stderr, host facts |
 | `ansible\.builtin\.shell:`, `ansible\.builtin\.command:`, `lineinfile:` | Possibly not idempotent | A module, or `creates`, `changed_when` and `check_mode` |
+| `Missing sudo password`, `Incorrect sudo password`, `is not in the sudoers file` | Privilege escalation failure | Become credential, sudoers entry of the remote user. Do not widen sudo to fix it |
 | `NOPASSWD: ALL`, `mode: ["']?0?777`, `become_user: root` | Unsafe privilege escalation | `become` per task, a named user, narrow sudoers |
 | `rm -rf`, `state: absent`, `mkfs`, `wipefs`, `force: true` | Destructive task | Scope, confirmation, backup, `--limit`, `--check --diff` |
 | `ansible_password: [^{\s]`, `_token: [^{\s]`, `validate_certs: false` | Credential exposure | Vault or AAP credential, `no_log`, rotate what was committed |

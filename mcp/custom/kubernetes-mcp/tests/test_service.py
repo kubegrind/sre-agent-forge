@@ -192,6 +192,20 @@ def test_logs_keep_the_newest_bytes(api, make_reader):
     assert result["newest_output_missing"] is False
 
 
+def test_deleted_container_log_is_not_application_output(api, reader):
+    api.add(POD + "/log", "unable to retrieve container logs for containerd://268881ac")
+    result = reader.get_pod_logs("shop", "web-1", previous=True)
+    assert result["log_deleted"] is True and result["logs"] == ""
+
+
+def test_application_output_that_quotes_the_message_is_kept(api, reader):
+    api.add(
+        POD + "/log", "2026-11-29T00:00:00Z unable to retrieve container logs for containerd://x"
+    )
+    result = reader.get_pod_logs("shop", "web-1")
+    assert result["log_deleted"] is False and "unable to retrieve" in result["logs"]
+
+
 def test_logs_report_when_newest_lines_are_missing(api, reader, monkeypatch):
     monkeypatch.setattr(service, "RAW_LOG_BYTES", 10)
     api.add(POD + "/log", "x" * 100)

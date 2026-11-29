@@ -48,3 +48,28 @@ scenarios:
     causes: [CUDA compatibility]
     evidence: |
       RuntimeError: CUDA error: CUDA driver version is insufficient for CUDA runtime version
+  # The next ones repeat what kubernetes-mcp returned in the EC2 test.
+  - name: runtime-not-configured-mcp
+    causes: [Container runtime not configured for GPUs]
+    evidence: |
+      "message": "Failed to create pod sandbox: rpc error: no runtime for \"nvidia\" is configured"
+  - name: device-plugin-without-gpu
+    causes: [Device plugin failure]
+    evidence: |
+      E1129 11:07:47.501948 1 main.go:177] error starting plugins: failed to construct resource managers: invalid device discovery strategy
+  - name: device-plugin-failure-mcp
+    causes: [Device plugin failure]
+    evidence: |
+      {"pods": [{"namespace": "gpu", "name": "nvidia-device-plugin-daemonset-x7k2p", "phase": "Running", "restarts": 4,
+      "problem_reasons": [
+        "CrashLoopBackOff"
+      ]}]}
+  - name: healthy-device-plugin-mcp
+    causes: []
+    evidence: |
+      {"pods": [{"namespace": "gpu", "name": "nvidia-device-plugin-daemonset-x7k2p", "phase": "Running", "restarts": 0,
+      "problem_reasons": [],
+      "node": "gpu-1"}, {"namespace": "gpu", "name": "other",
+      "problem_reasons": [
+        "CrashLoopBackOff"
+      ]}]}

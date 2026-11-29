@@ -42,3 +42,20 @@ scenarios:
       all:
         vars:
           ansible_password: EXAMPLE-NOT-A-SECRET
+  # The next ones repeat what ansible-core 2.22 printed in the EC2 test.
+  - name: undefined-attribute
+    causes: [Undefined variable]
+    evidence: |
+      fatal: [web-1]: FAILED! => {"msg": "Error while resolving value for 'msg': object of type 'list' has no attribute 'port'"}
+  - name: privilege-escalation-failure
+    causes: [Failed task, Privilege escalation failure]
+    evidence: |
+      fatal: [web-1]: FAILED! => {"changed": false, "msg": "Task failed: Missing sudo password"}
+  - name: failed-module
+    causes: [Failed task]
+    evidence: |
+      fatal: [web-1]: FAILED! => {"changed": false, "msg": "Could not find the requested service no-such: host"}
+  - name: unreachable
+    causes: [Failed task]
+    evidence: |
+      fatal: [web-1]: UNREACHABLE! => {"changed": false, "unreachable": true}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from kubernetes_mcp import validation, views
@@ -12,6 +13,7 @@ from kubernetes_mcp.redaction import redact
 
 Obj = dict[str, Any]
 
+LOG_DELETED = re.compile(r"unable to retrieve container logs for \S+")
 # Fetched before trimming, so the newest lines survive and redaction sees whole values.
 RAW_LOG_BYTES = 2 * 1024 * 1024
 EVENT_FETCH_LIMIT = 500
@@ -135,6 +137,11 @@ class KubernetesReader:
             },
             RAW_LOG_BYTES,
         )
+        # The kubelet answers 200 with this text when the container and its log were deleted, which
+        # happens soon in a crash loop. It is not output of the application.
+        unavailable = LOG_DELETED.fullmatch(raw.strip()) is not None
+        if unavailable:
+            raw = ""
         # limitBytes stops the stream early, which drops the newest lines.
         newest_missing = raw_cut or len(raw.encode()) >= RAW_LOG_BYTES
         encoded = redact(raw).encode()
@@ -149,6 +156,7 @@ class KubernetesReader:
             "tail_lines": lines,
             "oldest_output_truncated": cut,
             "newest_output_missing": newest_missing,
+            "log_deleted": unavailable,
             "notice": UNTRUSTED,
             "logs": encoded.decode("utf-8", errors="ignore"),
         }

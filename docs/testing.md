@@ -8,11 +8,11 @@ Three kinds of test, and they prove different things.
 
 | Area | Simulated | Real, throwaway | Not validated |
 |---|---|---|---|
-| Linux hosts | 8 scenarios | Debian with systemd over SSH: reads, denials, host key check, redaction, a full filesystem, a failed service, and no change on the host | Other distributions, PCP, load, hardware faults, production hosts |
-| Kubernetes | `kubernetes-mcp` unit tests | kind cluster with the shipped RBAC: reads, RBAC denials, redaction, crash logs | Managed clusters, metrics server, scale |
-| Ansible | 7 scenarios | `ansible-core`: undefined variable, invalid module, failed task, non-idempotent task, healthy run | Roles and collections, privilege escalation and destructive tasks, remote hosts |
+| Linux hosts | 15 scenarios | Debian container with systemd, in CI. On EC2, by hand: Ubuntu 24.04 and Amazon Linux 2023, healthy and with a full filesystem, OOM kill, CPU saturation, failed service, DNS and network failure, SSH denial, package lock | PCP, hardware faults, production hosts |
+| Kubernetes | `kubernetes-mcp` unit tests | kind cluster with the shipped RBAC, in CI. On EC2, by hand: k3s with metrics server, OOM, image pull, missing runtime and a broken in-cluster API | Managed clusters, scale |
+| Ansible | 11 scenarios | `ansible-core` in CI. On EC2, by hand: 16 runs over SSH on two distributions | Roles and collections, production hosts |
 | AAP | Pinned server with a stub gateway: every tool, write calls, tokens | None | Real AAP, skills against real data, RBAC of Platform Auditor |
-| GPU | 8 scenarios | None. The scheduler's answer to a GPU request on a cluster without GPUs is real | Drivers, device plugin, GPU Operator, DCGM, CUDA, Xid errors |
+| GPU | 12 scenarios | None on a GPU. On nodes without one, real: the scheduler's answer, the device plugin's start failure, and a missing `nvidia` runtime | Drivers, working device plugin, GPU Operator, DCGM, CUDA, Xid errors |
 | Run:ai | None | None | Everything. The skills are [guidance only](upstream-skills.md#runai) |
 | NVIDIA Dynamo | None | None | Everything |
 | Azure | Tool lists of the servers, without signing in | None | Any subscription |
@@ -32,3 +32,14 @@ python tests/live/run_kubernetes.py "$(command -v kind)"
 The Linux host container is privileged because it runs systemd. It is reachable only on its own Docker network.
 
 CI runs both on every pull request and weekly.
+
+## EC2 test
+
+`tests/live/aws/` creates throwaway hosts in eu-west-2, in their own VPC, reachable over SSH from one address. The last run was on 2026-11-29: 45 minutes, about $0.11. It is run by hand, because it needs an AWS account and costs money.
+
+1. Copy `main.tf` to an empty folder. Set `account_id`, `client_cidr` and `public_key`. Terraform refuses any other account.
+2. `terraform plan`, check the price, `terraform apply`. Hosts terminate themselves after `max_minutes`.
+3. Run `setup_control.sh` and `setup_target.sh`, then `collect.py`, `check_hosts.py`, `check_ansible.py` and `collect_cluster.py` from the control host.
+4. `terraform destroy`, then check that no instance, volume, key pair, security group or VPC is left.
+
+GPU hosts need a quota for "Running On-Demand G and VT instances", which is 0 in a new account. `gpu_type` has never been applied.

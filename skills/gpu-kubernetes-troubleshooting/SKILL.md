@@ -75,14 +75,14 @@ Each signal is a pattern to look for in the evidence.
 | Signal | Probable cause | Check next |
 |---|---|---|
 | `nvidia\.com/gpu:\s+0\b` | GPU not advertised by the node | Device plugin on that node, driver, node labels and taints |
-| `Ready\s+(False\|Unknown)`, `NVRM: Xid`, `fallen off the bus` | GPU node unhealthy | Xid code in NVIDIA's list, ECC, reboot history |
+| `Ready\s+(False\|Unknown)`, `"ready": "(False\|Unknown)"`, `NVRM: Xid`, `fallen off the bus` | GPU node unhealthy | Xid code in NVIDIA's list, ECC, reboot history |
 | `CUDA out of memory`, `OutOfMemoryError: CUDA` | GPU memory exhausted | Other processes on the device, batch and context size, sharing |
 | `Insufficient nvidia\.com/gpu` | GPU scheduling failure | Allocation per node, taints, selectors, resource name |
-| `device-plugin\S*\s+\S+\s+(CrashLoopBackOff\|Error)`, `Failed to initialize NVML`, `could not load NVML library` | Device plugin failure | Driver on the node, runtime configuration, plugin version |
+| `device-plugin\S*\s+\S+\s+(CrashLoopBackOff\|Error)`, `device-plugin[^"]*",[^\[]*"problem_reasons": \[\s+"`, `invalid device discovery strategy`, `Failed to initialize NVML`, `could not load NVML library` | Device plugin failure | Driver on the node, runtime configuration, plugin version |
 | `state:\s+notReady`, `clusterpolicy\S*\s+notReady` | GPU Operator unhealthy | Which operand is not ready: driver, toolkit, plugin, validator |
-| `dcgm-exporter\S*\s+\S+\s+(CrashLoopBackOff\|ImagePullBackOff\|Error)`, `nv-hostengine.*(error\|fail)` | DCGM exporter unavailable | Exporter logs, profiling conflicts, scrape target. Workloads can still be healthy |
+| `dcgm-exporter\S*\s+\S+\s+(CrashLoopBackOff\|ImagePullBackOff\|Error)`, `dcgm-exporter[^"]*",[^\[]*"problem_reasons": \[\s+"`, `nv-hostengine.*(error\|fail)` | DCGM exporter unavailable | Exporter logs, profiling conflicts, scrape target. Workloads can still be healthy |
 | `CUDA driver version is insufficient`, `unsatisfied condition: cuda`, `no kernel image is available` | CUDA compatibility | Driver version on the node against the CUDA version in the image and the GPU architecture |
-| `no runtime for "nvidia" is configured`, `RuntimeClass "nvidia" not found`, `libnvidia-ml.so.1: cannot open` | Container runtime not configured for GPUs | Runtime class, container toolkit, runtime restart after node changes |
+| `no runtime for \\?"nvidia\\?" is configured`, `RuntimeClass \\?"nvidia\\?" not found`, `libnvidia-ml.so.1: cannot open` | Container runtime not configured for GPUs | Runtime class, container toolkit, runtime restart after node changes |
 
 ## MCP Tools
 
