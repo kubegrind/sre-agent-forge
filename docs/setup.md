@@ -5,20 +5,26 @@
 - For MCP servers: [uv](https://docs.astral.sh/uv/) and Python 3.11 or later, Docker (Terraform), Node.js (Argo CD, MCP Inspector)
 - Read-only credentials for the systems you connect
 
-## Use the skills in other projects
-Link them into your user directory:
+## Use in other projects
+From the repo root, link the agents and skills into your user directory. Skip a link if that path already exists, and copy the folders you want into it instead.
 
 ```bash
+mkdir -p ~/.claude
 ln -s "$PWD/skills" ~/.claude/skills
+ln -s "$PWD/.claude/agents" ~/.claude/agents
 ```
 
 ```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude" | Out-Null
 New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.claude\skills" -Target "$PWD\skills"
+New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.claude\agents" -Target "$PWD\.claude\agents"
 ```
+
+MCP servers are configured per project. Add `--scope user` to `claude mcp add` to have one everywhere, and use an absolute path after `--directory`.
 
 ## MCP servers
 1. Copy `mcp/configs/claude-code.example.json` to `.mcp.json` at the repo root.
-2. Delete the servers you do not use. An unset variable can stop a server from loading.
+2. Delete the servers you do not use. An unset variable can stop a server from loading. To add servers from another example file, copy their entries into `mcpServers`.
 3. Copy `mcp/configs/env.example` to `.env`, fill it in, and load it. Both snippets skip blank values, which would otherwise override defaults such as `KUBECONFIG`:
 
    ```bash

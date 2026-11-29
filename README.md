@@ -14,7 +14,9 @@ Agents -> Skills -> MCP tools -> official or custom MCP servers -> your systems
 
 Design details are in [docs/architecture.md](docs/architecture.md).
 
-## Quick start
+## Install
+
+You need [Claude Code](https://code.claude.com/docs/en/setup) and Git. MCP servers need a few more tools, listed in [docs/setup.md](docs/setup.md#requirements).
 
 ```bash
 git clone https://github.com/kubegrind/sre-agent-forge.git
@@ -22,9 +24,70 @@ cd sre-agent-forge
 claude
 ```
 
-Describe a problem ("pod is crashlooping on EKS") and the matching skill loads, or name an agent ("use the kubernetes-troubleshooter agent"). This needs no MCP server. On Windows, read the [symlink note](docs/setup.md#windows) first.
+Agents and skills load automatically in this folder. Two optional steps:
 
-To give agents live access, [configure the MCP servers](docs/setup.md#mcp-servers).
+- **Windows:** if skills do not appear, run `powershell -ExecutionPolicy Bypass -File scripts/fix-skills-link.ps1`.
+- **Azure:** run `python scripts/install_azure_skills.py` to add Microsoft's official skills, then restart Claude Code.
+
+To use them in another project, see [docs/setup.md](docs/setup.md#use-in-other-projects).
+
+## Run an agent
+
+Inside Claude Code, name the agent or mention it:
+
+```
+Use the kubernetes-troubleshooter agent: pods in namespace shop keep restarting
+@agent-terraform-engineer review the plan in plan.txt
+```
+
+Or start a whole session as one agent:
+
+```bash
+claude --agent incident-responder
+```
+
+Agents work without MCP servers, from output you paste. With servers, they gather evidence themselves.
+
+## Use a skill
+
+Describe the problem and the matching skill loads, or call it by name:
+
+```
+Why is this pod in CrashLoopBackOff?
+/terraform-review check the changes in modules/network
+```
+
+Some skills include a calculator you can run directly:
+
+```bash
+python skills/slo-architect/scripts/error_budget_calculator.py --target 99.9 --window-days 30
+```
+
+## Connect MCP servers
+
+The quickest start is the Kubernetes server. It needs [uv](https://docs.astral.sh/uv/) and a kubeconfig. Run this from the repo root with your own context name:
+
+```bash
+claude mcp add --env KUBERNETES_MCP_CONTEXT=my-context --transport stdio kubernetes-mcp -- uv --directory mcp/custom/kubernetes-mcp run --locked --no-dev kubernetes-mcp
+claude mcp list
+```
+
+Use an identity with [read-only RBAC](mcp/custom/kubernetes-mcp/README.md#use-a-least-privilege-kubeconfig-locally), not cluster-admin.
+
+For several servers, copy the example and delete the ones you do not use:
+
+```bash
+cp mcp/configs/claude-code.example.json .mcp.json
+```
+
+Set the variables it names ([how](docs/setup.md#mcp-servers)), start `claude`, approve the servers, and check them with `/mcp`.
+
+| Systems | Example in `mcp/configs/` | Guide |
+|---|---|---|
+| Kubernetes, GitHub, AWS, Terraform, Grafana, Argo CD, Coolify | `claude-code.example.json` | [setup](docs/setup.md#mcp-servers) |
+| Azure, AKS, Azure DevOps | `azure-*.example.json` | [Azure](docs/azure.md#setup) |
+
+Keep the server names from the examples, because agents refer to them. Credentials and permissions for each server are in the [catalog](mcp/catalog/README.md).
 
 ## Agents
 
@@ -43,11 +106,23 @@ To give agents live access, [configure the MCP servers](docs/setup.md#mcp-server
 
 ## Skills
 
-The full list is in [skills/README.md](skills/README.md).
+The full list is in [skills/README.md](skills/README.md). Official Azure skills are listed in [docs/azure.md](docs/azure.md#official-skills).
 
 ## MCP integrations
 
-GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify, Microsoft's Azure, AKS and Azure DevOps servers, and a custom read-only [Kubernetes server](mcp/custom/kubernetes-mcp/README.md). See the [catalog](mcp/catalog/README.md). Azure setup and skills are in [docs/azure.md](docs/azure.md).
+Supported: GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify, Microsoft's Azure, AKS and Azure DevOps servers, and a custom read-only [Kubernetes server](mcp/custom/kubernetes-mcp/README.md). See the [catalog](mcp/catalog/README.md) for status; some entries are documentation only.
+
+## Problems
+
+| Symptom | Fix |
+|---|---|
+| Agents or skills are missing | Start `claude` in the repo folder. On Windows, run the symlink script above |
+| An Azure agent reports a missing skill | Run `python scripts/install_azure_skills.py` and restart |
+| A server fails or is missing in `/mcp` | Run its command by hand, and check its variables and that you approved it |
+| `npx` servers fail on Windows | Set `command` to `cmd`, and put `/c`, `npx` first in `args` |
+| 401 or 403 from a tool | Expired sign-in, or a missing role: see the server's catalog page |
+
+More in [docs/azure.md](docs/azure.md#troubleshooting) and the [Kubernetes server README](mcp/custom/kubernetes-mcp/README.md#troubleshooting).
 
 ## Layout
 
@@ -56,7 +131,7 @@ GitHub, AWS, Terraform, Grafana, Argo CD, Docker, Cloudflare, Coolify, Microsoft
 skills/           Skills, one folder each
 mcp/              Integration catalog, example config, custom servers
 docs/             Architecture, setup, security, contributing, templates
-scripts/          Repository validation
+scripts/          Skill installer, MCP checks, repository validation
 ```
 
 ## Contributing
