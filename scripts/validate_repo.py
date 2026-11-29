@@ -15,6 +15,7 @@ from urllib.parse import unquote
 import install_skills
 import skill_gate
 import yaml
+from check_mcp_tools import REVIEWED_TOOLS
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 BUILTIN_TOOLS = {"Read", "Grep", "Glob", "Bash", "Skill", "Edit", "Write"}
@@ -38,10 +39,17 @@ WRITE_WORD = re.compile(
     r"remove|set|restart|scale|deploy|rollback|start|stop|cancel)(?:[_-]|$)"
 )
 # Read-only despite the name.
-READ_ONLY_TOOLS = {"mcp__azure-devops__pipelines_run", "mcp__azure-arm__arm_execute_query"}
+READ_ONLY_TOOLS = {
+    "mcp__azure-devops__pipelines_run",
+    "mcp__azure-arm__arm_execute_query",
+    "mcp__cloudwatch__execute_log_insights_query",
+}
 # Alerts name the secret type and location; the agent must not repeat values.
 SECRET_TOOLS_ALLOWED = {"mcp__github__list_secret_scanning_alerts"}
 SECRET_TOOL = re.compile(r"secret|appsettings|credential|password|kubectl|connection-?string")
+AWS_READ_ACTION = re.compile(
+    r"(?:cloudwatch|logs|cloudtrail):(?:Describe|Get|List|Lookup|StartQuery)\w*"
+)
 UPSTREAM_PAGES = ("docs/azure.md", "docs/upstream-skills.md")
 SOURCE_KEYS = {"repository", "organization", "label", "commit", "license", "license_files"}
 SKILL_KEYS = {
@@ -68,6 +76,11 @@ NO_SHELL_AGENTS = {
 }
 # Reads that can expose credentials or arbitrary files.
 DENIED_LINUX_TOOLS = ("read_file", "read_log_file", "list_files")
+# The only tools of the AWS servers that were reviewed as read-only, see check_mcp_tools.py.
+AWS_SERVERS = {
+    "cloudwatch": "awslabs.cloudwatch-mcp-server==0.3.2",
+    "cloudtrail": "awslabs.cloudtrail-mcp-server==0.1.2",
+}
 # prometheus-mcp always loads these, whatever --mcp.tools says.
 PROMETHEUS_CORE_TOOLS = {
     "docs_list",
@@ -289,6 +302,7 @@ def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str])
     known_kubernetes = kubernetes_tools(root)
     aap_tools = check_aap_config(root, errors)
     check_linux_policy(root, errors)
+    check_aws_policy(root, errors)
     for path in sorted((root / ".claude/agents").glob("*.md")):
         data, body = front_matter(path, errors)
         check_identity(path, path.stem, data, errors)
@@ -322,6 +336,8 @@ def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str])
                 errors.append(f"{path}: {tool} is not in the server's --tool allowlist")
             if server == "linux-mcp" and name in DENIED_LINUX_TOOLS:
                 errors.append(f"{path}: {tool} is denied by the linux-mcp policy")
+            if server in AWS_SERVERS and name not in REVIEWED_TOOLS[server][1]:
+                errors.append(f"{path}: {tool} is not a reviewed read tool")
             if server == "prometheus" and name in DENIED_PROMETHEUS_TOOLS:
                 errors.append(f"{path}: {tool} is not allowed")
             if server == "aap-mcp" and name not in aap_tools:
@@ -421,6 +437,8 @@ def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None
         errors.append(f"{path}: linux-mcp must keep its pin, policy, redaction and fixed toolset")
     if name == "grafana" and not {"--disable-write", "--usage-stats=disabled"} <= set(args):
         errors.append(f"{path}: grafana must use --disable-write and --usage-stats=disabled")
+    if name in AWS_SERVERS:
+        check_aws_server(path, name, server, errors)
     if name == "prometheus":
         check_prometheus_server(path, args, errors)
     if name == "aap-mcp" and not server.get("url", "").endswith("/mcp/sre_read_only"):
@@ -428,6 +446,36 @@ def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None
     for tool in (args[i + 1] for i, arg in enumerate(args[:-1]) if arg == "--tool"):
         if SECRET_TOOL.search(tool):
             errors.append(f"{path}: {name}: {tool} can return secrets")
+
+
+def check_aws_server(path: Path, name: str, server: dict, errors: list[str]) -> None:
+    args = server.get("args", [])
+    if AWS_SERVERS[name] not in args or "-I" not in args:
+        errors.append(f"{path}: {name} must keep its reviewed version and isolated start")
+    if server.get("env") != {"AWS_MONITORING_CONFIG": "${AWS_MONITORING_CONFIG}"}:
+        errors.append(f"{path}: {name} must take its profile from AWS_MONITORING_CONFIG only")
+    for guard in (
+        "os.path.isabs(p) and os.path.isfile(p) or sys.exit",
+        "len(s) == 1 and s[0].startswith('profile ') or sys.exit",
+        "'source_profile') and sys.exit",
+        "os.environ.pop(k)",
+    ):
+        # A tool call can name any profile of the file, so the file must hold only one.
+        if not any(guard in arg for arg in args):
+            errors.append(f"{path}: {name} must refuse other profiles")
+
+
+def check_aws_policy(root: Path, errors: list[str]) -> None:
+    path = root / "mcp/configs/aws-monitoring-policy.json"
+    statements = json.loads(path.read_text(encoding="utf-8"))["Statement"]
+    for statement in statements:
+        if statement["Effect"] != "Allow":
+            continue
+        for action in statement["Action"]:
+            if "*" in action or not AWS_READ_ACTION.fullmatch(action):
+                errors.append(f"{path}: {action} is not a read action")
+    if not any(s["Effect"] == "Deny" and "logs:Unmask" in s["Action"] for s in statements):
+        errors.append(f"{path}: logs:Unmask must be denied")
 
 
 def check_prometheus_server(path: Path, args: list[str], errors: list[str]) -> None:

@@ -1,10 +1,11 @@
-"""Prove that the read-only limits of the Linux and AAP servers are enforced by the servers.
+"""Prove that the read-only limits of the Linux, AAP and Azure servers are enforced by the servers.
 
   python scripts/check_mcp_policy.py linux-mcp
   python scripts/check_mcp_policy.py aap-mcp /path/to/built/aap-mcp-server
+  python scripts/check_mcp_policy.py azure
 
 No host and no AAP is contacted: linux-mcp is asked for hosts that do not exist, and aap-mcp talks
-to a stub on this machine. A denied call must fail in the server, before any connection.
+to a stub on this machine. azure runs signed out. A denied call must fail in the server, before any connection.
 """
 
 from __future__ import annotations
@@ -243,9 +244,43 @@ def check_aap(folder: Path) -> list[str]:
     return problems
 
 
+SUBSCRIPTION = "00000000-0000-0000-0000-000000000000"
+AZURE_CALLS = [
+    ("monitor_workspace_list", {}),
+    ("monitor_metrics_definitions", {"resource": "none"}),
+    ("monitor_workspace_log_query", {"workspace": "none", "table": "T", "query": "T | take 1"}),
+    ("monitor_activitylog_list", {"resource-name": "none"}),
+    ("resourcehealth_health-events_list", {}),
+]
+
+
+def check_azure() -> list[str]:
+    """Signed out, every monitoring read must fail clearly, and nothing else may be reachable."""
+    server = check_mcp_tools.find_server("azure")
+    allowed = check_mcp_tools.allowlist(server["args"])
+    problems = []
+    with (
+        tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home,
+        check_mcp_tools.Session(server, home) as session,
+    ):
+        names = {tool["name"] for tool in session.tools()}
+        problems += [f"{name}: exposed" for name in sorted(names - allowed)]
+        for name, arguments in AZURE_CALLS:
+            arguments = {"subscription": SUBSCRIPTION, **arguments}
+            result = session.call("tools/call", {"name": name, "arguments": arguments})
+            text = message(result)
+            if not result.get("isError") and '"status":200' in text.replace(" ", ""):
+                problems.append(f"{name}: answered without a sign-in: {text[:160]}")
+            if not re.search(r"authenticat|credential", text, re.I):
+                problems.append(f"{name}: does not name the sign-in: {text[:160]}")
+    return problems
+
+
 def main(argv: list[str]) -> int:
     if argv == ["linux-mcp"]:
         problems = check_linux()
+    elif argv == ["azure"]:
+        problems = check_azure()
     elif len(argv) == 2 and argv[0] == "aap-mcp":
         problems = check_aap(Path(argv[1]).resolve())
     else:

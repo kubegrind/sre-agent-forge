@@ -60,7 +60,7 @@ def audit_skill(
     def finding(kind: str, detail: str) -> dict:
         return {"kind": kind, "skill": name, "detail": detail}
 
-    if archive.read(f"{entry['path']}/SKILL.md") is None:
+    if archive.read(f"{entry['path']}/{installer.entry_file(entry)}") is None:
         moved = archive.named(name)
         if moved:
             return [finding("moved", f"now at {', '.join(moved)}")]
@@ -72,12 +72,10 @@ def audit_skill(
     if installer.tree_hash(files) == entry["sha256"]:
         return []
     findings = [finding("changed", f"new hash {installer.tree_hash(files)}")]
-    findings += [finding("validation", text) for text in skill_gate.static_problems(name, files)]
     try:
-        files_installed = installer.modify(name, entry, source, files)
-        findings += [
-            finding("validation", text) for text in skill_gate.link_problems(files_installed)
-        ]
+        installed = installer.modify(name, entry, source, files)
+        texts = skill_gate.static_problems(name, installed) + skill_gate.link_problems(installed)
+        findings += [finding("validation", text) for text in texts]
     except installer.InstallError as exc:
         findings.append(finding("modification", str(exc)))
     with tempfile.TemporaryDirectory() as temporary:

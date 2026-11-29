@@ -11,6 +11,8 @@
 `uv`. The example runs `mcp-proxy-for-aws-cli`, the distribution with pinned dependencies.
 
 ## Configuration
+For CloudWatch and CloudTrail data, see [aws-cloudwatch.md](aws-cloudwatch.md).
+
 Server name `aws-mcp` in [claude-code.example.json](../configs/claude-code.example.json). The
 endpoint region and `AWS_REGION` are separate: the first is where the MCP server runs, the second is
 where operations go. `--read-only` removes tools that may need write permission. See the
@@ -35,7 +37,7 @@ such as S3 objects; `ViewOnlyAccess` plus CloudWatch Logs and CloudTrail reads i
 - CloudTrail and log data can hold account identifiers; see `llm-data-masking`.
 
 ## Related agents
-`incident-responder`, `log-triage-agent`, `terraform-engineer`
+`incident-responder`, `log-triage-agent`, `observability-sre`, `terraform-engineer`
 
 ## Related skills
-`aws-incident-response`, `aws-observability-monitoring`, `aws-eks-ecs-ops`, `aws-iam-security-review`, `aws-iac-cdk-cloudformation`
+`aws-incident-response`, `aws-cloudwatch`, `aws-observability-monitoring`, `aws-eks-ecs-ops`, `aws-iam-security-review`, `aws-iac-cdk-cloudformation`

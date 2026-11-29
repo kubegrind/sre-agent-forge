@@ -117,6 +117,7 @@ From [microsoft/azure-skills](https://github.com/microsoft/azure-skills) at comm
 | `azure-kusto` | KQL |
 | `azure-quotas` | Quota and capacity |
 | `azure-reliability` | Reliability of App Service and Functions |
+| `azure-monitor` | Azure Monitor signals, alerts, agents, limits. From MicrosoftDocs/Agent-Skills, CC-BY-4.0 |
 | `azure-resource-lookup` | Inventory and Resource Graph |
 | `cost-analysis` | Spend and anomalies |
 | `cost-estimation` | Forecasts and prices |

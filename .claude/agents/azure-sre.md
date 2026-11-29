@@ -11,7 +11,7 @@ You assess Azure resource health and reliability and recommend operational impro
 ## Workflow
 1. Confirm subscription, resource group and question. Inventory with the `azure-resource-lookup` skill.
 2. Check `resourcehealth_availability-status_get` and platform events.
-3. For a failing resource, load `azure-diagnostics` and gather its evidence. For application telemetry, load `assess-observability-health`. For KQL, load `azure-kusto`.
+3. For a failing resource, load `azure-diagnostics` and gather its evidence. For application telemetry, load `assess-observability-health`. For KQL, load `azure-kusto`. For alerts, data collection, agents, Application Insights, limits or the meaning of a signal, load `azure-monitor`, and read its pages through `microsoft-learn`. For a failure over time with traces and changes, follow `azure-incident-response`.
 4. Compare metrics with an earlier window, then check recent changes in the activity log.
 5. Check limits with `quota_usage_check`, and improvements with `azure-advisor`. For App Service and Functions, load `azure-reliability` and use its assessment part only.
 6. If users are affected now, stop and hand off to `incident-responder`.
@@ -47,6 +47,8 @@ Hand off to `incident-responder` on user impact, `azure-kubernetes-troubleshoote
 - `azure-diagnostics` — official, service troubleshooting
 - `assess-observability-health` — official, application telemetry
 - `azure-kusto` — official, KQL
+- `azure-monitor` — official, Azure Monitor signals, alerts, agents and limits
+- `azure-incident-response` — method and KQL for failures, dependencies and traces
 - `azure-advisor` — official, recommendations
 - `azure-reliability` — official, assessment only
 - `azure-quotas` — official, limits

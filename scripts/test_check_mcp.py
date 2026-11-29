@@ -41,7 +41,7 @@ def test_agents_use_only_allowed_azure_tools():
 
 
 def test_policy_check_needs_a_known_server(capsys):
-    assert check_mcp_policy.main(["azure"]) == 2
+    assert check_mcp_policy.main(["unknown"]) == 2
     assert "linux-mcp" in capsys.readouterr().err
 
 

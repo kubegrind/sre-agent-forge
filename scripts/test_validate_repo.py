@@ -19,6 +19,8 @@ AI = ".claude/agents/ai-inference-sre.md"
 LINUX_CONFIG = "mcp/configs/linux-mcp.example.json"
 OBSERVABILITY = ".claude/agents/observability-sre.md"
 PROMETHEUS = "mcp/configs/prometheus-mcp.example.json"
+AWS = "mcp/configs/aws-monitoring.example.json"
+AWS_POLICY = "mcp/configs/aws-monitoring-policy.json"
 LOCK = "skills/upstream.lock.json"
 AAP = "mcp/configs/aap-mcp.yaml"
 POLICY = "mcp/configs/linux-mcp-policy.example.yaml"
@@ -100,6 +102,20 @@ def test_repository_is_valid(repo):
         ),
         (LINUX_CONFIG, "os.path.isabs(p) and ", "", "must keep its pin, policy"),
         (LINUX, "'Skill'", "'Skill', 'Bash'", "must not have Bash"),
+        (
+            LINUX,
+            "cloudwatch__get_active_alarms'",
+            "cloudwatch__cancel_logs_insight_query'",
+            "not a reviewed",
+        ),
+        (OBSERVABILITY, "cloudtrail__lookup_events'", "cloudtrail__lake_query'", "not a reviewed"),
+        (AWS, "cloudwatch-mcp-server==0.3.2", "cloudwatch-mcp-server==0.4.0", "reviewed version"),
+        (AWS, "len(s) == 1 and ", "", "must refuse other profiles"),
+        (AWS, "os.environ.pop(k)", "k", "must refuse other profiles"),
+        (AWS, '"${AWS_MONITORING_CONFIG}"', '"~/.aws/config"', "from AWS_MONITORING_CONFIG only"),
+        (AWS_POLICY, "logs:StartQuery", "logs:PutLogEvents", "is not a read action"),
+        (AWS_POLICY, "cloudwatch:ListMetrics", "cloudwatch:*", "is not a read action"),
+        (AWS_POLICY, "logs:Unmask", "logs:Other", "logs:Unmask must be denied"),
         (OBSERVABILITY, "'Skill'", "'Skill', 'Write'", "must not have Bash"),
         (OBSERVABILITY, "prometheus__ready'", "prometheus__quit'", "is not allowed"),
         (OBSERVABILITY, "prometheus__ready'", "prometheus__config'", "is not allowed"),

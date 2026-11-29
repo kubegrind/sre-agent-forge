@@ -16,6 +16,8 @@ Three kinds of test, and they prove different things.
 | GPU | 12 scenarios | None on a GPU. On nodes without one, real: the scheduler's answer, the device plugin's start failure, and a missing `nvidia` runtime | Drivers, working device plugin, GPU Operator, DCGM, CUDA, Xid errors |
 | Run:ai | None | None | Everything. The skills are [guidance only](upstream-skills.md#runai) |
 | NVIDIA Dynamo | None | None | Everything |
+| AWS CloudWatch | 6 scenarios, and 3 shared with Azure. Both servers against moto: alarms, metrics, log queries, another profile, missing credentials, denied calls. Alarm history, log groups and CloudTrail are not in moto | By hand on 2026-11-30, test account, temporary credentials limited by the shipped policy: alarms, log groups, metrics of a real instance, CloudTrail events, denied calls, another profile refused. The policy in the IAM simulator. No log group existed, so no log line was read | Logs Insights on real logs, traces, EKS, alarms that fire |
+| Azure Monitor | 6 scenarios, and 3 shared with AWS. KQL checked with Microsoft's parser against the columns it uses. The real server, signed out: five monitoring reads fail clearly, no tool outside the allowlist | None | Any subscription, KQL on real data, alerts, traces |
 | Azure | Tool lists of the servers, without signing in | None | Any subscription |
 | Agents | Structure, tool lists, limits | None | Model reasoning and full agent sessions |
 
@@ -28,6 +30,7 @@ Docker is needed, and kind, kubectl and uv for Kubernetes. The tests use their o
 ```bash
 python tests/live/run_linux.py
 python tests/live/run_observability.py
+uv run --no-project --with boto3==1.44.13 python tests/live/run_aws_monitoring.py   # simulated AWS
 python tests/live/run_kubernetes.py "$(command -v kind)"
 ```
 

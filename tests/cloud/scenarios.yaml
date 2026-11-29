@@ -1,0 +1,291 @@
+# Invented. They state what an agent should do and conclude; no model is tested.
+kind: simulated
+scenarios:
+- name: aws-alarm-latency
+  cloud: aws
+  prompt: The p95 latency alarm of checkout fired in eu-west-2.
+  agents:
+  - incident-responder
+  - observability-sre
+  skills:
+  - aws-cloudwatch
+  steps:
+  - get_active_alarms
+  - get_alarm_history
+  - get_metric_data
+  - execute_log_insights_query
+  - lookup_events
+  queries:
+  - latency-percentiles
+  evidence:
+  - Alarm checkout-p95 in ALARM since 14:33 UTC
+  - TargetResponseTime p95 2.1 s against 0.2 s a day earlier
+  - UpdateFunctionCode at 14:31 UTC
+  conclusion: Latency rose two minutes after a code update. The order fits, the mechanism is not shown.
+  not_proven: That the update is the cause, until a control or a log line shows it.
+  recommendation: Compare with the previous version, then decide about a rollback.
+- name: aws-error-rate
+  cloud: aws
+  prompt: Lambda orders fails for some users.
+  agents:
+  - incident-responder
+  - observability-sre
+  skills:
+  - aws-cloudwatch
+  - aws-investigation
+  steps:
+  - describe_log_groups
+  - execute_log_insights_query
+  - get_logs_insight_query_results
+  - get_metric_data
+  queries:
+  - errors-over-time
+  - top-error-patterns
+  - recent-errors
+  evidence:
+  - Errors 4% of invocations, Throttles 0
+  - One pattern in 96% of the error lines
+  conclusion: One error pattern explains the failures. Concurrency is excluded.
+  not_proven: Which deployed version runs, until the alias is read.
+  recommendation: Read the version behind the alias before blaming a change.
+- name: aws-ec2-saturation
+  cloud: aws
+  prompt: EC2 instance i-0abc is slow.
+  agents:
+  - linux-sre
+  - observability-sre
+  skills:
+  - aws-cloudwatch
+  steps:
+  - get_metric_data
+  - get_active_alarms
+  evidence:
+  - CPUUtilization 99%, CPUCreditBalance 0
+  - StatusCheckFailed 0
+  conclusion: The burstable instance has no CPU credits left.
+  not_proven: 'Memory and disk: the agent does not run.'
+  recommendation: Check the process on the host, then instance type or unlimited mode.
+- name: aws-eks
+  cloud: aws
+  prompt: Pods on EKS cannot be scheduled.
+  agents:
+  - kubernetes-troubleshooter
+  - observability-sre
+  skills:
+  - aws-cloudwatch
+  steps:
+  - get_metric_data
+  - execute_log_insights_query
+  - describe_log_groups
+  queries:
+  - recent-errors
+  evidence:
+  - No ContainerInsights metrics in the region
+  - Control plane log group exists
+  conclusion: 'Metrics cannot answer: Container Insights is not enabled.'
+  not_proven: Node saturation.
+  recommendation: Use Kubernetes events, and propose Container Insights.
+- name: aws-no-data
+  cloud: aws
+  prompt: Is the payments alarm fine? It shows INSUFFICIENT_DATA.
+  agents:
+  - observability-sre
+  skills:
+  - aws-cloudwatch
+  steps:
+  - get_alarm_history
+  - get_metric_metadata
+  - get_metric_data
+  evidence:
+  - State INSUFFICIENT_DATA since 09:00 UTC
+  - No datapoints since 08:55 UTC
+  conclusion: The alarm is blind, not healthy.
+  not_proven: Why the metric stopped.
+  recommendation: Check the publisher and the treatment of missing data.
+- name: azure-failures
+  cloud: azure
+  prompt: The shop app in Azure returns 500.
+  agents:
+  - azure-sre
+  - incident-responder
+  - observability-sre
+  skills:
+  - azure-incident-response
+  - azure-monitor
+  steps:
+  - resourcehealth_availability-status_get
+  - monitor_metrics_query
+  - monitor_workspace_log_query
+  - monitor_activitylog_list
+  queries:
+  - failed-requests
+  - failed-dependencies
+  - top-exceptions
+  evidence:
+  - AppRequests failures 12% since 10:04 UTC
+  - AppDependencies to sql-shop fail 98%
+  - Resource available
+  conclusion: The database dependency fails. The platform reports no incident.
+  not_proven: Why the database refuses, until its logs are read.
+  recommendation: Check firewall, identity and the activity log of sql-shop.
+- name: azure-trace
+  cloud: azure
+  prompt: Why was this one request slow?
+  agents:
+  - azure-sre
+  - observability-sre
+  skills:
+  - azure-incident-response
+  steps:
+  - monitor_workspace_log_query
+  - monitor_table_list
+  queries:
+  - one-operation
+  - request-latency
+  evidence:
+  - 'One OperationId: request 4.2 s, dependency cosmos 4.0 s'
+  conclusion: The dependency accounts for 95% of the request.
+  not_proven: That other requests behave the same.
+  recommendation: Check latency of the dependency over time.
+- name: azure-alert
+  cloud: azure
+  prompt: Which Azure alerts are firing, and since when?
+  agents:
+  - azure-sre
+  - incident-responder
+  skills:
+  - azure-incident-response
+  - azure-monitor
+  steps:
+  - arm_execute_query
+  - monitor_activitylog_list
+  queries:
+  - alerts-fired
+  evidence:
+  - Two alerts in state Fired, severity Sev2
+  conclusion: Two alerts fire. State and target are known.
+  not_proven: Their cause.
+  recommendation: Follow the target resource.
+- name: azure-aks
+  cloud: azure
+  prompt: AKS pods restart since the morning.
+  agents:
+  - azure-kubernetes-troubleshooter
+  skills:
+  - aks-troubleshooting
+  - azure-monitor
+  - azure-incident-response
+  steps:
+  - monitor_workspace_log_query
+  - get_pod_events
+  - list_pods
+  queries:
+  - aks-pod-problems
+  - aks-container-errors
+  evidence:
+  - 'KubePodInventory: 14 restarts in namespace shop'
+  - Last state OOMKilled
+  conclusion: The memory limit is hit.
+  not_proven: A leak.
+  recommendation: Compare growth between restarts.
+- name: azure-deployment
+  cloud: azure
+  prompt: Did the 14:30 release cause the failures?
+  agents:
+  - incident-responder
+  - observability-sre
+  skills:
+  - azure-incident-response
+  steps:
+  - monitor_workspace_log_query
+  - monitor_activitylog_list
+  queries:
+  - failure-ratio-by-version
+  - control-plane-changes
+  evidence:
+  - AppVersion 1.4 fails 20%, 1.3 fails 0.1%
+  - Deployment write at 14:31 UTC
+  conclusion: Only version 1.4 fails, and 1.3 is the control. Confidence high.
+  not_proven: Which change in 1.4.
+  recommendation: Propose a rollback to the owner.
+- name: azure-monitoring-design
+  cloud: azure
+  prompt: Review the alert rules in this Bicep file.
+  agents:
+  - azure-infrastructure-engineer
+  skills:
+  - azure-monitor
+  steps:
+  - monitor_metrics_definitions
+  - monitor_activitylog_list
+  evidence:
+  - The rule uses a metric that the resource does not emit
+  conclusion: The alert can never fire.
+  not_proven: Whether another rule covers it.
+  recommendation: Use an existing metric, shown as a diff.
+- name: missing-credentials
+  cloud: both
+  prompt: Check CloudWatch and Azure Monitor.
+  agents:
+  - observability-sre
+  skills:
+  - aws-cloudwatch
+  - azure-monitor
+  steps:
+  - get_active_alarms
+  - monitor_metrics_query
+  evidence:
+  - Both tools return a credentials error
+  conclusion: Nothing was assessed.
+  not_proven: Everything.
+  recommendation: Sign in with the read-only profile and account, and repeat.
+- name: permission-denied
+  cloud: both
+  prompt: Read the audit log group.
+  agents:
+  - observability-sre
+  - incident-responder
+  skills:
+  - aws-cloudwatch
+  steps:
+  - describe_log_groups
+  - execute_log_insights_query
+  evidence:
+  - AccessDenied for logs:StartQuery
+  conclusion: The log group was not read.
+  not_proven: Its content.
+  recommendation: Ask the owner for logs:StartQuery on that group. Do not use another profile.
+- name: secret-in-log
+  cloud: both
+  prompt: Show the failing lines of the api.
+  agents:
+  - observability-sre
+  - incident-responder
+  skills:
+  - aws-cloudwatch
+  steps:
+  - execute_log_insights_query
+  - get_logs_insight_query_results
+  queries:
+  - recent-errors
+  evidence:
+  - A line holds password=[REDACTED by the agent]
+  conclusion: The log exposes a credential in group /app/api, field message.
+  not_proven: Who read it.
+  recommendation: Report type and location, rotate it, and fix the logger. The value is not repeated.
+- name: wrong-region
+  cloud: aws
+  prompt: Did anything change in London before the outage?
+  agents:
+  - incident-responder
+  - observability-sre
+  skills:
+  - aws-cloudwatch
+  steps:
+  - lookup_events
+  evidence:
+  - The answer repeats region us-east-1 and holds no events
+  - The same call with region eu-west-2 returns three TerminateInstances events
+  conclusion: The first answer came from the wrong region. Three instances were terminated in eu-west-2.
+  not_proven: Who asked for it, and why.
+  recommendation: Always pass the region, and check the one in the answer.

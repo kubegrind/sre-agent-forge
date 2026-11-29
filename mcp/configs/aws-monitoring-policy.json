@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadMonitoring",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarmHistory",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:GetMetricData",
+        "cloudwatch:ListMetrics",
+        "logs:DescribeLogGroups",
+        "logs:DescribeQueryDefinitions",
+        "logs:GetQueryResults",
+        "logs:ListAnomalies",
+        "logs:ListLogAnomalyDetectors",
+        "logs:StartQuery",
+        "cloudtrail:LookupEvents"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NeverRevealMaskedData",
+      "Effect": "Deny",
+      "Action": [
+        "logs:Unmask"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

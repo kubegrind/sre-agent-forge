@@ -103,6 +103,10 @@ This report is invented, to show the format:
 - A query can load Prometheus. Time, size and range limits are set in the examples, but a model can ask the Prometheus server for more lines in one call.
 - Usage statistics of the Grafana server are off.
 
+## AWS and Azure
+
+The same agent reads CloudWatch, CloudTrail and Azure Monitor: see [cloud-monitoring.md](cloud-monitoring.md).
+
 ## Limitations
 
 - `prometheus-mcp` 0.19.0-rc.0 is a release candidate, the first release under the Prometheus organization.

@@ -15,7 +15,7 @@ Build and tune metrics, logs, alarms, dashboards and tracing on AWS.
 - Post-incident: "why didn't we get paged for this"
 
 ## When Not to Use
-- Actively investigating a live incident using existing logs/traces/CloudTrail across services, use aws-incident-response instead
+- Actively investigating a live incident using existing logs/traces/CloudTrail across services, use aws-incident-response instead, with aws-cloudwatch for the queries (see docs/upstream-skills.md)
 - Container scheduling/networking troubleshooting itself, use aws-eks-ecs-ops instead (this skill covers instrumenting visibility into that layer, not fixing it)
 - Setting a reliability target, error budget, or burn-rate alert design specifically, use slo-architect instead — that skill defines the target, this one builds the underlying alarm/dashboard infrastructure
 - Cost anomaly alerting specifically (not operational health), use cloud-cost-optimization instead for the spend-alerting design, this skill for operational alarms

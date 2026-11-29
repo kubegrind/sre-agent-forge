@@ -8,6 +8,10 @@ venv/
 .ruff_cache/
 dist/
 
+# .NET
+bin/
+obj/
+
 # Node
 node_modules/
 npm-debug.log
@@ -56,6 +60,8 @@ Thumbs.db
 /skills/aks-known-issues/
 /skills/aks-troubleshooting/
 /skills/assess-observability-health/
+/skills/aws-cloudwatch/
+/skills/aws-investigation/
 /skills/azure-advisor/
 /skills/azure-advisor-cost-optimization/
 /skills/azure-compliance/
@@ -63,6 +69,7 @@ Thumbs.db
 /skills/azure-enterprise-infra-planner/
 /skills/azure-kubernetes/
 /skills/azure-kusto/
+/skills/azure-monitor/
 /skills/azure-quotas/
 /skills/azure-reliability/
 /skills/azure-resource-lookup/

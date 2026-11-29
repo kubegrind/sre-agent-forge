@@ -42,6 +42,9 @@ MCP servers are configured per project. Add `--scope user` to `claude mcp add` t
 
 Keep the server names from the example; agents refer to tools as `mcp__<server>__<tool>`. Permissions for each server are in the [catalog](../mcp/catalog/README.md). Running, testing and deploying the Kubernetes server is in its [README](../mcp/custom/kubernetes-mcp/README.md).
 
+## CloudWatch and Azure Monitor
+See [cloud-monitoring.md](cloud-monitoring.md#aws-setup).
+
 ## Prometheus and Grafana
 See [observability.md](observability.md#setup).
 

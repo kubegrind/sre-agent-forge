@@ -20,7 +20,7 @@ Load `aks-troubleshooting` first. With an exact known error signature, load `aks
 7. Inspect logs: `get_pod_logs`, with `previous=true` for crash loops. Control plane: `aks_monitoring`.
 8. Check deployments: `get_deployment_status`, `get_rollout_status`.
 9. Investigate networking: `get_service_endpoints`, then `aks_network_resources` for subnets, NSGs, routes and load balancers.
-10. Correlate Azure dependencies: activity log, identity (`role_assignment_list`), quota, platform events.
+10. Query Container Insights and control plane logs with the AKS queries of `azure-incident-response`. For missing data, agents, managed Prometheus or alert rules, load `azure-monitor`. Correlate Azure dependencies: activity log, identity (`role_assignment_list`), quota, platform events.
 11. Recommend remediation and verification.
 
 ## Boundaries
@@ -54,4 +54,6 @@ Stop and hand back when the cluster is ambiguous, a read is denied, or the fix n
 - `aks-known-issues` — official, exact error signatures
 - `azure-kubernetes` — official, configuration and upgrade planning
 - `azure-quotas` — official, capacity failures
+- `azure-monitor` — official, Container Insights, agents and alerts
+- `azure-incident-response` — AKS queries in KQL
 - `kubernetes-troubleshooting` — generic Kubernetes triage

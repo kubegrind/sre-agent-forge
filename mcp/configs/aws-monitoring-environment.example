@@ -1,0 +1,4 @@
+# Variable for aws-monitoring.example.json. See docs/cloud-monitoring.md.
+
+# Absolute path of an AWS config file that holds only the read-only monitoring profile
+AWS_MONITORING_CONFIG=

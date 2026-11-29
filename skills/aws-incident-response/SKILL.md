@@ -20,6 +20,7 @@ Find what changed and where the fault started, using evidence from several AWS s
 - Writing the final postmortem document, or the incident isn't AWS-specific (spans a non-AWS pipeline/vendor too), use incident-response for that framework — this skill feeds it the "what changed" evidence
 - Pulled logs/CloudTrail/CloudWatch data is being forwarded to an external LLM for reasoning and needs redaction first, use llm-data-masking to design that pipeline
 - Authoring or fixing a runbook for this failure mode so it's automatically matchable next time, use runbook-automation
+- Only querying CloudWatch or CloudTrail, use aws-cloudwatch; proving which code or configuration really ran, or exact counts, use aws-investigation (see docs/upstream-skills.md)
 - The evidence is in Azure, use azure-incident-response
 
 ## Steps
@@ -33,7 +34,7 @@ Find what changed and where the fault started, using evidence from several AWS s
    - Upstream AWS issues via **AWS Health Dashboard** / Personal Health Dashboard for the account/region
    - Scaling events (autoscaling activity, capacity exhaustion)
 
-3. **Correlate with observability signals**: pull the CloudWatch metrics/alarms and X-Ray traces for the window (see aws-observability-monitoring for query patterns) to confirm which service tier first showed symptoms — this tells you where in the dependency chain the fault originated, not just where it surfaced.
+3. **Correlate with observability signals**: pull the CloudWatch metrics/alarms and X-Ray traces for the window (see aws-cloudwatch for tools and queries) to confirm which service tier first showed symptoms — this tells you where in the dependency chain the fault originated, not just where it surfaced.
 
 4. **Narrow to root cause** by working backward from the first abnormal signal to the triggering change/event identified in step 2. State the causal chain explicitly: trigger → mechanism → user-facing symptom.
 

@@ -140,13 +140,19 @@ class Archive:
         return self._tar.extractfile(member).read()
 
     def skill(self, name: str, entry: dict) -> Files:
-        """The files of one skill. A link is followed only if the lock file declares it."""
+        """The files of one skill. A link is followed only if the lock file declares it.
+
+        With `include`, only the named files are taken, and all of them must exist.
+        """
         root, links = entry["path"], dict(entry.get("symlinks", {}))
+        include = entry.get("include")
         files: Files = {}
         for path, member in self.members.items():
             if not path.startswith(f"{root}/"):
                 continue
             inner = path[len(root) + 1 :]
+            if include is not None and inner not in include:
+                continue
             if not safe_inner(PurePosixPath(inner)) or (
                 "/" not in inner
                 and (inner in (MARKER, *LEGACY_MARKERS) or inner.startswith(LICENSE_PREFIX))
@@ -161,6 +167,9 @@ class Archive:
             files[inner] = content
         if links:
             raise InstallError(f"{name}: declared link {min(links)} not found")
+        missing = sorted(set(include or ()) - files.keys())
+        if missing:
+            raise InstallError(f"{name}: {missing[0]} not found at {root}")
         if len({inner.lower() for inner in files}) != len(files):
             raise InstallError(f"{name}: file names differ only in case")
         return files
@@ -195,8 +204,14 @@ def read_licenses(archive: Archive, source: dict) -> Files:
     return licenses
 
 
+def entry_file(entry: dict) -> str:
+    """The upstream file that shows that a skill is still where it was."""
+    return entry["include"][0] if "include" in entry else "SKILL.md"
+
+
 def verify(name: str, entry: dict, files: Files) -> None:
-    problems = skill_gate.static_problems(name, files)
+    # A partial skill gets a local SKILL.md, which `prepare` checks after it is added.
+    problems = [] if "include" in entry else skill_gate.static_problems(name, files)
     if "SKILL.md not found" in problems:
         raise InstallError(f"{name}: SKILL.md not found at {entry['path']}")
     if tree_hash(files) != entry["sha256"]:
@@ -415,7 +430,7 @@ def relock(lock: dict, source_name: str, archive: Archive, commit: str) -> dict:
     for name, entry in lock["skills"].items():
         if entry["source"] == source_name:
             files = archive.skill(name, entry)
-            if "SKILL.md" not in files:
+            if entry_file(entry) not in files:
                 moved = ", ".join(archive.named(name)) or "nowhere else"
                 raise InstallError(f"{name}: not at {entry['path']}; found in {moved}")
             if tree_hash(files) != entry["sha256"]:

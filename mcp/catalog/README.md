@@ -4,12 +4,14 @@ Integrations for this repo. Upstream repositories, versions and read-only option
 2026-11-29; recheck before upgrading. Entries were verified against upstream documentation. The
 Azure, AKS, Azure DevOps, Linux and AAP servers were started to list their tools, and the limits of the
 last two were tested offline. Prometheus and Grafana were called in throwaway
-containers. No tool was called against a live account.
+containers. CloudWatch and CloudTrail were called with
+temporary read-only credentials on a test account. No other tool was called against a live account.
 
 | Integration | Publisher | Status | In example config | Entry |
 |---|---|---|---|---|
 | GitHub | GitHub | Official | Yes, read-only endpoint | [github.md](github.md) |
 | AWS | AWS | Official | Yes, read-only proxy | [aws.md](aws.md) |
+| AWS CloudWatch and CloudTrail | AWS | Official | [Yes](../configs/aws-monitoring.example.json), one profile, read policy | [aws-cloudwatch.md](aws-cloudwatch.md) |
 | Terraform | HashiCorp | Official | Yes, public registry only | [terraform.md](terraform.md) |
 | Prometheus | Prometheus project | Official, release candidate | [Yes](../configs/prometheus-mcp.example.json), read tool allowlist | [prometheus.md](prometheus.md) |
 | Grafana | Grafana Labs | Official | Yes, writes disabled | [grafana.md](grafana.md) |

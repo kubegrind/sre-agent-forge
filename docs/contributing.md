@@ -23,6 +23,7 @@ uv run --no-project --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
 uv run --no-project python scripts/check_mcp_tools.py azure
 uv run --no-project --with pyyaml==6.0.4 python scripts/check_mcp_policy.py linux-mcp
 uv run --no-project --with pyyaml==6.0.4 python scripts/check_promql.py
+python scripts/query_examples.py | dotnet run --project tests/kql
 uv run --no-project python scripts/install_skills.py --all --scan
 uvx ruff@0.17.6 check scripts skills tests
 uvx ruff@0.17.6 format --check scripts skills tests

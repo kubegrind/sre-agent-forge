@@ -28,11 +28,11 @@ Official MCP servers are preferred. A custom server fills a gap recorded in the 
 
 | Agent | MCP servers |
 |---|---|
-| `kubernetes-troubleshooter` | `kubernetes-mcp`, `argocd` |
-| `incident-responder` | `kubernetes-mcp`, `grafana`, `argocd`, `github`, `aws-mcp`, `azure`, `azure-arm`, `azure-devops` |
+| `kubernetes-troubleshooter` | `kubernetes-mcp`, `argocd`, `cloudwatch` |
+| `incident-responder` | `kubernetes-mcp`, `grafana`, `argocd`, `github`, `aws-mcp`, `cloudwatch`, `cloudtrail`, `azure`, `azure-arm`, `azure-devops`, `microsoft-learn` |
 | `log-triage-agent` | `kubernetes-mcp`, `grafana`, `aws-mcp` |
-| `observability-sre` | `prometheus`, `grafana`, `kubernetes-mcp`, `argocd`, `github` |
-| `linux-sre` | `linux-mcp` |
+| `observability-sre` | `prometheus`, `grafana`, `cloudwatch`, `cloudtrail`, `aws-mcp`, `azure`, `microsoft-learn`, `kubernetes-mcp`, `argocd`, `github` |
+| `linux-sre` | `linux-mcp`, `cloudwatch` |
 | `ansible-automation-engineer` | `aap-mcp` |
 | `ai-inference-sre` | `kubernetes-mcp`, `grafana` |
 | `terraform-engineer` | `terraform`, `github`, `aws-mcp` |

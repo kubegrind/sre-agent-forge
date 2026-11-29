@@ -23,6 +23,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE_POLICY = ROOT / "mcp/configs/linux-mcp-policy.example.yaml"
 TIMEOUT_SECONDS = 240
+# These servers publish no annotations. The API calls of the named tools were read in the pinned
+# version, and only read. A new version needs a new review.
+REVIEWED_TOOLS = {
+    "cloudwatch": (
+        "awslabs.cloudwatch-mcp-server==0.3.2",
+        {
+            "analyze_log_group",
+            "analyze_metric",
+            "describe_log_groups",
+            "execute_log_insights_query",
+            "get_active_alarms",
+            "get_alarm_history",
+            "get_logs_insight_query_results",
+            "get_metric_data",
+            "get_metric_metadata",
+        },
+    ),
+    "cloudtrail": ("awslabs.cloudtrail-mcp-server==0.1.2", {"lookup_events"}),
+}
 CREDENTIAL_PREFIXES = ("AZURE", "ARM_", "MSI_", "IDENTITY_", "KUBE", "AWS_", "GITHUB_", "SYSTEM_")
 
 
@@ -61,7 +80,14 @@ class Session:
         if "command" not in server:
             raise SystemExit("only local servers can be checked")
         # linux-mcp refuses to start without the absolute path of a policy.
-        variables = {"LINUX_MCP_POLICY_PATH": str(EXAMPLE_POLICY), **os.environ}
+        # The AWS servers refuse to start without a config file that holds one profile.
+        aws = Path(home).resolve() / "aws-config"
+        aws.write_text("[profile check]\nregion = eu-west-2\n", encoding="utf-8")
+        variables = {
+            "LINUX_MCP_POLICY_PATH": str(EXAMPLE_POLICY),
+            "AWS_MONITORING_CONFIG": str(aws),
+            **os.environ,
+        }
         command = expand(server["command"], variables)
         args = [expand(arg, variables) for arg in server.get("args", [])]
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith(CREDENTIAL_PREFIXES)}
@@ -141,13 +167,20 @@ class Session:
                 return tools
 
 
-def find_problems(tools: list[dict], wanted: set[str], allowed: set[str]) -> list[str]:
+def reviewed(name: str, server: dict) -> set[str]:
+    package, tools = REVIEWED_TOOLS.get(name, ("", set()))
+    return tools if package in server.get("args", []) else set()
+
+
+def find_problems(
+    tools: list[dict], wanted: set[str], allowed: set[str], known: frozenset[str] = frozenset()
+) -> list[str]:
     read_only = {t["name"]: (t.get("annotations") or {}).get("readOnlyHint") for t in tools}
     problems = [f"{name}: not exposed by the server" for name in sorted(wanted - set(read_only))]
     problems += [
         f"{name}: not marked read-only"
         for name in sorted((wanted | allowed) & set(read_only))
-        if read_only[name] is not True
+        if read_only[name] is not True and not (read_only[name] is None and name in known)
     ]
     if allowed:
         problems += [f"{name}: in --tool but missing" for name in sorted(allowed - set(read_only))]
@@ -165,7 +198,8 @@ def main() -> int:
         with Session(server, home) as session:
             tools = session.tools()
     wanted = agent_tools(name)
-    problems = find_problems(tools, wanted, allowlist(server.get("args", [])))
+    known = frozenset(reviewed(name, server))
+    problems = find_problems(tools, wanted, allowlist(server.get("args", [])), known)
     print(
         "\n".join(problems) or f"{name}: {len(tools)} tools exposed, {len(wanted)} used by agents."
     )

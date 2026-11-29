@@ -35,6 +35,10 @@ jobs:
         run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 --with pytest==9.2.0 pytest -q scripts
       - name: Evaluate the PromQL examples and scenarios
         run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/check_promql.py
+      - name: Check the KQL examples with Microsoft's parser
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+        run: python3 scripts/query_examples.py | dotnet run --project tests/kql
       - name: Lint Python scripts
         run: |
           uvx ruff@0.17.6 check scripts skills tests
@@ -74,7 +78,7 @@ jobs:
           retention-days: 30
 
   linux-ansible-servers:
-    name: Linux, AAP, Prometheus and Grafana MCP servers
+    name: Linux, AAP, Prometheus, Grafana and AWS MCP servers
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -105,6 +109,12 @@ jobs:
           PROMETHEUS_MCP_PATH="$RUNNER_TEMP/prometheus-mcp" \
             uv run --no-project --python 3.13 python scripts/check_mcp_tools.py prometheus
           uv run --no-project --python 3.13 python scripts/check_mcp_tools.py grafana
+      - name: Check CloudWatch and CloudTrail MCP tools, without an account
+        run: |
+          uv run --no-project --python 3.13 python scripts/check_mcp_tools.py cloudwatch
+          uv run --no-project --python 3.13 python scripts/check_mcp_tools.py cloudtrail
+      - name: CloudWatch and CloudTrail servers against a simulated AWS
+        run: uv run --no-project --python 3.13 --with boto3==1.44.13 python tests/live/run_aws_monitoring.py
       - name: Check that the AAP server is read-only
         run: |
           mkdir "$RUNNER_TEMP/aap"
@@ -218,6 +228,8 @@ jobs:
           version: ${{ env.UV_VERSION }}
       - name: Check Azure MCP tools, without signing in
         run: uv run --no-project --python 3.13 python scripts/check_mcp_tools.py azure
+      - name: Check that Azure monitoring fails clearly without a sign-in
+        run: uv run --no-project --python 3.13 --with pyyaml==6.0.4 python scripts/check_mcp_policy.py azure
       - name: Check Azure DevOps MCP tools
         run: uv run --no-project --python 3.13 python scripts/check_mcp_tools.py azure-devops
       - name: Check AKS MCP tools

@@ -66,6 +66,29 @@
       "license_files": {
         "LICENSE": "efb4d91baa7cd9559d3452f79deb2b3d9dc819c83d7058a1f90ac70484a1a23e"
       }
+    },
+    "aws": {
+      "repository": "aws/agent-toolkit-for-aws",
+      "organization": "AWS",
+      "label": "official",
+      "commit": "909552d73bb74b3e00f41b51ff79a317caea8906",
+      "license": "Apache-2.0",
+      "license_files": {
+        "LICENSE": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+        "NOTICE": "d4290ed64c2edd0fce1d84e3f9dfb2881240fe534def76b8cd29ed6af683e287"
+      }
+    },
+    "microsoft-docs": {
+      "repository": "MicrosoftDocs/Agent-Skills",
+      "organization": "Microsoft",
+      "label": "official",
+      "commit": "9b16b5c7c7716949c83fc4bbdc448e0ada7f93a3",
+      "license": "CC-BY-4.0 and MIT",
+      "license_files": {
+        "LICENSE": "7183ef9749eb9b75e710a81a4c812a9405cc184f087500581a973e5929ac3f5e",
+        "LICENSE-CODE": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
+        "ThirdPartyNotices.md": "003243302b1b7e5d932d6b17424a418cd82f88047de46f47d59c07936d24f7bd"
+      }
     }
   },
   "skills": {
@@ -1146,6 +1169,137 @@
         "findings": {}
       },
       "notes": "Refers to other Grafana skills that are not installed."
+    },
+    "aws-cloudwatch": {
+      "source": "aws",
+      "group": "aws",
+      "path": "skills/core-skills/aws-observability/references/cloudwatch",
+      "include": [
+        "metrics.md",
+        "alarms.md",
+        "dashboards.md",
+        "tracing.md",
+        "troubleshooting.md",
+        "cloudtrail.md",
+        "otel-metrics.md"
+      ],
+      "sha256": "e23f7480c11b92650671c57146a5b5972bf9a2aaefe3916a3aa323c35e573a77",
+      "requires": [
+        "AWS account",
+        "CloudWatch and CloudTrail read access"
+      ],
+      "integrated": "2026-11-30",
+      "audited": "2026-11-30",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": {
+        "reason": "Only the CloudWatch reference files of aws-observability are installed. The scripts, which set live breakpoints in running services, the Omni files, the PromQL file and the Logs Insights file, which the scanner could not fully inspect, are left out. Links to the PromQL file are replaced by text. SKILL.md is written by sre-agent-forge and limits the skill to reading.",
+        "replace": [
+          {
+            "file": "metrics.md",
+            "old": "querying is in [promql.md](promql.md)",
+            "new": "querying with PromQL is not covered by this copy"
+          },
+          {
+            "file": "metrics.md",
+            "old": "with a PromQL query per [promql.md](promql.md)",
+            "new": "with a PromQL query, which this copy does not cover"
+          },
+          {
+            "file": "alarms.md",
+            "old": "Write the query by [promql.md](promql.md)'s rules",
+            "new": "Write the query by the PromQL rules of CloudWatch"
+          },
+          {
+            "file": "troubleshooting.md",
+            "old": "| [promql.md](promql.md), section 6 |",
+            "new": "| PromQL documentation of CloudWatch |"
+          },
+          {
+            "file": "otel-metrics.md",
+            "old": "Querying is in [promql.md](promql.md); this file",
+            "new": "Querying is not covered by this copy; this file"
+          },
+          {
+            "file": "otel-metrics.md",
+            "old": "([promql.md](promql.md), section 3)",
+            "new": "(PromQL documentation of CloudWatch)"
+          },
+          {
+            "file": "otel-metrics.md",
+            "old": "are in [promql.md](promql.md), section 5",
+            "new": "are in the PromQL documentation of CloudWatch"
+          },
+          {
+            "file": "dashboards.md",
+            "old": "query spelling per [promql.md](promql.md)",
+            "new": "query spelling per the PromQL documentation of CloudWatch"
+          }
+        ],
+        "add": {
+          "SKILL.md": {
+            "source": "docs/overlays/aws-cloudwatch.md",
+            "sha256": "933fcaf5c3d7ea22f1cead2a1f89f620318d24bea2e55294f1f9cda3be736772"
+          }
+        }
+      },
+      "integration": "usable",
+      "installed_sha256": "2c27f8d14154661767459791da020c29af0a016be57802048ec81e886e8e358c",
+      "notes": "Adapted: a part of an official skill with a local entry page. The full skill was rejected.",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "aws-investigation": {
+      "source": "aws",
+      "group": "aws",
+      "path": "skills/core-skills/aws-investigation",
+      "sha256": "cc52b85c0b3286e787d0c4885a62a70066472a3aff3d8a1cdda50b7bdf1cf2f9",
+      "requires": [
+        "AWS account",
+        "Read access"
+      ],
+      "integrated": "2026-11-30",
+      "audited": "2026-11-30",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
+    },
+    "azure-monitor": {
+      "source": "microsoft-docs",
+      "group": "azure",
+      "path": "skills/azure-monitor",
+      "sha256": "ceb6c167d5b770beffdb43764ab1941aac2800c192bb6a5e6bc0aa92eb24bd95",
+      "requires": [
+        "Azure subscription",
+        "microsoft-learn MCP server"
+      ],
+      "integrated": "2026-11-30",
+      "audited": "2026-11-30",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "notes": "An index of Microsoft Learn pages, which are read through microsoft-learn. It suggests installing a server and updating itself: the agents do neither.",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 0,
+        "severity": "LOW",
+        "findings": {}
+      }
     }
   },
   "rejected": {
@@ -1184,6 +1338,26 @@
     "review-prometheus-rules": {
       "source": "prometheus",
       "reason": "SkillSpector reports a high finding (P6) on 'list_rules returns every rule group'. It looks like a false positive and needs a maintainer's exception."
+    },
+    "aws-observability": {
+      "source": "aws",
+      "reason": "SkillSpector reports critical risk. Includes scripts that set live breakpoints in running services. Its CloudWatch references are installed as aws-cloudwatch."
+    },
+    "setting-up-cloudwatch-observability": {
+      "source": "aws",
+      "reason": "Changes accounts and applications."
+    },
+    "setting-up-cloudwatch-alarm-notifications": {
+      "source": "aws",
+      "reason": "Creates alarms and topics."
+    },
+    "querying-aws-cloudwatch": {
+      "source": "aws",
+      "reason": "Needs the S3 Tables export, and contains steps that enable it and grant access."
+    },
+    "troubleshooting-application-failures": {
+      "source": "aws",
+      "reason": "Requires a tool that runs any AWS CLI command. aws-cloudwatch covers the same logs."
     }
   }
 }

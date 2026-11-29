@@ -19,6 +19,8 @@ not tested with Claude Code.
 Azure CLI or managed identity for `azure`. The dashboards server accepts user accounts only.
 
 ## Capabilities
+Setup and examples: [docs/cloud-monitoring.md](../../docs/cloud-monitoring.md). No tool lists alerts or dashboards.
+
 Metrics, metric definitions, Log Analytics and resource logs through KQL, activity log, health models.
 The dashboards server adds PromQL, distributed traces and dashboards, and one write tool,
 `amgmcp_dashboard_update`.
@@ -32,10 +34,10 @@ Monitoring Reader, and Log Analytics Reader on the workspaces. Monitoring Data R
 - Table-level RBAC can hide sensitive tables.
 
 ## Related agents
-`azure-sre`, `azure-kubernetes-troubleshooter`, `incident-responder`
+`azure-sre`, `azure-kubernetes-troubleshooter`, `azure-infrastructure-engineer`, `incident-responder`, `observability-sre`
 
 ## Related skills
-`azure-incident-response`, `assess-observability-health`, `verify-observability-fix`, `azure-kusto`
+`azure-monitor`, `azure-incident-response`, `assess-observability-health`, `verify-observability-fix`, `azure-kusto`
 
 ## Example uses
 - "Compare failed requests for this app with the same hour yesterday."

@@ -40,6 +40,8 @@ Restart Claude Code afterwards.
 | Source | Publisher | Commit | License | Verification |
 |---|---|---|---|---|
 | [microsoft/azure-skills](https://github.com/microsoft/azure-skills) | Microsoft | `784702099804` | MIT | Hash |
+| [MicrosoftDocs/Agent-Skills](https://github.com/MicrosoftDocs/Agent-Skills) | Microsoft | `9b16b5c7c771` | CC-BY-4.0 and MIT | Hash |
+| [aws/agent-toolkit-for-aws](https://github.com/aws/agent-toolkit-for-aws) | AWS | `909552d73bb7` | Apache-2.0 | Hash |
 | [NVIDIA/skills](https://github.com/NVIDIA/skills) | NVIDIA | `de63a5c968f1` | Apache-2.0 and CC-BY-4.0 | Hash and NVIDIA signature |
 | [RHEcosystemAppEng/agentic-plugins](https://github.com/RHEcosystemAppEng/agentic-plugins) | Red Hat Ecosystem Engineering | `89ba2311fa91` | Apache-2.0 | Hash |
 | [ansible/aap-skills](https://github.com/ansible/aap-skills) | Ansible (Red Hat) | `1090eb3e2fb6` | Apache-2.0 | Hash |
@@ -48,7 +50,7 @@ Restart Claude Code afterwards.
 
 ## Skills
 
-All are official upstream. `python scripts/install_skills.py` marks skills that are guidance only. The Azure skills are in [azure.md](azure.md#official-skills).
+All are official upstream, and `aws-cloudwatch` is adapted. `python scripts/install_skills.py` marks skills that are guidance only. The Azure skills are in [azure.md](azure.md#official-skills).
 
 | Skill | Group | Use | Needs |
 |---|---|---|---|
@@ -66,6 +68,8 @@ All are official upstream. `python scripts/install_skills.py` marks skills that 
 | `aap-supportability-assessment` | `ansible` | AAP supportability | Same |
 | `aap-validate-deployment-topology` | `ansible` | AAP topology | Same |
 | `aap-effective-access-review` | `ansible` | Access of one AAP user or team | Same |
+| `aws-cloudwatch` | `aws` | CloudWatch and CloudTrail. Adapted: part of an official skill | AWS read access |
+| `aws-investigation` | `aws` | Proving findings on AWS | AWS read access |
 | `check-system-health` | `observability` | Prometheus and target health | Prometheus MCP server |
 | `find-top-resource-consumers` | `observability` | Ranking consumers | Same |
 | `investigate-error-rates` | `observability` | Failing requests | Same |
@@ -101,9 +105,10 @@ The skills name the Run:ai MCP server as a requirement and stop without it. `ai-
 
 | Skills | Change | Reason |
 |---|---|---|
+| `aws-cloudwatch` | Seven CloudWatch reference files of `aws-observability` and a [local entry page](overlays/aws-cloudwatch.md). Links to the PromQL file are replaced by text | The full skill has a critical scan result and scripts that set live breakpoints in running services |
 | Five `aap-*` skills | The link to `../../context/output-format.md` becomes `references/output-format.md`, and [a local version](overlays/aap-output-format.md) of that file is added | The upstream file is outside each skill, so the link breaks after installation. The upstream file also offers saving reports, uploading them to Google Drive with a `gcloud` token, and an HTML template that is not part of the skill |
 
-The upstream content is verified first. Then the declared replacement must match exactly once, the added file must match its hash, and the result must match `installed_sha256`. Each installed skill names the change in `UPSTREAM-MODIFICATIONS`. A skill signed by its publisher cannot be modified. If upstream fixes the link, the modification stops applying, and the weekly audit reports it.
+The upstream content is verified first. Then the declared replacement must match exactly once, the added file must match its hash, and the result must match `installed_sha256`. Each installed skill names the change in `UPSTREAM-MODIFICATIONS`. A skill signed by its publisher cannot be modified. With `include` in the lock file, only the named upstream files are installed. If upstream fixes the link, the modification stops applying, and the weekly audit reports it.
 
 ## Not installed
 
@@ -116,6 +121,10 @@ The upstream content is verified first. Then the declared replacement must match
 | `dashboarding`, `alerting-irm` and other Grafana setup skills | Create or change dashboards, alerting or infrastructure |
 | `profilecli-insights` | Pre-approves Bash commands |
 | `grafana/skills` `prometheus` | Repeats `promql` |
+| `aws-observability` as a whole, its Logs Insights and PromQL pages | Critical scan result. The scanner could not fully inspect the Logs Insights page, and reports a high finding in the PromQL page. A maintainer has to decide |
+| `setting-up-cloudwatch-observability`, `setting-up-cloudwatch-alarm-notifications` | Change accounts and applications |
+| `querying-aws-cloudwatch` | Needs the S3 Tables export, and has steps that enable it and grant access |
+| `troubleshooting-application-failures` | Requires a tool that runs any AWS CLI command |
 | Ansible development tools MCP server | Installs and runs tools, without read-only annotations |
 
 ## Checks

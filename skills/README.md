@@ -40,7 +40,7 @@ Azure, custom
 - azure-incident-response, cross-service Azure incident evidence via Resource Health, Azure Monitor, activity log and deployments
 - azure-rbac-review, Azure role assignments, managed identities, least privilege, authorization failures
 
-Upstream, not stored here: 40 skills from Microsoft, NVIDIA, Red Hat, Ansible, Prometheus and Grafana, installed by `scripts/install_skills.py`, listed in `docs/upstream-skills.md` and `docs/azure.md`
+Upstream, not stored here: 43 skills from AWS, Microsoft, NVIDIA, Red Hat, Ansible, Prometheus and Grafana, installed by `scripts/install_skills.py`, listed in `docs/upstream-skills.md` and `docs/azure.md`
 
 .NET, ops-relevant subset built from dotnet/skills
 - dotnet-diagnostics, runtime performance investigation, dotnet-trace/dump/counters/gcdump, CPU/memory/hang/GC

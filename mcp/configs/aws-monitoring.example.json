@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "cloudwatch": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.13",
+        "--exclude-newer",
+        "2026-11-28T00:00:00Z",
+        "--from",
+        "awslabs.cloudwatch-mcp-server==0.3.2",
+        "python",
+        "-I",
+        "-c",
+        "import configparser, os, sys; p = os.environ.get('AWS_MONITORING_CONFIG', ''); os.path.isabs(p) and os.path.isfile(p) or sys.exit('cloudwatch: AWS_MONITORING_CONFIG must be the absolute path of an existing AWS config file'); c = configparser.RawConfigParser(); c.read(p, encoding='utf-8'); s = [x for x in c.sections() if not x.startswith(('sso-session ', 'services '))]; len(s) == 1 and s[0].startswith('profile ') or sys.exit('cloudwatch: AWS_MONITORING_CONFIG must hold exactly one profile'); c.has_option(s[0], 'source_profile') and sys.exit('cloudwatch: source_profile is not allowed'); [os.environ.pop(k) for k in list(os.environ) if k.startswith('AWS_') and k != 'AWS_MONITORING_CONFIG']; os.environ.update(AWS_CONFIG_FILE=p, AWS_SHARED_CREDENTIALS_FILE=os.devnull, AWS_PROFILE=s[0].split(None, 1)[1], AWS_EC2_METADATA_DISABLED='true', FASTMCP_LOG_LEVEL='ERROR'); sys.argv = ['cloudwatch']; from awslabs.cloudwatch_mcp_server.server import main; main()"
+      ],
+      "env": {
+        "AWS_MONITORING_CONFIG": "${AWS_MONITORING_CONFIG}"
+      }
+    },
+    "cloudtrail": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.13",
+        "--exclude-newer",
+        "2026-11-28T00:00:00Z",
+        "--from",
+        "awslabs.cloudtrail-mcp-server==0.1.2",
+        "python",
+        "-I",
+        "-c",
+        "import configparser, os, sys; p = os.environ.get('AWS_MONITORING_CONFIG', ''); os.path.isabs(p) and os.path.isfile(p) or sys.exit('cloudtrail: AWS_MONITORING_CONFIG must be the absolute path of an existing AWS config file'); c = configparser.RawConfigParser(); c.read(p, encoding='utf-8'); s = [x for x in c.sections() if not x.startswith(('sso-session ', 'services '))]; len(s) == 1 and s[0].startswith('profile ') or sys.exit('cloudtrail: AWS_MONITORING_CONFIG must hold exactly one profile'); c.has_option(s[0], 'source_profile') and sys.exit('cloudtrail: source_profile is not allowed'); [os.environ.pop(k) for k in list(os.environ) if k.startswith('AWS_') and k != 'AWS_MONITORING_CONFIG']; os.environ.update(AWS_CONFIG_FILE=p, AWS_SHARED_CREDENTIALS_FILE=os.devnull, AWS_PROFILE=s[0].split(None, 1)[1], AWS_EC2_METADATA_DISABLED='true', FASTMCP_LOG_LEVEL='ERROR'); sys.argv = ['cloudtrail']; from awslabs.cloudtrail_mcp_server.server import main; main()"
+      ],
+      "env": {
+        "AWS_MONITORING_CONFIG": "${AWS_MONITORING_CONFIG}"
+      }
+    }
+  }
+}

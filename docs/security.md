@@ -10,6 +10,7 @@
 - **Upstream skills are untrusted until reviewed.** They are pinned, hash-checked, signature-checked when the publisher signs, scanned and read by a person. Plugin hooks are not installed. A clean scan is not proof of safety. See [upstream-skills.md](upstream-skills.md#checks).
 - **Agents for hosts, Ansible, GPU workloads and monitoring have no shell.** `linux-sre`, `ansible-automation-engineer`, `ai-inference-sre` and `observability-sre` have no `Bash`, `Edit` or `Write`, and the validator enforces it.
 - **Usage statistics** of the Azure, AKS and Grafana servers are turned off in the examples.
+- **One AWS profile per server.** The CloudWatch and CloudTrail servers start only with a config file that holds one profile, because their tools accept profile names.
 - **Server limits are tested.** CI starts the Linux and AAP servers and confirms that denied reads and write calls fail inside the server, and that the Linux server does not start without an absolute policy path. [testing.md](testing.md) lists what is simulated.
 
 ## Credentials

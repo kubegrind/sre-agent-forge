@@ -113,6 +113,8 @@ def test_documentation_separates_simulated_from_real():
         "Linux hosts",
         "Kubernetes",
         "Prometheus and Grafana",
+        "AWS CloudWatch",
+        "Azure Monitor",
         "Ansible",
         "AAP",
         "GPU",

@@ -95,6 +95,7 @@ def link_problems(files: Files) -> list[str]:
         if not inner.endswith(".md"):
             continue
         text = FENCE.sub("", content.decode("utf-8", "replace"))
+        text = re.sub(r"(?<!\[)`[^`\n]*`(?!\])", "", text)
         for target in LINK.findall(text):
             path = unquote(target.split("#")[0])
             if not path or re.match(r"[a-z][a-z0-9+.-]*:|<", path, re.I):

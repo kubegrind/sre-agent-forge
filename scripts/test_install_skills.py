@@ -583,6 +583,54 @@ def test_audit_reports_a_modification_that_no_longer_applies(tmp_path, monkeypat
     assert kinds(monkeypatch, lock, tar) == ["changed", "modification"]
 
 
+def test_partial_skill_takes_only_the_named_files():
+    tar = archive(("skills/demo/a.md", b"a"), ("skills/demo/run.py", b"evil"))
+    assert tar.skill("demo", {"path": "skills/demo", "include": ["a.md"]}) == {"a.md": b"a"}
+    with pytest.raises(installer.InstallError, match="b.md not found"):
+        tar.skill("demo", {"path": "skills/demo", "include": ["a.md", "b.md"]})
+
+
+def partial_lock(tmp_path):
+    overlay = tmp_path / "docs/overlays/skill.md"
+    overlay.parent.mkdir(parents=True)
+    overlay.write_bytes(SKILL)
+    changes = {
+        "reason": "part of a skill",
+        "replace": [],
+        "add": {
+            "SKILL.md": {"source": "docs/overlays/skill.md", "sha256": installer.sha256(SKILL)}
+        },
+    }
+    installed = installer.tree_hash({"SKILL.md": SKILL, "a.md": b"a"})
+    entry = make_entry(
+        {"a.md": b"a"}, include=["a.md"], local_modifications=changes, installed_sha256=installed
+    )
+    return make_lock(entry)
+
+
+def test_partial_skill_needs_a_valid_local_entry_page(tmp_path):
+    lock = partial_lock(tmp_path)
+    entry, source = lock["skills"]["demo"], lock["sources"]["src"]
+    installer.verify("demo", entry, {"a.md": b"a"})
+    files = installer.modify("demo", entry, source, {"a.md": b"a"}, tmp_path)
+    assert skill_gate.static_problems("demo", files) == []
+    without = {**entry, "local_modifications": "none", "installed_sha256": entry["sha256"]}
+    with pytest.raises(installer.InstallError, match="SKILL.md not found"):
+        installer.prepare("demo", without, source, {"a.md": b"a"})
+
+
+def test_audit_follows_a_partial_skill(tmp_path, monkeypatch):
+    lock = partial_lock(tmp_path)
+    same = archive(("LICENSE", b"MIT"), ("skills/demo/a.md", b"a"), ("skills/demo/new.py", b"x"))
+    assert kinds(monkeypatch, lock, same) == []
+    assert kinds(monkeypatch, lock, archive(("LICENSE", b"MIT"))) == ["removed"]
+
+
+def test_links_shown_as_code_are_ignored():
+    text = b"Links such as `[security.md](security.md)` are examples.\n[`a`](missing.md)\n"
+    assert skill_gate.link_problems({"SKILL.md": text}) == ["SKILL.md: broken link: missing.md"]
+
+
 def test_audit_failure_is_reported(good, monkeypatch):
     lock, _ = good
 
