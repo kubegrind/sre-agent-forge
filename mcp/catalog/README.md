@@ -28,8 +28,6 @@ temporary read-only credentials on a test account. No other tool was called agai
 | Linux | Red Hat (RHEL Lightspeed) | Official | [Yes](../configs/linux-mcp.example.json), fixed read tools with a policy | [linux.md](linux.md) |
 | Ansible Automation Platform | Ansible (Red Hat) | Official, technology preview | [Opt-in](../configs/aap-mcp.example.json), read-only toolset | [ansible-automation-platform.md](ansible-automation-platform.md) |
 | Kubernetes | This repo | Custom, implemented | Yes | [kubernetes.md](kubernetes.md) |
-| SSH fleet | This repo | Custom, planned | No | [ssh-fleet.md](ssh-fleet.md) |
-| Kubegrind infrastructure | This repo | Custom, planned | No | [kubegrind.md](kubegrind.md) |
 
 ## Rules for adding an entry
 

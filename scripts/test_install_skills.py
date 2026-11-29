@@ -220,8 +220,7 @@ def test_link_to_a_link_and_missing_declared_link_are_rejected():
         archive(("skills/demo/SKILL.md", SKILL)).skill("demo", DECLARED)
 
 
-def test_unsigned_skill_of_a_signing_publisher_is_rejected(good, tmp_path):
-    _, _ = good
+def test_unsigned_skill_of_a_signing_publisher_is_rejected(tmp_path):
     root = b"certificate"
     signature = {"root": "root.pem", "root_sha256": installer.sha256(root)}
     files = {"SKILL.md": SKILL}
@@ -501,7 +500,7 @@ def test_signed_skills_cannot_be_modified(tmp_path):
         installer.modify("demo", lock["skills"]["demo"], {"signature": {}}, {"SKILL.md": LINKED})
 
 
-def test_links_that_leave_a_skill_are_rejected(good, tmp_path):
+def test_links_that_leave_a_skill_are_rejected(tmp_path):
     tar = archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", LINKED))
     with pytest.raises(installer.InstallError, match="leaves the skill"):
         run(make_lock(make_entry({"SKILL.md": LINKED})), tar, tmp_path)

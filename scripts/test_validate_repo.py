@@ -60,7 +60,7 @@ def test_repository_is_valid(repo):
         ("skills/README.md", "- incident-response,", "- gone,", "not listed"),
         ("mcp/catalog/github.md", "## Security", "## Other", "Security"),
         ("mcp/catalog/github.md", "`incident-responder`", "`nobody`", "unknown 'nobody'"),
-        ("mcp/README.md", "catalog/ssh-fleet.md)", "catalog/none.md)", "broken link"),
+        ("mcp/README.md", "catalog/README.md)", "catalog/none.md)", "broken link"),
         (
             SRE,
             "'mcp__azure__group_list'",

@@ -14,5 +14,3 @@ custom/    Servers built here
 - Azure: [docs/azure.md](../docs/azure.md)
 - Security rules: [docs/security.md](../docs/security.md)
 - Build one: [docs/contributing.md](../docs/contributing.md), modeled on [kubernetes-mcp](custom/kubernetes-mcp/README.md)
-
-Planned: [ssh-fleet](catalog/ssh-fleet.md) and [kubegrind](catalog/kubegrind.md). Datadog is under consideration; check for an official server first.

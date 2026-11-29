@@ -15,7 +15,7 @@
 
 ## Credentials
 - Environment variables only. `.env`, `.mcp.json`, kubeconfig and `.tfvars` files are git-ignored.
-- SSH access, when added, is key-based.
+- SSH access through `linux-mcp` uses keys and checks host keys.
 - CI scans the full history for secrets. If one is committed, revoke it first; removing the commit is not enough.
 
 ## The session hook

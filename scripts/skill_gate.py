@@ -19,7 +19,7 @@ from urllib.parse import unquote
 
 Files = dict[str, bytes]
 
-SKILLSPECTOR_VERSION = "2.13.7"
+# v2.13.7
 SKILLSPECTOR = (
     "git+https://github.com/NVIDIA/SkillSpector.git@c323ad4c43e3c8f2de051572cc25b2711d11e648"
 )
