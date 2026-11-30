@@ -21,10 +21,10 @@ from pathlib import Path
 sys.path.insert(0, "/repo/scripts")
 
 import check_mcp_tools  # noqa: E402
+import pins  # noqa: E402
 import promql_examples  # noqa: E402
 
-VERSION = "0.19.0-rc.0"
-SHA256 = "3a0e5aae0c74cb61dc5bc73d3c525e97523792488be932dcd3b07acec4084138"
+VERSION, SHA256 = pins.PROMETHEUS_MCP_VERSION, pins.PROMETHEUS_MCP_SHA256
 URL = (
     "https://github.com/prometheus/prometheus-mcp/releases/download/"
     f"v{VERSION}/prometheus-mcp-{VERSION}.linux-amd64.tar.gz"
@@ -127,8 +127,7 @@ class Server:
         if "error" in reply:
             text, ok = json.dumps(reply["error"]), False
         else:
-            content = reply["result"].get("content", [])
-            text = " ".join(part.get("text", "") for part in content)
+            text = check_mcp_tools.text_of(reply["result"])
             ok = not reply["result"].get("isError")
         outputs.append(text)
         return ok, text

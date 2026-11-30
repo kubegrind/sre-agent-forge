@@ -63,11 +63,9 @@ def read(hosts: list[str], results: dict[str, dict]) -> None:
         for host in hosts:
             results[host] = {}
             for name, arguments in [*CALLS, *DENIED]:
-                params = {"name": name, "arguments": {**arguments, "host": host}}
-                result = session.call("tools/call", params)
-                text = " ".join(part.get("text", "") for part in result.get("content", []))
+                ok, text = session.call_tool(name, {**arguments, "host": host})
                 key = f"{name} {json.dumps(arguments)}" if arguments else name
-                results[host][key] = {"error": bool(result.get("isError")), "text": text}
+                results[host][key] = {"error": not ok, "text": text}
 
 
 if __name__ == "__main__":

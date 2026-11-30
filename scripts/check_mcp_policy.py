@@ -15,7 +15,6 @@ import json
 import os
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -44,14 +43,10 @@ DENIALS = ("Authorization denied", "only run tools on remote", "parameter is req
 WRITE_TOOLS = ("job_templates_launch_create", "jobs_relaunch_create", "hosts_destroy")
 
 
-def message(result: dict) -> str:
-    return " ".join(part.get("text", "") for part in result.get("content", []))
-
-
 def starts(server: dict, policy: str | None, home: str) -> bool:
     # None is what a client that does not expand an unset variable passes on.
     policy = "${LINUX_MCP_POLICY_PATH}" if policy is None else policy
-    command = check_mcp_tools.shutil.which(server["command"])
+    command = shutil.which(server["command"])
     env = {**os.environ, **server["env"], "LINUX_MCP_POLICY_PATH": policy}
     result = subprocess.run(  # noqa: S603 - command comes from this repository's config
         [command, *server["args"]],
@@ -105,13 +100,13 @@ def check_linux() -> list[str]:
         names = {tool["name"] for tool in session.tools()}
         problems += [f"{name}: exposed" for name in names if "script" in name]
         for name, arguments in DENIED_CALLS:
-            result = session.call("tools/call", {"name": name, "arguments": arguments})
-            denied = result.get("isError") and any(text in message(result) for text in DENIALS)
+            ok, text = session.call_tool(name, arguments)
+            denied = not ok and any(reason in text for reason in DENIALS)
             # On Windows the server rejects Linux log paths before it reads the policy.
             windows = os.name == "nt" and name == "read_log_file"
-            invalid = windows and "Path must be absolute" in message(result)
+            invalid = windows and "Path must be absolute" in text
             if not (denied or invalid):
-                problems.append(f"{name} {arguments}: not denied: {message(result)[:120]}")
+                problems.append(f"{name} {arguments}: not denied: {text[:120]}")
     return problems
 
 
@@ -141,12 +136,6 @@ class Gateway(BaseHTTPRequestHandler):
         pass
 
 
-def free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
-
-
 def post(url: str, method: str, params: dict, token: str | None = "stub") -> dict:  # noqa: S107
     headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
     if token:
@@ -163,7 +152,7 @@ def post(url: str, method: str, params: dict, token: str | None = "stub") -> dic
 def aap_server(folder: Path, config: Path) -> Iterator[str]:
     gateway = HTTPServer(("127.0.0.1", 0), Gateway)
     threading.Thread(target=gateway.serve_forever, daemon=True).start()
-    port = free_port()
+    port = check_mcp_tools.free_port()
     env = {k: v for k, v in os.environ.items() if k.upper() in ("PATH", "SYSTEMROOT", "HOME")}
     env |= {"BASE_URL": f"http://127.0.0.1:{gateway.server_port}", "MCP_PORT": str(port)}
     node = shutil.which("node")
@@ -267,9 +256,8 @@ def check_azure() -> list[str]:
         problems += [f"{name}: exposed" for name in sorted(names - allowed)]
         for name, arguments in AZURE_CALLS:
             arguments = {"subscription": SUBSCRIPTION, **arguments}
-            result = session.call("tools/call", {"name": name, "arguments": arguments})
-            text = message(result)
-            if not result.get("isError") and '"status":200' in text.replace(" ", ""):
+            ok, text = session.call_tool(name, arguments)
+            if ok and '"status":200' in text.replace(" ", ""):
                 problems.append(f"{name}: answered without a sign-in: {text[:160]}")
             if not re.search(r"authenticat|credential", text, re.I):
                 problems.append(f"{name}: does not name the sign-in: {text[:160]}")
@@ -277,15 +265,19 @@ def check_azure() -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    if argv == ["linux-mcp"]:
-        problems = check_linux()
-    elif argv == ["azure"]:
-        problems = check_azure()
-    elif len(argv) == 2 and argv[0] == "aap-mcp":
-        problems = check_aap(Path(argv[1]).resolve())
-    else:
-        print(__doc__, file=sys.stderr)
-        return 2
+    try:
+        if argv == ["linux-mcp"]:
+            problems = check_linux()
+        elif argv == ["azure"]:
+            problems = check_azure()
+        elif len(argv) == 2 and argv[0] == "aap-mcp":
+            problems = check_aap(Path(argv[1]).resolve())
+        else:
+            print(__doc__, file=sys.stderr)
+            return 2
+    except check_mcp_tools.SessionError as exc:
+        print(f"{argv[0]}: {exc}", file=sys.stderr)
+        return 1
     print("\n".join(problems) or f"{argv[0]}: read-only limits are enforced.")
     return bool(problems)
 

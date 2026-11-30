@@ -17,8 +17,8 @@ import server_rules
 import skill_gate
 import yaml
 from server_rules import SECRET_TOOL
+from skill_gate import FENCE, LINK, NAME
 
-NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 BUILTIN_TOOLS = {"Read", "Grep", "Glob", "Bash", "Skill", "Edit", "Write"}
 SKILL_SECTIONS = ("When to Use", "When Not to Use")
 AGENT_SECTIONS = ("Workflow", "Boundaries", "Output Format", "Skills")
@@ -85,8 +85,6 @@ DENIED_AAP_TOOL = re.compile(
     r"credential|setting|variable|activity|authenticator|token|webhook|stdout|launch|relaunch|"
     r"survey|ad_hoc"
 )
-LINK = re.compile(r"\[[^\]\n]*\]\(([^)\s]+)\)")
-FENCE = re.compile(r"^\s*(```|~~~).*?^\s*\1\s*$", re.M | re.S)
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", ".pytest_cache", ".ruff_cache"}
 
 
