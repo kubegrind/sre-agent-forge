@@ -67,6 +67,7 @@ def test_host_with_path_prefix_is_supported(api):
         (401, "Unauthorized"),
         (403, "RBAC"),
         (404, "Not found"),
+        (410, "expired"),
         (429, "Rate limited"),
         (500, "Request failed"),
     ],

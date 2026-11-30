@@ -19,6 +19,7 @@ from kubernetes_mcp.service import KubernetesReader
 class StubApi:
     def __init__(self):
         self.routes: dict[str, tuple[int, object]] = {}
+        self.pages: dict[str, list[tuple[int, object]]] = {}
         self.requests: list[tuple[str, str, dict[str, list[str]], dict[str, str]]] = []
         stub = self
 
@@ -29,6 +30,9 @@ class StubApi:
                     (self.command, parts.path, parse_qs(parts.query), dict(self.headers))
                 )
                 status, body = stub.routes.get(parts.path, (404, {"message": "leaky-body"}))
+                if parts.path in stub.pages:
+                    number = int(parse_qs(parts.query).get("continue", ["0"])[0])
+                    status, body = stub.pages[parts.path][number]
                 raw = body.encode() if isinstance(body, str) else json.dumps(body).encode()
                 self.send_response(status)
                 self.send_header("Content-Length", str(len(raw)))
@@ -49,6 +53,16 @@ class StubApi:
 
     def add_list(self, path: str, *items: dict, more: bool = False) -> None:
         self.add(path, {"metadata": {"continue": "next"} if more else {}, "items": list(items)})
+
+    def add_pages(self, path: str, *pages: list[dict] | int, more: bool = False) -> None:
+        """Each page names the next one. A number is an error status instead of a page."""
+        self.pages[path] = []
+        for number, page in enumerate(pages, 1):
+            if isinstance(page, int):
+                self.pages[path].append((page, {"message": "leaky-body"}))
+                continue
+            metadata = {"continue": str(number)} if more or number < len(pages) else {}
+            self.pages[path].append((200, {"metadata": metadata, "items": page}))
 
     def query(self, path: str) -> dict[str, list[str]]:
         return next(query for _, seen, query, _ in reversed(self.requests) if seen == path)

@@ -89,7 +89,10 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
         ] = None,
         limit: Limit = 50,
     ) -> Result:
-        """Get Kubernetes events for a pod, or for a whole namespace, newest first."""
+        """Get Kubernetes events for a pod, or for a whole namespace, newest first.
+
+        If newest_may_be_missing is true, the list was too long to read: name a pod instead.
+        """
         return reader.get_pod_events(namespace=namespace, pod_name=pod_name, limit=limit)
 
     @server.tool(annotations=READ_ONLY)
@@ -133,7 +136,10 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
 
     @server.tool(annotations=READ_ONLY)
     def get_rollout_status(namespace: Namespace, deployment_name: DeploymentName) -> Result:
-        """Get deployment rollout state and recent revisions."""
+        """Get deployment rollout state and recent revisions.
+
+        If revisions_newest_may_be_missing is true, the current revision may be absent.
+        """
         return reader.get_rollout_status(namespace=namespace, deployment_name=deployment_name)
 
     return server

@@ -1,9 +1,10 @@
 import json
+from types import SimpleNamespace
 
 import pytest
 
 from kubernetes_mcp import service
-from kubernetes_mcp.errors import KubernetesToolError
+from kubernetes_mcp.errors import ForbiddenRequestError, KubernetesToolError
 
 HIDDEN = "hidden" + "Value42"
 
@@ -170,6 +171,86 @@ def test_events_are_newest_first_and_limited(api, reader):
     assert "fieldSelector" not in api.query(EVENTS)
 
 
+def test_newest_event_on_a_later_page_is_found(api, reader):
+    api.add_pages(
+        EVENTS,
+        [event("old", "2026-01-01T00:00:00Z")],
+        [event("older", "2025-12-31T00:00:00Z")],
+        [event("new", "2026-01-03T00:00:00Z")],
+    )
+    result = reader.get_pod_events("shop", "web-1", 2)
+    assert [item["reason"] for item in result["events"]] == ["new", "old"]
+    assert result["newest_may_be_missing"] is False
+    assert "fetch_error" not in result
+    queries = [query for _, path, query, _ in api.requests if path == EVENTS]
+    assert [query.get("continue") for query in queries] == [None, ["1"], ["2"]]
+    # A continued list must repeat the selector and the limit of the first request.
+    assert all(query["limit"] == ["500"] and "fieldSelector" in query for query in queries)
+
+
+def test_complete_events_are_not_reported_as_missing(api, reader):
+    api.add_list(EVENTS, event("a", "2026-01-01T00:00:00Z"))
+    result = reader.get_pod_events("shop")
+    assert (result["truncated"], result["newest_may_be_missing"]) == (False, False)
+
+
+def test_event_pages_are_limited_and_reported(api, reader, monkeypatch):
+    monkeypatch.setattr(service, "MAX_PAGES", 2)
+    pages = [[event(str(i), f"2026-01-0{i}T00:00:00Z")] for i in (1, 2, 3)]
+    api.add_pages(EVENTS, *pages)
+    result = reader.get_pod_events("shop")
+    assert [item["reason"] for item in result["events"]] == ["2", "1"]
+    assert (result["truncated"], result["newest_may_be_missing"]) == (True, True)
+    assert len(api.requests) == 2
+
+
+def test_slow_event_pages_stop_at_the_deadline(api, reader, monkeypatch):
+    # Start, after page 1, after page 2. The reader's timeout is 2 seconds.
+    ticks = iter([0, 1, 2])
+    monkeypatch.setattr(service, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    api.add_pages(EVENTS, [], [], [], [])
+    result = reader.get_pod_events("shop")
+    assert result["newest_may_be_missing"] is True
+    assert len(api.requests) == 2
+
+
+def test_error_on_a_later_page_keeps_the_events_before_it(api, reader):
+    api.add_pages(EVENTS, [event("old", "2026-01-01T00:00:00Z")], 410)
+    result = reader.get_pod_events("shop")
+    assert [item["reason"] for item in result["events"]] == ["old"]
+    assert (result["truncated"], result["newest_may_be_missing"]) == (True, True)
+    assert "410" in result["fetch_error"] and "leaky-body" not in result["fetch_error"]
+
+
+def test_error_on_the_first_page_is_an_error(api, reader):
+    api.add_pages(EVENTS, 500)
+    with pytest.raises(KubernetesToolError, match="500"):
+        reader.get_pod_events("shop")
+
+
+def test_blocked_request_on_a_later_page_is_not_hidden(api, reader, monkeypatch):
+    answers = iter([{"metadata": {"continue": "1"}, "items": []}])
+
+    def get_json(path, query=None):
+        for answer in answers:
+            return answer
+        raise ForbiddenRequestError("blocked")
+
+    monkeypatch.setattr(reader._gateway, "get_json", get_json)
+    with pytest.raises(ForbiddenRequestError):
+        reader.get_pod_events("shop")
+
+
+def test_describe_pod_says_when_events_may_be_missing(api, reader):
+    api.add(POD, pod())
+    api.add_pages(EVENTS, [event("old", "2026-01-01T00:00:00Z")], 410)
+    result = reader.describe_pod("shop", "web-1")
+    assert result["events"][0]["reason"] == "old"
+    assert result["events_truncated"] is True
+    assert result["events_newest_may_be_missing"] is True
+    assert "410" in result["events_fetch_error"]
+
+
 def test_logs_query_redaction_and_line_cap(api, make_reader):
     api.add(POD + "/log", f"ok\npassword={HIDDEN}\n")
     result = make_reader(max_log_lines=10).get_pod_logs("shop", "web-1", "app", True, 9999, 60)
@@ -263,6 +344,36 @@ def test_rollout_revisions_only_include_owned_replica_sets(api, reader):
     )
     revisions = reader.get_rollout_status("shop", "web")["revisions"]
     assert [item["replica_set"] for item in revisions] == ["web-b", "web-a"]
+
+
+def owned_replica_set(name, revision):
+    return {
+        "metadata": {
+            "name": name,
+            "annotations": {"deployment.kubernetes.io/revision": revision},
+            "ownerReferences": [{"uid": "u1", "controller": True}],
+        }
+    }
+
+
+def test_current_revision_on_a_later_page_is_found(api, reader):
+    api.add(DEPLOYMENT, deployment(**DONE))
+    api.add_pages(
+        REPLICA_SETS, [owned_replica_set("web-a", "1")], [owned_replica_set("web-z", "2")]
+    )
+    result = reader.get_rollout_status("shop", "web")
+    assert [item["replica_set"] for item in result["revisions"]] == ["web-z", "web-a"]
+    assert result["revisions_truncated"] is False
+    assert result["revisions_newest_may_be_missing"] is False
+
+
+def test_missing_revisions_are_reported(api, reader):
+    api.add(DEPLOYMENT, deployment(**DONE))
+    api.add_pages(REPLICA_SETS, [owned_replica_set("web-a", "1")], 410)
+    result = reader.get_rollout_status("shop", "web")
+    assert result["revisions_truncated"] is True
+    assert result["revisions_newest_may_be_missing"] is True
+    assert "410" in result["revisions_fetch_error"]
 
 
 def test_paused_rollout(api, reader):

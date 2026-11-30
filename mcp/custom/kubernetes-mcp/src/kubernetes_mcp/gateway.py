@@ -46,6 +46,7 @@ _ALLOWED_PATHS = tuple(
 _ALLOWED_QUERY = frozenset(
     {
         "limit",
+        "continue",
         "labelSelector",
         "fieldSelector",
         "container",
@@ -179,6 +180,7 @@ def _status_error(status: int, path: str) -> KubernetesToolError:
             401: "Unauthorized. Credentials are missing or expired.",
             403: "Forbidden. The identity lacks RBAC for this read; see deploy/rbac.yaml.",
             404: "Not found. Check the name and namespace.",
+            410: "The list expired while it was read. Retry.",
             429: "Rate limited by the Kubernetes API. Retry later.",
         }.get(status, "Request failed.")
     return KubernetesToolError(f"Kubernetes API error {status or 'unknown'}: {message}")
