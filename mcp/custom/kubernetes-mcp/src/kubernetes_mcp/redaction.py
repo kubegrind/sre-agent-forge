@@ -7,6 +7,7 @@ Patterns avoid unbounded overlapping repeats because they run on untrusted input
 from __future__ import annotations
 
 import re
+from typing import Any
 
 MASK = "[REDACTED]"
 
@@ -63,10 +64,24 @@ def _redact_pem(text: str) -> str:
     return "".join(out)
 
 
+def strip_control(text: str) -> str:
+    return _CONTROL.sub("", _ANSI.sub("", text))
+
+
+def strip_all(value: Any) -> Any:
+    """Strip control sequences from every string of a decoded JSON value, keys included."""
+    if isinstance(value, str):
+        return strip_control(value)
+    if isinstance(value, list):
+        return [strip_all(item) for item in value]
+    if isinstance(value, dict):
+        return {strip_control(key): strip_all(item) for key, item in value.items()}
+    return value
+
+
 def redact(text: str) -> str:
     """Strip control sequences and mask credentials."""
-    text = _CONTROL.sub("", _ANSI.sub("", text))
-    text = _redact_pem(text)
+    text = _redact_pem(strip_control(text))
     for pattern, replacement in _PATTERNS:
         text = pattern.sub(replacement, text)
     return text

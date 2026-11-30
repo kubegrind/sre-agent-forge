@@ -144,6 +144,86 @@ def test_every_tool_succeeds_through_the_protocol(name, arguments, expected, api
     assert {method for method, *_ in api.requests} == {"GET"}
 
 
+HOSTILE = "\x1b[31m\u202e\u200b\x07"
+
+
+def poison(value):
+    if isinstance(value, str):
+        return value + HOSTILE
+    if isinstance(value, list):
+        return [poison(item) for item in value]
+    if isinstance(value, dict):
+        return {key: poison(item) for key, item in value.items()}
+    return value
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield key
+            yield from strings(item)
+
+
+@pytest.mark.parametrize("name", CALLS)
+def test_no_control_sequence_reaches_the_output(name, api, server):
+    """Every string the API returns is hostile, also in fields that the API normally validates."""
+    add_cluster(api)
+    involved = {"kind": "Pod", "name": "web-1"}
+    api.add_list(
+        "/api/v1/namespaces/shop/events",
+        {"type": "Warning", "reason": "r", "message": "m", "involvedObject": involved},
+    )
+    api.add(
+        "/api/v1/nodes/n1",
+        {
+            "metadata": {"name": "n1"},
+            "spec": {"taints": [{"key": "k", "value": "v", "effect": "e"}]},
+            "status": {
+                "conditions": [{"type": "Ready", "status": "True"}],
+                "nodeInfo": {"osImage": "os", "kubeletVersion": "v1"},
+            },
+        },
+    )
+    api.add(
+        "/api/v1/namespaces/shop/pods/web-1",
+        {
+            "metadata": {"name": "web-1", "ownerReferences": [{"kind": "ReplicaSet", "name": "r"}]},
+            "spec": {
+                "nodeSelector": {"a": "b"},
+                "tolerations": [{"key": "k"}],
+                "containers": [{"name": "app", "resources": {"limits": {"cpu": "1"}}}],
+            },
+        },
+    )
+    for path, (status, body) in api.routes.items():
+        # An empty or different continue token would start another page.
+        api.routes[path] = (status, poison(body))
+    arguments = {"scope": "nodes"} if name == "get_resource_usage" else CALLS[name]
+    result = call(server, name, arguments)
+    assert not result.is_error, result.content
+    found = list(strings(result.structured_content))
+    assert found
+    for text in found:
+        assert not set(text) & set(HOSTILE.replace("[31m", "")), text
+
+
+def test_long_event_fields_are_cut(api, server):
+    add_cluster(api)
+    long = "x" * 5000
+    api.add_list(
+        "/api/v1/namespaces/shop/events",
+        {"type": long, "involvedObject": {"kind": long, "name": long}},
+    )
+    result = call(server, "get_pod_events", {"namespace": "shop"})
+    item = result.structured_content["events"][0]
+    assert len(item["type"]) < 200 and len(item["object"]) < 400
+
+
 @pytest.mark.parametrize(
     ("name", "arguments"),
     [
