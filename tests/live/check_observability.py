@@ -123,23 +123,15 @@ class Server:
         self.session.__exit__()
 
     def call(self, tool: str, **arguments: object) -> tuple[bool, str]:
-        self.session.number += 1
-        number = self.session.number
-        params = {"name": tool, "arguments": arguments}
-        self.session.send({"id": number, "method": "tools/call", "params": params})
-        for line in self.session.process.stdout:
-            reply = json.loads(line)
-            if reply.get("id") != number:
-                continue
-            if "error" in reply:
-                text, ok = json.dumps(reply["error"]), False
-            else:
-                content = reply["result"].get("content", [])
-                text = " ".join(part.get("text", "") for part in content)
-                ok = not reply["result"].get("isError")
-            outputs.append(text)
-            return ok, text
-        raise SystemExit(f"{tool}: the server closed the connection")
+        reply = self.session.request("tools/call", {"name": tool, "arguments": arguments})
+        if "error" in reply:
+            text, ok = json.dumps(reply["error"]), False
+        else:
+            content = reply["result"].get("content", [])
+            text = " ".join(part.get("text", "") for part in content)
+            ok = not reply["result"].get("isError")
+        outputs.append(text)
+        return ok, text
 
 
 def value(text: str, label: str) -> float:

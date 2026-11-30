@@ -70,23 +70,12 @@ class Server:
     def call(self, tool: str, **arguments: object) -> tuple[bool, str]:
         global calls
         calls += 1
-        self.session.number += 1
-        number = self.session.number
-        params = {"name": tool, "arguments": arguments}
-        self.session.send({"id": number, "method": "tools/call", "params": params})
-        for line in self.session.process.stdout:
-            try:
-                reply = json.loads(line)
-            except ValueError:
-                continue
-            if reply.get("id") != number:
-                continue
-            result = reply.get("result", {})
-            text = " ".join(part.get("text", "") for part in result.get("content", []))
-            text = text or json.dumps(reply.get("error", result))
-            expect(CANARY not in text, f"{tool}: a credential is in the output")
-            return "error" not in reply and not result.get("isError"), text
-        raise SystemExit(f"{tool}: the server closed the connection")
+        reply = self.session.request("tools/call", {"name": tool, "arguments": arguments})
+        result = reply.get("result", {})
+        text = " ".join(part.get("text", "") for part in result.get("content", []))
+        text = text or json.dumps(reply.get("error", result))
+        expect(CANARY not in text, f"{tool}: a credential is in the output")
+        return "error" not in reply and not result.get("isError"), text
 
 
 def failed_query(text: str) -> str:

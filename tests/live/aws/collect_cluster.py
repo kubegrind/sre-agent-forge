@@ -19,6 +19,15 @@ import check_mcp_tools  # noqa: E402
 def main(argv: list[str]) -> int:
     output, kubeconfig, *namespaces = argv
     results: dict[str, dict] = {}
+    try:
+        read(kubeconfig, namespaces, results)
+    finally:
+        # Keep what was read if a later call fails.
+        Path(output).write_text(json.dumps(results, indent=1), encoding="utf-8")
+    return 0
+
+
+def read(kubeconfig: str, namespaces: list[str], results: dict[str, dict]) -> None:
     server = check_mcp_tools.find_server("kubernetes-mcp")
     server["env"] = {}
     with (
@@ -45,8 +54,6 @@ def main(argv: list[str]) -> int:
                 call("get_pod_events", namespace=namespace, pod_name=name)
                 for previous in (False, True):
                     call("get_pod_logs", namespace=namespace, pod_name=name, previous=previous)
-    Path(output).write_text(json.dumps(results, indent=1), encoding="utf-8")
-    return 0
 
 
 if __name__ == "__main__":

@@ -351,6 +351,29 @@ def test_selection_and_duplicates(good, tmp_path):
         installer.load_lock(path)
 
 
+BROKEN_LOCKS = [
+    (b'{"skills": ', "not valid JSON"),
+    (b"", "not valid JSON"),
+    (b'{"skills": "\xff"}', "not valid JSON"),
+    (b"[]", "has no sources"),
+    (b'{"sources": {}, "rejected": {}}', "has no skills"),
+    (b'{"sources": {}, "skills": [], "rejected": {}}', "has no skills"),
+]
+
+
+@pytest.mark.parametrize(("content", "expected"), BROKEN_LOCKS)
+def test_broken_lock_file_is_a_clear_error(tmp_path, monkeypatch, capsys, content, expected):
+    path = tmp_path / "lock.json"
+    path.write_bytes(content)
+    with pytest.raises(installer.InstallError, match=expected):
+        installer.load_lock(path)
+    load = installer.load_lock
+    monkeypatch.setattr(installer, "load_lock", lambda: load(path))
+    for main in (installer.main, audit_upstream.main):
+        assert main([]) == 1
+        assert expected in capsys.readouterr().err
+
+
 def test_download_accepts_only_full_commits():
     with pytest.raises(installer.InstallError, match="40-character"):
         installer.download("o/r", "main")

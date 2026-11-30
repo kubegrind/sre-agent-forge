@@ -67,8 +67,15 @@ def reject_duplicates(pairs: list[tuple[str, object]]) -> dict:
 
 
 def load_lock(path: Path = LOCK) -> dict:
-    text = path.read_text(encoding="utf-8")
-    return json.loads(text, object_pairs_hook=reject_duplicates)
+    try:
+        text = path.read_text(encoding="utf-8")
+        lock = json.loads(text, object_pairs_hook=reject_duplicates)
+    except ValueError as exc:
+        raise InstallError(f"the lock file is not valid JSON: {exc}") from exc
+    for key in ("sources", "skills", "rejected"):
+        if not isinstance(lock, dict) or not isinstance(lock.get(key), dict):
+            raise InstallError(f"the lock file has no {key}")
+    return lock
 
 
 def sha256(data: bytes) -> str:

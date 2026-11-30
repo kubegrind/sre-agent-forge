@@ -185,6 +185,14 @@ def test_breakage_is_reported(repo, path, old, new, expected):
     assert any(expected in error for error in validate(repo))
 
 
+def test_broken_or_missing_lock_file_is_reported(repo):
+    path = repo / LOCK
+    path.write_text(path.read_text(encoding="utf-8")[:-20], encoding="utf-8")
+    assert any("not valid JSON" in error for error in validate(repo))
+    path.unlink()
+    assert any("upstream.lock.json" in error for error in validate(repo))
+
+
 def test_reserved_skill_name_is_reported(repo):
     (repo / "skills/azure-kusto").mkdir()
     assert any("reserved" in error for error in validate(repo))
