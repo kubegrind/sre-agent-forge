@@ -11,7 +11,7 @@
 
 **Agents.** Write an agent only for a restricted tool list, a workflow across skills, or an enforced output format; otherwise write a skill. List each agent in the root README. Format: [agent-template.md](agent-template.md).
 
-**MCP.** Use the vendor's official server when one exists, and do not call a community server official. Add a catalog entry first. A server in `mcp/configs` also needs its rules in `scripts/server_rules.py`, otherwise validation fails. Agents may list only tools that are allowed there or named in the server's own configuration; read what a tool does before allowing it. Upstream skills are added to `skills/upstream.lock.json` after the [review](upstream-skills.md#add-a-skill), never copied. A custom server goes in `mcp/custom/<name>-mcp/`, modeled on `kubernetes-mcp`, with a README, lock file, tests and least-privilege permissions.
+**MCP.** Use the vendor's official server when one exists, and do not call a community server official. Add a catalog entry first. A server in `mcp/configs` also needs its rules in `scripts/server_rules.py`, otherwise validation fails. Agents may list only tools that are allowed there or named in the server's own configuration; read what a tool does before allowing it. Upstream skills are added to `skills/upstream.lock.json` after the [review](upstream-skills.md#add-a-skill), never copied. A custom server goes in `mcp/custom/<name>-mcp/`, modeled on `kubernetes-mcp`, with a README, lock file, tests and least-privilege permissions. If it runs commands on hosts, see the [security model](security.md#model) first.
 
 **Code.** Comment only on what the code cannot say: constraints, security decisions, surprising behavior. Skill scripts use the standard library only.
 
