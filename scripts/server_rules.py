@@ -1,7 +1,8 @@
 """What each MCP server in mcp/configs must look like. A server without an entry here is rejected.
 
 A rule takes the server's configuration and returns its problems. To add a server, add its rules to
-SERVER_RULES: which program or address it is, and what keeps it read-only.
+SERVER_RULES: which program or address it is, and what keeps it read-only. Agents may list only the
+tools that `agent_tools_of` returns.
 """
 
 from __future__ import annotations
@@ -10,7 +11,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-from check_mcp_tools import REVIEWED_TOOLS
+from check_mcp_tools import REVIEWED_TOOLS, allowlist
 
 Rule = Callable[[dict], list[str]]
 
@@ -42,6 +43,94 @@ DENIED_PROMETHEUS_TOOLS = {
     "quit",
     "reload",
     "snapshot",
+}
+# The tools an agent may list, for servers whose configuration does not name its tools. Read what a
+# tool does before adding it here: several of these servers also have write tools.
+AGENT_TOOLS: dict[str, set[str]] = {
+    "aks-mcp": {
+        "aks_advisor_recommendation",
+        "aks_detector",
+        "aks_monitoring",
+        "aks_network_resources",
+    },
+    "argocd": {
+        "get_application",
+        "get_application_resource_tree",
+        "get_resource_events",
+        "list_applications",
+    },
+    "aws-mcp": {
+        "aws___read_documentation",
+        "aws___search_documentation",
+    },
+    "azure-devops": {
+        "pipelines_build",
+        "pipelines_run",
+        "repo_pull_request",
+    },
+    "github": {
+        "actions_list",
+        "get_commit",
+        "get_file_contents",
+        "list_code_scanning_alerts",
+        "list_commits",
+        "list_dependabot_alerts",
+        "list_pull_requests",
+        "list_secret_scanning_alerts",
+        "pull_request_read",
+    },
+    "grafana": {
+        "alerting_rules_read",
+        "alerting_silences_read",
+        "check_datasources_health",
+        "generate_deeplink",
+        "get_annotation_tags",
+        "get_annotations",
+        "get_dashboard_panel_queries",
+        "get_dashboard_property",
+        "get_dashboard_summary",
+        "list_datasources",
+        "list_loki_label_names",
+        "list_prometheus_label_values",
+        "list_prometheus_metric_names",
+        "query_loki_logs",
+        "query_prometheus",
+        "query_prometheus_histogram",
+        "search_dashboards",
+    },
+    "linux-mcp": {
+        "get_cpu_information",
+        "get_disk_usage",
+        "get_hardware_information",
+        "get_journal_logs",
+        "get_listening_ports",
+        "get_memory_information",
+        "get_network_connections",
+        "get_network_interfaces",
+        "get_process_info",
+        "get_service_logs",
+        "get_service_status",
+        "get_system_information",
+        "list_block_devices",
+        "list_directories",
+        "list_processes",
+        "list_services",
+        "pcp_list_metrics",
+        "pcp_performance_summary",
+        "pcp_query_metrics",
+    },
+    "microsoft-learn": {
+        "microsoft_docs_fetch",
+        "microsoft_docs_search",
+    },
+    "terraform": {
+        "get_latest_module_version",
+        "get_latest_provider_version",
+        "get_module_details",
+        "get_provider_details",
+        "search_modules",
+        "search_provider_docs",
+    },
 }
 AZURE_DEVOPS_DOMAINS = {"core", "pipelines", "repositories"}
 # Options that name the package to run, options that name a further package, and other options
@@ -232,9 +321,13 @@ def aws(name: str) -> Rule:
     return rule
 
 
-def prometheus_tools(server: dict) -> list[str]:
+def prometheus_allowlist(server: dict) -> set[str]:
     prefix = "--mcp.tools="
-    tools = {a.removeprefix(prefix) for a in server.get("args", []) if a.startswith(prefix)}
+    return {a.removeprefix(prefix) for a in server.get("args", []) if a.startswith(prefix)}
+
+
+def prometheus_tools(server: dict) -> list[str]:
+    tools = prometheus_allowlist(server)
     if not tools or tools & DENIED_PROMETHEUS_TOOLS or any("," in tool for tool in tools):
         # Without an allowlist the server also exposes quit and reload.
         return ["must name read tools with --mcp.tools"]
@@ -287,3 +380,12 @@ def problems(name: str, server: dict) -> list[str]:
     for rule in (*COMMON_RULES, *(rules or ())):
         found += rule(server)
     return [f"{name}: {problem}" for problem in found]
+
+
+def agent_tools_of(name: str, server: dict) -> set[str]:
+    """The tools of a server that an agent may list. Anything not named is refused."""
+    if name in REVIEWED_TOOLS:
+        return REVIEWED_TOOLS[name][1]
+    if name == "prometheus":
+        return (prometheus_allowlist(server) - DENIED_PROMETHEUS_TOOLS) | PROMETHEUS_CORE_TOOLS
+    return AGENT_TOOLS.get(name, set()) | allowlist(server.get("args", []))

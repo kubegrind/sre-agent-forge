@@ -7,7 +7,16 @@ from pathlib import Path
 import pytest
 import server_rules
 from install_skills import load_lock
-from validate_repo import front_matter, validate
+from validate_repo import (
+    DENIED_LINUX_TOOLS,
+    MCP_TOOL,
+    WRITE_WORD,
+    allowed_tools,
+    check_aap_config,
+    check_mcp_tool,
+    front_matter,
+    validate,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT = ".claude/agents/kubernetes-troubleshooter.md"
@@ -51,7 +60,12 @@ def test_repository_is_valid(repo):
     [
         (AGENT, "name: kubernetes-troubleshooter", "name: other", "name must be"),
         (AGENT, "'mcp__kubernetes-mcp__list_pods'", "'mcp__kubernetes-mcp__*'", "not a known tool"),
-        (AGENT, "kubernetes-mcp__list_pods'", "kubernetes-mcp__list_podz'", "has no tool"),
+        (
+            AGENT,
+            "kubernetes-mcp__list_pods'",
+            "kubernetes-mcp__list_podz'",
+            "not an allowed read tool",
+        ),
         (AGENT, "argocd__get_application'", "argocd__sync_application'", "write tool"),
         (AGENT, "'mcp__argocd__list_", "'mcp__unknown__list_", "not in the example config"),
         (AGENT, "## Escalation", "## Other", "Escalation"),
@@ -69,7 +83,7 @@ def test_repository_is_valid(repo):
             "'mcp__azure__keyvault_secret_get'",
             "can return secrets",
         ),
-        (SRE, "'mcp__azure__group_list'", "'mcp__azure__redis_list'", "--tool allowlist"),
+        (SRE, "'mcp__azure__group_list'", "'mcp__azure__redis_list'", "not an allowed read tool"),
         (AKS, "'mcp__aks-mcp__aks_detector'", "'mcp__aks-mcp__call_kubectl'", "can return secrets"),
         (SRE, "- `azure-diagnostics`", "- `azure-deploy`", "unknown skill 'azure-deploy'"),
         (AZURE, '"--read-only"', '"--debug"', "must use --read-only"),
@@ -108,9 +122,14 @@ def test_repository_is_valid(repo):
             LINUX,
             "cloudwatch__get_active_alarms'",
             "cloudwatch__cancel_logs_insight_query'",
-            "not a reviewed",
+            "not an allowed read tool",
         ),
-        (OBSERVABILITY, "cloudtrail__lookup_events'", "cloudtrail__lake_query'", "not a reviewed"),
+        (
+            OBSERVABILITY,
+            "cloudtrail__lookup_events'",
+            "cloudtrail__lake_query'",
+            "not an allowed read tool",
+        ),
         (AWS, "cloudwatch-mcp-server==0.3.2", "cloudwatch-mcp-server==0.4.0", "reviewed version"),
         (AWS, "len(s) == 1 and ", "", "must refuse other profiles"),
         (AWS, "os.environ.pop(k)", "k", "must refuse other profiles"),
@@ -123,8 +142,8 @@ def test_repository_is_valid(repo):
         (SRE, "'Skill'", "'Skill', Bash", "must not have Bash"),
         (SRE, "'Skill'", "'Skill', \"Bash\"", "must not have Bash"),
         (AGENT, "'Skill'", "'Skill', Write", "must not have Write"),
-        (OBSERVABILITY, "prometheus__ready'", "prometheus__quit'", "is not allowed"),
-        (OBSERVABILITY, "prometheus__ready'", "prometheus__config'", "is not allowed"),
+        (OBSERVABILITY, "prometheus__ready'", "prometheus__quit'", "not an allowed read tool"),
+        (OBSERVABILITY, "prometheus__ready'", "prometheus__config'", "not an allowed read tool"),
         (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=reload", "must name read tools"),
         (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=all", "must name read tools"),
         (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=ready,quit", "must name read tools"),
@@ -132,9 +151,9 @@ def test_repository_is_valid(repo):
         (PROMETHEUS, "127.0.0.1:0", ":8080", "must use --web.listen-address"),
         (CONFIG, "--usage-stats=disabled", "--usage-stats=enabled", "grafana: must use"),
         (CONFIG, '"--disable-write"', '"--debug"', "grafana: must use"),
-        (LINUX, "get_disk_usage'", "read_file'", "denied by the linux-mcp policy"),
-        (ANSIBLE, "__jobs_list'", "__credentials_list'", "not in the read-only AAP toolset"),
-        (ANSIBLE, "__jobs_list'", "__hosts_list'", "not in the read-only AAP toolset"),
+        (LINUX, "get_disk_usage'", "read_file'", "not an allowed read tool"),
+        (ANSIBLE, "__jobs_list'", "__credentials_list'", "not an allowed read tool"),
+        (ANSIBLE, "__jobs_list'", "__hosts_list'", "not an allowed read tool"),
         (AAP, "allow_write_operations: false", "allow_write_operations: true", "must be false"),
         (AAP, "controller.jobs_list", "controller.job_templates_launch_create", "allowed read"),
         (AAP, "controller.jobs_list", "controller.jobs_stdout_retrieve", "allowed read"),
@@ -272,10 +291,51 @@ def test_renamed_server_is_reported(repo):
             text.replace('"MCP_READ_ONLY": "true"', '"MCP_READ_ONLY": "false"'), "utf-8"
         )
     errors = validate(repo)
-    assert len(errors) == 1 and "argocd-two: has no rules" in errors[0]
+    assert any("argocd-two: has no rules" in error for error in errors)
+    assert any("mcp__argocd-two__get_application is not an allowed" in error for error in errors)
 
 
 def test_investigation_agents_have_no_shell():
     for path in (ROOT / ".claude/agents").glob("azure-*.md"):
         tools = front_matter(path, [])[0]["tools"]
         assert ("Bash" in tools) == (path.stem == "azure-infrastructure-engineer")
+
+
+def used_tools():
+    used = {}
+    for path in (ROOT / ".claude/agents").glob("*.md"):
+        for tool in front_matter(path, [])[0]["tools"]:
+            if match := MCP_TOOL.fullmatch(tool):
+                used.setdefault(match[1], set()).add(match[2])
+    return used
+
+
+@pytest.mark.parametrize("server", server_rules.SERVER_RULES)
+def test_a_tool_that_nobody_allowed_is_reported(server):
+    """Names without a write verb must not pass either."""
+    servers = configured()
+    allowed = allowed_tools(ROOT, servers, check_aap_config(ROOT, []))
+    for name in ("harmless", "aws___call_aws", "repo_vote", "server", "core"):
+        errors = []
+        check_mcp_tool(Path("a.md"), f"mcp__{server}__{name}", servers, allowed, errors)
+        assert any("not an allowed read tool" in error for error in errors), name
+
+
+@pytest.mark.parametrize("server", server_rules.AGENT_TOOLS)
+def test_listed_tools_are_used_and_the_server_is_known(server):
+    """An unused entry would allow a tool that no agent needs."""
+    assert server in server_rules.SERVER_RULES
+    assert server_rules.AGENT_TOOLS[server] == used_tools()[server]
+
+
+def test_denied_tools_are_in_no_allowlist():
+    assert not server_rules.AGENT_TOOLS["linux-mcp"] & set(DENIED_LINUX_TOOLS)
+    prometheus = server_rules.agent_tools_of("prometheus", {"args": ["--mcp.tools=quit"]})
+    assert not prometheus & server_rules.DENIED_PROMETHEUS_TOOLS
+
+
+@pytest.mark.parametrize(
+    "name", ["put_x", "modify_x", "x_terminate", "drain-node", "enable_x", "approve", "restore_db"]
+)
+def test_write_verbs_are_recognized(name):
+    assert WRITE_WORD.search(name)
