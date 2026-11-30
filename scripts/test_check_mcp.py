@@ -40,6 +40,17 @@ def test_agents_use_only_allowed_azure_tools():
     assert json.dumps(args).count("--read-only") == 1
 
 
+@pytest.mark.parametrize("quote", ["'", '"', ""])
+def test_agent_tools_do_not_depend_on_quotes(tmp_path, monkeypatch, quote):
+    agents = tmp_path / ".claude/agents"
+    agents.mkdir(parents=True)
+    tools = [f"{quote}{name}{quote}" for name in ("mcp__a__x", "mcp__a__y-z", "mcp__a-b__other")]
+    text = f"---\nname: n\ntools: [{', '.join(tools)}]\n---\n\nNever use mcp__a__body.\n"
+    (agents / "n.md").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(check_mcp_tools, "ROOT", tmp_path)
+    assert check_mcp_tools.agent_tools("a") == {"x", "y-z"}
+
+
 def test_policy_check_needs_a_known_server(capsys):
     assert check_mcp_policy.main(["unknown"]) == 2
     assert "linux-mcp" in capsys.readouterr().err

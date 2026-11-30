@@ -64,9 +64,13 @@ def expand(value: str, env: dict[str, str]) -> str:
 
 
 def agent_tools(server: str) -> set[str]:
-    pattern = re.compile(rf"'mcp__{re.escape(server)}__([\w-]+)'")
-    agents = (ROOT / ".claude/agents").glob("*.md")
-    return {name for path in agents for name in pattern.findall(path.read_text(encoding="utf-8"))}
+    """The server's tools in the frontmatter of any agent, whatever YAML quoting it uses."""
+    pattern = re.compile(rf"(?<![\w-])mcp__{re.escape(server)}__([\w-]+)")
+    names: set[str] = set()
+    for path in (ROOT / ".claude/agents").glob("*.md"):
+        front = re.match(r"---\n(.*?)\n---\n", path.read_text(encoding="utf-8"), re.S)
+        names.update(pattern.findall(front[1]) if front else ())
+    return names
 
 
 def allowlist(args: list[str]) -> set[str]:

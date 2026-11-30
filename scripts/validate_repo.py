@@ -67,12 +67,38 @@ SKILL_KEYS = {
     "security",
 }
 INTEGRATIONS = ("usable", "guidance-only")
-# These agents propose changes and never run commands.
-NO_SHELL_AGENTS = {
-    "linux-sre",
-    "ansible-automation-engineer",
-    "ai-inference-sre",
-    "observability-sre",
+SHELL_TOOLS = {"Bash", "Edit", "Write"}
+# Every other agent proposes changes and never runs commands or edits files.
+SHELL_AGENTS = {
+    "azure-infrastructure-engineer": {"Bash", "Edit", "Write"},
+    "incident-responder": {"Bash"},
+    "kubernetes-troubleshooter": {"Bash"},
+    "log-triage-agent": {"Bash"},
+    "security-auditor": {"Bash"},
+    "terraform-engineer": {"Bash", "Edit", "Write"},
+}
+GITHUB_URL = "https://api.githubcopilot.com/mcp/readonly"
+# Options that name the package to run, options that name a further package, and other options
+# that take a value. The first positional argument is the package if the first kind is absent.
+LAUNCHERS: dict[str, tuple[set[str], set[str], set[str]]] = {
+    "npx": ({"-p", "--package"}, set(), set()),
+    "uvx": ({"--from"}, {"--with", "-w"}, {"--python", "-p", "--exclude-newer"}),
+    "docker": (
+        set(),
+        set(),
+        {"-e", "--env", "-v", "--volume", "--mount", "--network", "--name"},
+    ),
+}
+PINNED = {
+    "npx": re.compile(r"(?:@[\w.-]+/)?[\w.-]+@\d+\.\d+\.\d+(?:[-+][\w.+-]+)?"),
+    "uvx": re.compile(
+        r"[\w.-]+(?:\[[\w,.-]+\])?(?:==|@)\d+(?:\.\d+)+(?:(?:a|b|rc|\.post|\.dev)\d+)*"
+        r"|git\+https://\S+@[0-9a-f]{40}"
+    ),
+    "docker": re.compile(
+        r"[\w./:-]+:v?\d+\.\d+\.\d+(?:-[\w.-]+)?(?:@sha256:[0-9a-f]{64})?"
+        r"|[\w./:-]+@sha256:[0-9a-f]{64}"
+    ),
 }
 # Reads that can expose credentials or arbitrary files.
 DENIED_LINUX_TOOLS = ("read_file", "read_log_file", "list_files")
@@ -342,8 +368,9 @@ def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str])
                 errors.append(f"{path}: {tool} is not allowed")
             if server == "aap-mcp" and name not in aap_tools:
                 errors.append(f"{path}: {tool} is not in the read-only AAP toolset")
-        if path.stem in NO_SHELL_AGENTS and {"Bash", "Edit", "Write"} & set(map(str, tools)):
-            errors.append(f"{path}: must not have Bash, Edit or Write")
+        shell = SHELL_TOOLS & set(map(str, tools))
+        for tool in sorted(shell - SHELL_AGENTS.get(path.stem, set())):
+            errors.append(f"{path}: must not have {tool}, see SHELL_AGENTS")
         if len(tools) != len(set(map(str, tools))):
             errors.append(f"{path}: duplicate tools")
         if used:
@@ -406,6 +433,36 @@ def check_configs(root: Path, errors: list[str]) -> dict:
     return servers
 
 
+def packages(launcher: str, args: list[str]) -> list[str]:
+    """The packages or the image that a launcher runs. An unknown option's value counts as one."""
+    primary, further, valued = LAUNCHERS[launcher]
+    if launcher == "docker" and args[:1] == ["run"]:
+        args = args[1:]
+    found: list[str] = []
+    named = False
+    rest = iter(args)
+    for arg in rest:
+        option, equals, value = arg.partition("=")
+        if option in primary | further:
+            found.append(value if equals else next(rest, ""))
+            named = named or option in primary
+        elif option in valued:
+            if not equals:
+                next(rest, None)
+        elif not arg.startswith("-"):
+            return found if named else [*found, arg]
+    return found or [""]
+
+
+def check_pins(path: Path, name: str, server: dict, errors: list[str]) -> None:
+    launcher = Path(server.get("command", "")).stem
+    if launcher not in LAUNCHERS:
+        return
+    for package in packages(launcher, server.get("args", [])):
+        if not PINNED[launcher].fullmatch(package):
+            errors.append(f"{path}: {name} must pin a version, not {package!r}")
+
+
 def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None:
     for key, value in {**server.get("env", {}), **server.get("headers", {})}.items():
         # AZURE_TOKEN_CREDENTIALS names a credential type and holds no secret.
@@ -414,8 +471,7 @@ def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None
         if SECRET_KEY.search(key) and not re.fullmatch(r"(?:Bearer )?\$\{\w+\}", value):
             errors.append(f"{path}: {name}.{key} must be a variable reference")
     args = server.get("args", [])
-    if any(arg.endswith("@latest") for arg in args):
-        errors.append(f"{path}: {name} must pin a version")
+    check_pins(path, name, server, errors)
     if name in ("azure", "azure-arm") and "--read-only" not in args:
         errors.append(f"{path}: {name} must use --read-only")
     if name == "azure" and "--disable-proxy-tools" not in args:
@@ -423,7 +479,13 @@ def check_server(path: Path, name: str, server: dict, errors: list[str]) -> None
         errors.append(f"{path}: azure must use --disable-proxy-tools")
     if name == "aks-mcp" and "readonly" not in args:
         errors.append(f"{path}: aks-mcp must use --access-level readonly")
+    if name == "aws-mcp" and "--read-only" not in args:
+        errors.append(f"{path}: aws-mcp must use --read-only")
+    if name == "github" and server.get("url") != GITHUB_URL:
+        errors.append(f"{path}: github must use the read-only endpoint")
     env = server.get("env", {})
+    if name == "argocd" and env.get("MCP_READ_ONLY") != "true":
+        errors.append(f"{path}: argocd must set MCP_READ_ONLY to true")
     if name == "linux-mcp" and (
         env.get("LINUX_MCP_TOOLSET") != "fixed"
         or env.get("LINUX_MCP_HOST_MODE") != "remote-only"
