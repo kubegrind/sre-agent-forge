@@ -1,14 +1,17 @@
 """Protocol-level tests through a real MCP client."""
 
 import asyncio
+import inspect
 import os
 import sys
 
 import pytest
 from mcp import Client, StdioServerParameters
 
+from kubernetes_mcp import server as server_module
 from kubernetes_mcp.config import Settings
 from kubernetes_mcp.server import create_server
+from kubernetes_mcp.service import KubernetesReader
 from tests.conftest import build_gateway
 
 TOOLS = {
@@ -57,6 +60,88 @@ def test_structured_result(api, server):
     result = call(server, "list_pods", {})
     assert not result.is_error
     assert result.structured_content == {"count": 0, "pods": [], "truncated": False}
+
+
+# Every parameter of every tool, with values that differ from each other and from the defaults.
+CALLS = {
+    "list_namespaces": {"limit": 7},
+    "list_pods": {"namespace": "shop", "label_selector": "app=web", "limit": 7},
+    "get_pod_logs": {
+        "namespace": "shop",
+        "pod_name": "web-1",
+        "container": "app",
+        "previous": True,
+        "tail_lines": 11,
+        "since_seconds": 13,
+        "timestamps": False,
+    },
+    "get_pod_events": {"namespace": "shop", "pod_name": "web-1", "limit": 7},
+    "get_deployment_status": {"namespace": "shop", "deployment_name": "web"},
+    "describe_pod": {"namespace": "shop", "pod_name": "web-1"},
+    "get_node_health": {"node_name": "n1", "limit": 7},
+    "get_resource_usage": {"scope": "nodes", "namespace": "shop", "limit": 7},
+    "get_service_endpoints": {"namespace": "shop", "service_name": "web-svc"},
+    "get_rollout_status": {"namespace": "shop", "deployment_name": "web"},
+}
+
+
+def test_every_tool_has_a_call():
+    assert CALLS.keys() == TOOLS
+
+
+@pytest.mark.parametrize("name", CALLS)
+def test_arguments_reach_the_parameter_of_the_same_name(name, monkeypatch):
+    seen = []
+
+    def record(self, *args, **kwargs):
+        signature = inspect.signature(getattr(KubernetesReader, name))
+        bound = signature.bind(self, *args, **kwargs)
+        seen.append({k: v for k, v in bound.arguments.items() if k != "self"})
+        return {"tool": name}
+
+    recorder = type("Recorder", (), {"__init__": lambda *_: None, name: record})
+    monkeypatch.setattr(server_module, "KubernetesReader", recorder)
+    result = call(create_server(Settings()), name, CALLS[name])
+    assert not result.is_error
+    assert result.structured_content == {"tool": name}
+    assert seen == [CALLS[name]]
+    parameters = inspect.signature(getattr(KubernetesReader, name)).parameters
+    assert CALLS[name].keys() == parameters.keys() - {"self"}
+
+
+def add_cluster(api):
+    shop, metrics = "/api/v1/namespaces/shop", "/apis/metrics.k8s.io/v1beta1"
+    item = {"metadata": {"name": "web", "namespace": "shop", "uid": "u1"}}
+    api.add_list("/api/v1/namespaces", {"metadata": {"name": "shop"}})
+    api.add_list(f"{shop}/pods", {"metadata": {"name": "web-1"}})
+    api.add(f"{shop}/pods/web-1", {"metadata": {"name": "web-1"}})
+    api.add(f"{shop}/pods/web-1/log", "hello from web-1")
+    api.add_list(f"{shop}/events", {"reason": "Started"})
+    api.add(f"{shop}/services/web-svc", {"spec": {"type": "ClusterIP"}})
+    api.add("/api/v1/nodes/n1", {"metadata": {"name": "n1"}})
+    api.add("/apis/apps/v1/namespaces/shop/deployments/web", item)
+    api.add_list("/apis/apps/v1/namespaces/shop/replicasets")
+    api.add_list("/apis/discovery.k8s.io/v1/namespaces/shop/endpointslices")
+    api.add_list(f"{metrics}/nodes", {"metadata": {"name": "n1"}, "usage": {"cpu": "1"}})
+    api.add_list(f"{metrics}/namespaces/shop/pods", {"metadata": {"name": "web-1"}})
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments", "expected"),
+    [
+        *((name, CALLS[name], "") for name in CALLS if name != "get_resource_usage"),
+        ("get_pod_logs", CALLS["get_pod_logs"], "hello from web-1"),
+        ("get_resource_usage", {"scope": "nodes"}, "n1"),
+        ("get_resource_usage", {"namespace": "shop"}, "web-1"),
+    ],
+)
+def test_every_tool_succeeds_through_the_protocol(name, arguments, expected, api, server):
+    add_cluster(api)
+    result = call(server, name, arguments)
+    assert not result.is_error, result.content
+    assert result.structured_content
+    assert expected in result.content[0].text
+    assert {method for method, *_ in api.requests} == {"GET"}
 
 
 @pytest.mark.parametrize(

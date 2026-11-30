@@ -41,7 +41,7 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
     @server.tool(annotations=READ_ONLY)
     def list_namespaces(limit: Limit = 100) -> Result:
         """List namespaces and their phase."""
-        return reader.list_namespaces(limit)
+        return reader.list_namespaces(limit=limit)
 
     @server.tool(annotations=READ_ONLY)
     def list_pods(
@@ -54,7 +54,7 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
         limit: Limit = 100,
     ) -> Result:
         """List pods with phase, readiness, restart count and problem reasons."""
-        return reader.list_pods(namespace, label_selector, limit)
+        return reader.list_pods(namespace=namespace, label_selector=label_selector, limit=limit)
 
     @server.tool(annotations=READ_ONLY)
     def get_pod_logs(
@@ -72,7 +72,13 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
     ) -> Result:
         """Get recent container logs, size-limited, with common credential shapes redacted."""
         return reader.get_pod_logs(
-            namespace, pod_name, container, previous, tail_lines, since_seconds, timestamps
+            namespace=namespace,
+            pod_name=pod_name,
+            container=container,
+            previous=previous,
+            tail_lines=tail_lines,
+            since_seconds=since_seconds,
+            timestamps=timestamps,
         )
 
     @server.tool(annotations=READ_ONLY)
@@ -84,12 +90,12 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
         limit: Limit = 50,
     ) -> Result:
         """Get Kubernetes events for a pod, or for a whole namespace, newest first."""
-        return reader.get_pod_events(namespace, pod_name, limit)
+        return reader.get_pod_events(namespace=namespace, pod_name=pod_name, limit=limit)
 
     @server.tool(annotations=READ_ONLY)
     def get_deployment_status(namespace: Namespace, deployment_name: DeploymentName) -> Result:
         """Get deployment replica counts, strategy, images and conditions."""
-        return reader.get_deployment_status(namespace, deployment_name)
+        return reader.get_deployment_status(namespace=namespace, deployment_name=deployment_name)
 
     @server.tool(annotations=READ_ONLY)
     def describe_pod(namespace: Namespace, pod_name: PodName) -> Result:
@@ -97,7 +103,7 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
 
         Environment variable values, command lines and annotations are never returned.
         """
-        return reader.describe_pod(namespace, pod_name)
+        return reader.describe_pod(namespace=namespace, pod_name=pod_name)
 
     @server.tool(annotations=READ_ONLY)
     def get_node_health(
@@ -105,7 +111,7 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
         limit: Limit = 50,
     ) -> Result:
         """Get node readiness, pressure conditions, taints and allocatable resources."""
-        return reader.get_node_health(node_name, limit)
+        return reader.get_node_health(node_name=node_name, limit=limit)
 
     @server.tool(annotations=READ_ONLY)
     def get_resource_usage(
@@ -116,19 +122,19 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
         limit: Limit = 100,
     ) -> Result:
         """Get current CPU and memory usage. Needs metrics-server."""
-        return reader.get_resource_usage(scope, namespace, limit)
+        return reader.get_resource_usage(scope=scope, namespace=namespace, limit=limit)
 
     @server.tool(annotations=READ_ONLY)
     def get_service_endpoints(
         namespace: Namespace, service_name: Annotated[str, Field(description="Service name")]
     ) -> Result:
         """Get a service's selector, ports, and ready and not-ready endpoints."""
-        return reader.get_service_endpoints(namespace, service_name)
+        return reader.get_service_endpoints(namespace=namespace, service_name=service_name)
 
     @server.tool(annotations=READ_ONLY)
     def get_rollout_status(namespace: Namespace, deployment_name: DeploymentName) -> Result:
         """Get deployment rollout state and recent revisions."""
-        return reader.get_rollout_status(namespace, deployment_name)
+        return reader.get_rollout_status(namespace=namespace, deployment_name=deployment_name)
 
     return server
 
