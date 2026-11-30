@@ -10,10 +10,12 @@ azure-arm cannot be checked this way, because its tools appear only after sign-i
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -22,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE_POLICY = ROOT / "mcp/configs/linux-mcp-policy.example.yaml"
+# For one request, not for a session.
 TIMEOUT_SECONDS = 240
 # These servers publish no annotations. The API calls of the named tools were read in the pinned
 # version, and only read. A new version needs a new review.
@@ -114,12 +117,12 @@ class Session:
             stderr=subprocess.DEVNULL,
             env=env,
             cwd=ROOT,
+            start_new_session=os.name != "nt",
         )
-        self.timer = threading.Timer(TIMEOUT_SECONDS, self.process.kill)
+        self.timed_out = False
         self.number = 0
 
     def __enter__(self) -> Session:
-        self.timer.start()
         client = {"name": "check", "version": "0"}
         version = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client}
         try:
@@ -131,34 +134,71 @@ class Session:
         return self
 
     def __exit__(self, *_: object) -> None:
-        self.timer.cancel()
+        self._kill()
+        self.process.wait()
+        for pipe in (self.process.stdin, self.process.stdout):
+            # Unsent input of a dead server cannot be flushed.
+            with contextlib.suppress(OSError):
+                pipe.close()
+
+    def _kill(self) -> None:
+        # Launchers such as npx start a child process. kill() would leave it running, and a reader
+        # of its output would wait forever.
         if os.name == "nt":
-            # npx.cmd starts a child process that kill() would leave running.
             subprocess.run(  # noqa: S603
                 ["taskkill", "/F", "/T", "/PID", str(self.process.pid)],  # noqa: S607
                 capture_output=True,
                 check=False,
             )
+        else:
+            with contextlib.suppress(OSError):
+                os.killpg(self.process.pid, signal.SIGKILL)
         self.process.kill()
-        self.process.wait()
+
+    def _expire(self) -> None:
+        self.timed_out = True
+        self._kill()
 
     def send(self, message: dict) -> None:
         self.process.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
         self.process.stdin.flush()
 
-    def call(self, method: str, params: dict) -> dict:
+    def request(self, method: str, params: dict) -> dict:
+        """The server's reply, which holds a result or an error."""
+        timer = threading.Timer(TIMEOUT_SECONDS, self._expire)
+        timer.daemon = True
+        timer.start()
+        try:
+            reply = self._exchange(method, params)
+        finally:
+            timer.cancel()
+        if reply is None:
+            label = f"{method} {params['name']}" if method == "tools/call" else method
+            if self.timed_out:
+                raise SystemExit(f"{label}: no answer within {TIMEOUT_SECONDS} seconds")
+            raise SystemExit(f"{label}: the server closed the connection")
+        return reply
+
+    def _exchange(self, method: str, params: dict) -> dict | None:
         self.number += 1
-        self.send({"id": self.number, "method": method, "params": params})
+        try:
+            self.send({"id": self.number, "method": method, "params": params})
+        except OSError:
+            return None
         for line in self.process.stdout:
             try:
                 reply = json.loads(line)
             except ValueError:
                 continue
             if reply.get("id") == self.number:
-                if "error" in reply:
-                    raise SystemExit(f"{method}: {reply['error']}")
-                return reply["result"]
-        raise SystemExit(f"{method}: the server closed the connection")
+                return reply
+        return None
+
+    def call(self, method: str, params: dict) -> dict:
+        reply = self.request(method, params)
+        if "error" in reply:
+            raise SystemExit(f"{method}: {reply['error']}")
+        return reply["result"]
 
     def tools(self) -> list[dict]:
         tools: list[dict] = []

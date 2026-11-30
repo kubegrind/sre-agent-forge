@@ -47,6 +47,15 @@ DENIED = [
 def main(argv: list[str]) -> int:
     output, *hosts = argv
     results: dict[str, dict] = {}
+    try:
+        read(hosts, results)
+    finally:
+        # Keep what was read if a later call fails.
+        Path(output).write_text(json.dumps(results, indent=1), encoding="utf-8")
+    return 0
+
+
+def read(hosts: list[str], results: dict[str, dict]) -> None:
     with (
         tempfile.TemporaryDirectory() as home,
         check_mcp_tools.Session(check_mcp_tools.find_server("linux-mcp"), home) as session,
@@ -59,8 +68,6 @@ def main(argv: list[str]) -> int:
                 text = " ".join(part.get("text", "") for part in result.get("content", []))
                 key = f"{name} {json.dumps(arguments)}" if arguments else name
                 results[host][key] = {"error": bool(result.get("isError")), "text": text}
-    Path(output).write_text(json.dumps(results, indent=1), encoding="utf-8")
-    return 0
 
 
 if __name__ == "__main__":

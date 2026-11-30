@@ -160,7 +160,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--markdown", type=Path)
     parser.add_argument("--no-scan", action="store_true", help="skip SkillSpector")
     args = parser.parse_args(argv)
-    report = audit(installer.load_lock(), not args.no_scan)
+    try:
+        lock = installer.load_lock()
+    except (OSError, installer.InstallError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    report = audit(lock, not args.no_scan)
     text = markdown(report)
     if args.json:
         args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

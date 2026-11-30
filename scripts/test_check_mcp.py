@@ -1,7 +1,9 @@
 import json
 import os
+import runpy
 import subprocess
 import sys
+import time
 
 import check_mcp_policy
 import check_mcp_tools
@@ -49,6 +51,92 @@ def test_agent_tools_do_not_depend_on_quotes(tmp_path, monkeypatch, quote):
     (agents / "n.md").write_text(text, encoding="utf-8")
     monkeypatch.setattr(check_mcp_tools, "ROOT", tmp_path)
     assert check_mcp_tools.agent_tools("a") == {"x", "y-z"}
+
+
+# Answers each request after the seconds that it names. "hang" and "child" never answer, and
+# "child" also leaves a child process that keeps the output open.
+FAKE_SERVER = """
+import json, subprocess, sys, time
+for line in sys.stdin:
+    message = json.loads(line)
+    if "id" not in message:
+        continue
+    name = message["params"].get("name", "0")
+    if name == "exit":
+        break
+    if name == "child":
+        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    if name in ("hang", "child"):
+        time.sleep(60)
+    time.sleep(float(name))
+    key = "error" if name == "0.0" else "result"
+    print("not json")
+    print(json.dumps({"id": message["id"], key: {"name": name}}), flush=True)
+"""
+
+
+@pytest.fixture
+def session(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_mcp_tools, "TIMEOUT_SECONDS", 4)
+    server = {"command": sys.executable, "args": ["-c", FAKE_SERVER]}
+    with check_mcp_tools.Session(server, str(tmp_path)) as session:
+        yield session
+
+
+def test_timeout_is_for_one_call(session):
+    start = time.monotonic()
+    for _ in range(3):
+        assert session.call("tools/call", {"name": "1.5"}) == {"name": "1.5"}
+    assert time.monotonic() - start > check_mcp_tools.TIMEOUT_SECONDS
+
+
+@pytest.mark.parametrize("name", ["hang", "child"])
+def test_call_without_an_answer_times_out(session, name):
+    start = time.monotonic()
+    with pytest.raises(SystemExit, match=f"tools/call {name}: no answer within 4 seconds"):
+        session.call("tools/call", {"name": name})
+    assert time.monotonic() - start < 30
+
+
+def test_closed_connection_is_not_called_a_timeout(session):
+    for _ in range(2):
+        with pytest.raises(SystemExit, match="tools/call exit: the server closed the connection"):
+            session.call("tools/call", {"name": "exit"})
+
+
+def test_error_reply(session):
+    assert session.request("tools/call", {"name": "0.0"})["error"] == {"name": "0.0"}
+    with pytest.raises(SystemExit, match="tools/call"):
+        session.call("tools/call", {"name": "0.0"})
+
+
+@pytest.mark.parametrize(
+    ("script", "arguments"), [("collect.py", ["host"]), ("collect_cluster.py", ["config", "shop"])]
+)
+def test_collected_results_survive_a_later_failure(tmp_path, monkeypatch, script, arguments):
+    class Failing:
+        def __init__(self, *_):
+            self.calls = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def call(self, method, params):
+            self.calls += 1
+            if self.calls > 2:
+                raise SystemExit("no answer")
+            return {"content": [{"text": params["name"]}]}
+
+    monkeypatch.setattr(check_mcp_tools, "Session", Failing)
+    main = runpy.run_path(str(check_mcp_tools.ROOT / "tests/live/aws" / script))["main"]
+    output = tmp_path / "out.json"
+    with pytest.raises(SystemExit, match="no answer"):
+        main([str(output), *arguments])
+    saved = json.loads(output.read_text(encoding="utf-8"))
+    assert len(saved["host"] if script == "collect.py" else saved) == 2
 
 
 def test_policy_check_needs_a_known_server(capsys):

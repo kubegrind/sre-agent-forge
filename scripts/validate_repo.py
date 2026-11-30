@@ -151,7 +151,7 @@ def vendor_skills(root: Path, errors: list[str]) -> set[str]:
     path = root / "skills/upstream.lock.json"
     try:
         lock = install_skills.load_lock(path)
-    except install_skills.InstallError as exc:
+    except (OSError, install_skills.InstallError) as exc:
         errors.append(f"{path}: {exc}")
         return set()
     ignored = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
