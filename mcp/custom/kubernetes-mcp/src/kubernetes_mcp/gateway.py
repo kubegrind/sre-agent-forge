@@ -20,6 +20,7 @@ from kubernetes.config import ConfigException
 
 from kubernetes_mcp.config import Settings
 from kubernetes_mcp.errors import ForbiddenRequestError, KubernetesToolError
+from kubernetes_mcp.redaction import strip_all
 
 logger = logging.getLogger(__name__)
 
@@ -110,8 +111,9 @@ class ReadOnlyGateway:
         if truncated:
             raise KubernetesToolError("Response too large. Narrow the namespace or selector.")
         try:
-            parsed = json.loads(body)
-        except ValueError as exc:
+            # Stripped here rather than per field, so that no field can be forgotten.
+            parsed = strip_all(json.loads(body))
+        except (ValueError, RecursionError) as exc:
             raise KubernetesToolError("Kubernetes API returned invalid JSON.") from exc
         if not isinstance(parsed, dict):
             raise KubernetesToolError("Kubernetes API returned an unexpected payload.")

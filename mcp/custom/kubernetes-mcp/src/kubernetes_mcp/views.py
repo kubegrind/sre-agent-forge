@@ -30,11 +30,16 @@ def labels(obj: Obj) -> dict[str, str]:
     return {key: clean(value, 128) or "" for key, value in (meta(obj).get("labels") or {}).items()}
 
 
+def object_ref(ref: Obj) -> str:
+    """Kind and name. The API does not validate them, but names must stay readable: no redaction."""
+    return f"{str(ref.get('kind'))[:128]}/{str(ref.get('name'))[:256]}"
+
+
 def conditions(items: Iterable[Obj] | None) -> list[Obj]:
     return [
         {
-            "type": item.get("type"),
-            "status": item.get("status"),
+            "type": clean(item.get("type"), 128),
+            "status": clean(item.get("status"), 128),
             "reason": clean(item.get("reason"), 256),
             "message": clean(item.get("message")),
             "last_transition": item.get("lastTransitionTime"),
@@ -214,9 +219,9 @@ def event_view(event: Obj) -> Obj:
     involved = event.get("involvedObject") or {}
     return {
         "last_seen": event_time(event) or None,
-        "type": event.get("type"),
+        "type": clean(event.get("type"), 128),
         "reason": clean(event.get("reason"), 256),
-        "object": f"{involved.get('kind')}/{involved.get('name')}",
+        "object": object_ref(involved),
         "count": (event.get("series") or {}).get("count") or event.get("count") or 1,
         "message": clean(event.get("message")),
     }
@@ -315,9 +320,9 @@ def node_view(node: Obj) -> Obj:
         ],
         "capacity": {k: (status(node).get("capacity") or {}).get(k) for k in resources},
         "allocatable": {k: (status(node).get("allocatable") or {}).get(k) for k in resources},
-        "kubelet_version": info.get("kubeletVersion"),
-        "os_image": info.get("osImage"),
-        "container_runtime": info.get("containerRuntimeVersion"),
+        "kubelet_version": clean(info.get("kubeletVersion"), 256),
+        "os_image": clean(info.get("osImage"), 256),
+        "container_runtime": clean(info.get("containerRuntimeVersion"), 256),
     }
 
 
@@ -351,7 +356,7 @@ def endpoint_views(slices: Iterable[Obj]) -> list[Obj]:
                 "ready": state.get("ready") is not False,
                 "terminating": bool(state.get("terminating")),
                 "node": item.get("nodeName"),
-                "target": f"{target.get('kind')}/{target.get('name')}" if target else None,
+                "target": object_ref(target) if target else None,
                 "ports": ports,
             }
     return list(found.values())

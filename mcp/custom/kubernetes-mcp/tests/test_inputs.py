@@ -4,7 +4,7 @@ import pytest
 
 from kubernetes_mcp.config import Settings, SettingsError
 from kubernetes_mcp.errors import KubernetesToolError
-from kubernetes_mcp.redaction import MASK, clean, redact
+from kubernetes_mcp.redaction import MASK, clean, redact, strip_all
 from kubernetes_mcp.validation import (
     validate_label_selector,
     validate_name,
@@ -125,6 +125,12 @@ def test_control_sequences_are_stripped():
 
 def test_escape_sequences_cannot_hide_a_secret():
     assert SECRET not in redact(f"pass\x1b[0mword={SECRET}")
+
+
+def test_strip_all_covers_keys_and_nested_values():
+    hostile = {"k\u202e": ["\x1b[31ma", {"b\x07": "c\u200b\n"}], "n": 1, "t": True, "x": None}
+    expected = {"k": ["a", {"b": "c\n"}], "n": 1, "t": True, "x": None}
+    assert strip_all(hostile) == expected
 
 
 def test_clean_truncates():
