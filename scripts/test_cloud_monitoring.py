@@ -56,7 +56,7 @@ def test_aws_agents_have_the_skill_tools_and_limits(name):
         assert f"mcp__cloudwatch__{tool}" in tools
     assert "never pass `profile_name`" in body
     # cloudtrail answers from us-east-1 otherwise, and an empty answer looks like "no change".
-    assert "lways pass `region`" in body
+    assert re.search(r"\balways pass `region`", body, re.I)
     assert "`unmask`" in body and "aws-monitoring-policy.json" in body
 
 
@@ -128,7 +128,7 @@ def test_workflow_covers_every_step(path):
         "confidence",
         "rollback",
     ):
-        assert word in text, word
+        assert re.search(rf"\b{word}", text), word
     assert "unknown" in text or "not measured" in text
 
 
@@ -194,7 +194,6 @@ def test_bad_examples_are_reported():
         ("relative", "must be the absolute path"),
         ("[profile a]\n[profile b]\n", "exactly one profile"),
         ("[default]\nregion = eu-west-2\n", "exactly one profile"),
-        ("", "must be the absolute path"),
         ("[sso-session s]\n", "exactly one profile"),
         ("[profile a]\nsource_profile = admin\n", "source_profile is not allowed"),
         ("[profile a]\nregion = eu-west-2\n", "No module named"),
@@ -204,18 +203,19 @@ def test_bad_examples_are_reported():
 def test_aws_servers_accept_only_one_profile(tmp_path, server, config, expected):
     """The guard runs before the server is imported, so this needs no server and no account."""
     path = tmp_path / "config"
+    env = {key: value for key, value in os.environ.items() if key != "AWS_MONITORING_CONFIG"}
     if config and config != "relative":
         path.write_text(config, encoding="utf-8")
-        value = str(path)
-    else:
+        env["AWS_MONITORING_CONFIG"] = str(path)
+    elif config is not None:
         (tmp_path / "relative").write_text("[profile a]\n", encoding="utf-8")
-        value = config or ""
+        env["AWS_MONITORING_CONFIG"] = config
     args = check_mcp_tools.find_server(server)["args"]
     command = [sys.executable, *args[args.index("python") + 1 :]]
     result = subprocess.run(
         command,
         cwd=tmp_path,
-        env={**os.environ, "AWS_MONITORING_CONFIG": value},
+        env=env,
         capture_output=True,
         text=True,
         timeout=60,
@@ -286,11 +286,20 @@ def test_cloudwatch_skill_holds_no_script_and_no_rejected_part():
         assert name not in entry["include"]
     assert entry["path"].endswith("references/cloudwatch")
     assert "aws-observability" in LOCK["rejected"]
-    assert "read" in query_examples.INSIGHTS.read_text(encoding="utf-8").split("## Read only")[1]
+    text = query_examples.INSIGHTS.read_text(encoding="utf-8")
+    limits = text.split("## Read only\n")[1].split("\n## ")[0]
+    for rule in ("Never run them", "Never use the `unmask` command", "Never pass `profile_name`"):
+        assert rule in limits
 
 
-def test_docs_do_not_claim_live_cloud_tests():
+@pytest.mark.parametrize(
+    ("area", "real"), [("AWS CloudWatch", "By hand "), ("Azure Monitor", "None")]
+)
+def test_docs_do_not_claim_automatic_live_cloud_tests(area, real):
     text = (ROOT / "docs/testing.md").read_text(encoding="utf-8")
-    for area in ("AWS CloudWatch", "Azure Monitor"):
-        row = next(line for line in text.splitlines() if line.startswith(f"| {area} "))
-        assert row.count("|") == 5
+    row = next(line for line in text.splitlines() if line.startswith(f"| {area} "))
+    _, _, simulated, throwaway, missing, _ = (cell.strip() for cell in row.split("|"))
+    assert simulated and missing
+    assert throwaway.startswith(real)
+    if real == "None":
+        assert throwaway == "None"

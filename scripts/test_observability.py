@@ -151,7 +151,13 @@ def test_report_example_separates_evidence_from_assumptions():
 def test_original_skills_are_read_only(skill):
     text = (ROOT / f"skills/{skill}/SKILL.md").read_text(encoding="utf-8")
     assert not re.search(r"curl |promtool|kubectl (?:apply|delete|scale)|POST |labeldrop", text)
-    assert "## Output Format" in text and "onfidence" in text or skill == "grafana-investigation"
+    assert "## Output Format" in text
+
+
+@pytest.mark.parametrize("skill", sorted(set(ORIGINAL) - {"grafana-investigation"}))
+def test_skills_that_name_a_cause_state_the_confidence(skill):
+    text = (ROOT / f"skills/{skill}/SKILL.md").read_text(encoding="utf-8")
+    assert re.search(r"\bconfidence\b", text.split("## Output Format")[1], re.I)
 
 
 def test_official_skills_are_reused_and_not_copied():
