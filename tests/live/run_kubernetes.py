@@ -134,12 +134,7 @@ def check(cluster: Cluster) -> list[str]:
         tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home,
         check_mcp_tools.Session(server, home, {"KUBECONFIG": str(cluster.reader)}) as session,
     ):
-
-        def call(name: str, arguments: dict) -> tuple[bool, str]:
-            result = session.call("tools/call", {"name": name, "arguments": arguments})
-            text = " ".join(part.get("text", "") for part in result.get("content", []))
-            return not result.get("isError"), text
-
+        call = session.call_tool
         everything = ""
         for name, arguments, expected in READS:
             ok, text = call(name, arguments)

@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -80,12 +81,44 @@ def allowlist(args: list[str]) -> set[str]:
     return {args[i + 1] for i, arg in enumerate(args[:-1]) if arg == "--tool"}
 
 
+class SessionError(Exception):
+    """The server could not be started, did not answer, or answered with a protocol error."""
+
+
+def text_of(result: dict) -> str:
+    return " ".join(part.get("text", "") for part in result.get("content", []))
+
+
+def free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def kill_tree(process: subprocess.Popen) -> None:
+    """Kill a process that was started with `start_new_session`, and its children.
+
+    Launchers such as npx start a child process. kill() would leave it running, and a reader of its
+    output would wait forever.
+    """
+    if os.name == "nt":
+        subprocess.run(  # noqa: S603
+            ["taskkill", "/F", "/T", "/PID", str(process.pid)],  # noqa: S607
+            capture_output=True,
+            check=False,
+        )
+    else:
+        with contextlib.suppress(OSError):
+            os.killpg(process.pid, signal.SIGKILL)
+    process.kill()
+
+
 class Session:
     """A local stdio server from the example configuration, started without credentials."""
 
     def __init__(self, server: dict, home: str, extra: dict[str, str] | None = None) -> None:
         if "command" not in server:
-            raise SystemExit("only local servers can be checked")
+            raise SessionError("only local servers can be checked")
         # linux-mcp refuses to start without the absolute path of a policy.
         # The AWS servers refuse to start without a config file that holds one profile.
         aws = Path(home).resolve() / "aws-config"
@@ -109,7 +142,7 @@ class Session:
         }
         executable = shutil.which(command)
         if not executable:
-            raise SystemExit(f"{command}: not found")
+            raise SessionError(f"{command}: not found")
         self.process = subprocess.Popen(  # noqa: S603 - command comes from this repository's config
             [executable, *args],
             stdin=subprocess.PIPE,
@@ -134,30 +167,16 @@ class Session:
         return self
 
     def __exit__(self, *_: object) -> None:
-        self._kill()
+        kill_tree(self.process)
         self.process.wait()
         for pipe in (self.process.stdin, self.process.stdout):
             # Unsent input of a dead server cannot be flushed.
             with contextlib.suppress(OSError):
                 pipe.close()
 
-    def _kill(self) -> None:
-        # Launchers such as npx start a child process. kill() would leave it running, and a reader
-        # of its output would wait forever.
-        if os.name == "nt":
-            subprocess.run(  # noqa: S603
-                ["taskkill", "/F", "/T", "/PID", str(self.process.pid)],  # noqa: S607
-                capture_output=True,
-                check=False,
-            )
-        else:
-            with contextlib.suppress(OSError):
-                os.killpg(self.process.pid, signal.SIGKILL)
-        self.process.kill()
-
     def _expire(self) -> None:
         self.timed_out = True
-        self._kill()
+        kill_tree(self.process)
 
     def send(self, message: dict) -> None:
         self.process.stdin.write((json.dumps({"jsonrpc": "2.0", **message}) + "\n").encode())
@@ -175,8 +194,8 @@ class Session:
         if reply is None:
             label = f"{method} {params['name']}" if method == "tools/call" else method
             if self.timed_out:
-                raise SystemExit(f"{label}: no answer within {TIMEOUT_SECONDS} seconds")
-            raise SystemExit(f"{label}: the server closed the connection")
+                raise SessionError(f"{label}: no answer within {TIMEOUT_SECONDS} seconds")
+            raise SessionError(f"{label}: the server closed the connection")
         return reply
 
     def _exchange(self, method: str, params: dict) -> dict | None:
@@ -197,8 +216,13 @@ class Session:
     def call(self, method: str, params: dict) -> dict:
         reply = self.request(method, params)
         if "error" in reply:
-            raise SystemExit(f"{method}: {reply['error']}")
+            raise SessionError(f"{method}: {reply['error']}")
         return reply["result"]
+
+    def call_tool(self, name: str, arguments: dict) -> tuple[bool, str]:
+        """Whether the tool succeeded, and its text. A protocol error is raised."""
+        result = self.call("tools/call", {"name": name, "arguments": arguments})
+        return not result.get("isError"), text_of(result)
 
     def tools(self) -> list[dict]:
         tools: list[dict] = []
@@ -238,9 +262,15 @@ def main() -> int:
         return 2
     name = sys.argv[1]
     server = find_server(name)
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
-        with Session(server, home) as session:
+    try:
+        with (
+            tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home,
+            Session(server, home) as session,
+        ):
             tools = session.tools()
+    except SessionError as exc:
+        print(f"{name}: {exc}", file=sys.stderr)
+        return 1
     wanted = agent_tools(name)
     known = frozenset(reviewed(name, server))
     problems = find_problems(tools, wanted, allowlist(server.get("args", [])), known)

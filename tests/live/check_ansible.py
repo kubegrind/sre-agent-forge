@@ -12,13 +12,11 @@ from pathlib import Path
 
 sys.path.insert(0, "/repo/scripts")
 
+import pins  # noqa: E402
 from signals import classify  # noqa: E402
 
 GUIDE = ".claude/agents/ansible-automation-engineer.md"
-ANSIBLE = [
-    *("uvx", "-q", "--python", "3.13", "--exclude-newer", "2026-11-28T00:00:00Z"),
-    *("--from", "ansible-core==2.22.0", "ansible-playbook", "-i", "localhost,", "-c", "local"),
-]
+ANSIBLE = [*pins.ANSIBLE_UVX, "ansible-playbook", "-i", "localhost,", "-c", "local"]
 HEAD = "- hosts: all\n  gather_facts: false\n  tasks:\n"
 CASES = [
     (
