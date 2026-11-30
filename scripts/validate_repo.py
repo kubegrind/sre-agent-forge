@@ -9,7 +9,6 @@ import ast
 import json
 import re
 import sys
-from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -17,8 +16,7 @@ import install_skills
 import server_rules
 import skill_gate
 import yaml
-from check_mcp_tools import REVIEWED_TOOLS
-from server_rules import DENIED_PROMETHEUS_TOOLS, SECRET_TOOL
+from server_rules import SECRET_TOOL
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 BUILTIN_TOOLS = {"Read", "Grep", "Glob", "Bash", "Skill", "Edit", "Write"}
@@ -37,9 +35,11 @@ CATALOG_SECTIONS = (
     "Related skills",
 )
 MCP_TOOL = re.compile(r"mcp__([a-z0-9-]+)__([a-z0-9_-]+)")
+# A second look at the allowlists in server_rules.py. It cannot know every verb.
 WRITE_WORD = re.compile(
     r"(?:^|[_-])(?:create|update|delete|write|run|sync|apply|patch|merge|push|exec|execute|add|"
-    r"remove|set|restart|scale|deploy|rollback|start|stop|cancel)(?:[_-]|$)"
+    r"remove|set|restart|scale|deploy|rollback|start|stop|cancel|put|post|modify|terminate|drain|"
+    r"invoke|trigger|enable|disable|approve|restore|rotate|attach|detach|kill|reboot)(?:[_-]|$)"
 )
 # Read-only despite the name.
 READ_ONLY_TOOLS = {
@@ -87,8 +87,6 @@ DENIED_AAP_TOOL = re.compile(
 )
 LINK = re.compile(r"\[[^\]\n]*\]\(([^)\s]+)\)")
 FENCE = re.compile(r"^\s*(```|~~~).*?^\s*\1\s*$", re.M | re.S)
-# A check of a tool name, and what to report if it fails.
-ToolRule = tuple[Callable[[str], bool], str]
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", ".pytest_cache", ".ruff_cache"}
 
 
@@ -283,25 +281,15 @@ def check_linux_policy(root: Path, errors: list[str]) -> None:
                 errors.append(f"{path}: {name} must be denied")
 
 
-def tool_rules(root: Path, aap_tools: set[str]) -> dict[str, ToolRule]:
-    """Per server, which of its tools an agent may list, beyond the checks for every tool."""
-    rules: dict[str, ToolRule] = {
-        "kubernetes-mcp": (kubernetes_tools(root).__contains__, "kubernetes-mcp has no tool"),
-        "linux-mcp": (
-            lambda name: name not in DENIED_LINUX_TOOLS,
-            "denied by the linux-mcp policy:",
-        ),
-        "prometheus": (lambda name: name not in DENIED_PROMETHEUS_TOOLS, "is not allowed:"),
-        "aap-mcp": (aap_tools.__contains__, "not in the read-only AAP toolset:"),
-    }
-    for server, (_, tools) in REVIEWED_TOOLS.items():
-        rules[server] = (tools.__contains__, "not a reviewed read tool:")
-    return rules
+def allowed_tools(root: Path, servers: dict, aap_tools: set[str]) -> dict[str, set[str]]:
+    """Per server, the only tools that an agent may list."""
+    allowed = {name: server_rules.agent_tools_of(name, server) for name, server in servers.items()}
+    return {**allowed, "kubernetes-mcp": kubernetes_tools(root), "aap-mcp": aap_tools}
 
 
 def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str]) -> None:
     index = (root / "README.md").read_text(encoding="utf-8")
-    rules = tool_rules(root, check_aap_config(root, errors))
+    allowed = allowed_tools(root, servers, check_aap_config(root, errors))
     check_linux_policy(root, errors)
     check_aws_policy(root, errors)
     for path in sorted((root / ".claude/agents").glob("*.md")):
@@ -319,7 +307,7 @@ def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str])
             server
             for tool in tools
             if tool not in BUILTIN_TOOLS
-            and (server := check_mcp_tool(path, str(tool), servers, rules, errors))
+            and (server := check_mcp_tool(path, str(tool), servers, allowed, errors))
         }
         check_agent_body(path, body, used, skills, errors)
 
@@ -333,7 +321,7 @@ def check_builtin_tools(path: Path, tools: list, errors: list[str]) -> None:
 
 
 def check_mcp_tool(
-    path: Path, tool: str, servers: dict, rules: dict[str, ToolRule], errors: list[str]
+    path: Path, tool: str, servers: dict, allowed: dict[str, set[str]], errors: list[str]
 ) -> str | None:
     """Check one MCP tool of an agent, and return its server."""
     match = MCP_TOOL.fullmatch(tool)
@@ -343,17 +331,12 @@ def check_mcp_tool(
     server, name = match.groups()
     if server not in servers:
         errors.append(f"{path}: server {server!r} is not in the example config")
+    elif name not in allowed[server]:
+        errors.append(f"{path}: {tool} is not an allowed read tool, see server_rules.py")
     if WRITE_WORD.search(name) and tool not in READ_ONLY_TOOLS:
         errors.append(f"{path}: {tool} looks like a write tool")
     if SECRET_TOOL.search(name) and tool not in SECRET_TOOLS_ALLOWED:
         errors.append(f"{path}: {tool} can return secrets")
-    args = servers.get(server, {}).get("args", [])
-    if "--tool" in args and name not in args:
-        errors.append(f"{path}: {tool} is not in the server's --tool allowlist")
-    if server in rules:
-        allowed, problem = rules[server]
-        if not allowed(name):
-            errors.append(f"{path}: {problem} {name!r}")
     return server
 
 
