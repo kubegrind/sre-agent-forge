@@ -152,7 +152,7 @@ More in [docs/azure.md](docs/azure.md#troubleshooting) and the [Kubernetes serve
 skills/           Skills, one folder each
 mcp/              Integration catalog, example config, custom servers
 docs/             Architecture, setup, security, contributing, templates
-scripts/          Skill installer, MCP checks, repository validation and its tests
+scripts/          Skill installer, MCP checks, repository validation, and their tests
 tests/            Scenarios, and live tests on throwaway systems
 ```
 
