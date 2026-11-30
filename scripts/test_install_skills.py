@@ -411,6 +411,16 @@ def test_audit_reports_security_and_signature_findings(good, monkeypatch):
     assert "trust-anchor-changed" in kinds(monkeypatch, lock, tar)
 
 
+def test_audit_covers_a_skill_that_waits_for_its_review(good, monkeypatch):
+    lock, _ = good
+    pending = installer.relock(lock, "src", changed_archive(), "c" * 40)
+    assert "findings" not in pending["skills"]["demo"]["security"]
+    monkeypatch.setattr(skill_gate, "scan", lambda folder: report("HIGH", ("HIGH", "P1")))
+    newer = archive(("LICENSE", b"MIT"), ("skills/demo/SKILL.md", SKILL + b"newer"))
+    found = kinds(monkeypatch, pending, newer, run_scan=True)
+    assert found == ["changed", "security", "security"]
+
+
 LINKED = SKILL + b"See [format](../../context/format.md).\n"
 FIXED = SKILL + b"See [format](references/format.md).\n"
 FORMAT = b"# Format\n"

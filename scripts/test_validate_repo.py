@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from install_skills import load_lock
-from validate_repo import validate
+from validate_repo import check_pins, front_matter, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT = ".claude/agents/kubernetes-troubleshooter.md"
@@ -116,7 +116,11 @@ def test_repository_is_valid(repo):
         (AWS_POLICY, "logs:StartQuery", "logs:PutLogEvents", "is not a read action"),
         (AWS_POLICY, "cloudwatch:ListMetrics", "cloudwatch:*", "is not a read action"),
         (AWS_POLICY, "logs:Unmask", "logs:Other", "logs:Unmask must be denied"),
-        (OBSERVABILITY, "'Skill'", "'Skill', 'Write'", "must not have Bash"),
+        (OBSERVABILITY, "'Skill'", "'Skill', 'Write'", "must not have Write"),
+        (SRE, "'Skill'", "'Skill', 'Bash'", "must not have Bash"),
+        (SRE, "'Skill'", "'Skill', Bash", "must not have Bash"),
+        (SRE, "'Skill'", "'Skill', \"Bash\"", "must not have Bash"),
+        (AGENT, "'Skill'", "'Skill', Write", "must not have Write"),
         (OBSERVABILITY, "prometheus__ready'", "prometheus__quit'", "is not allowed"),
         (OBSERVABILITY, "prometheus__ready'", "prometheus__config'", "is not allowed"),
         (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=reload", "must name read tools"),
@@ -141,6 +145,13 @@ def test_repository_is_valid(repo):
         ("docs/azure.md", "| `azure-kusto` |", "| x |", "azure-kusto is not listed"),
         (CONFIG, "Bearer ${GITHUB_PAT}", "Bearer abc", "variable reference"),
         (CONFIG, "argocd-mcp@0.9.0", "argocd-mcp@latest", "pin a version"),
+        (CONFIG, "argocd-mcp@0.9.0", "argocd-mcp", "pin a version"),
+        (CONFIG, "mcp-grafana@2.2.0", "mcp-grafana", "pin a version"),
+        (CONFIG, "terraform-mcp-server:1.4.1", "terraform-mcp-server", "pin a version"),
+        (CONFIG, '"MCP_READ_ONLY": "true"', '"MCP_READ_ONLY": "false"', "argocd must set"),
+        (CONFIG, '"MCP_READ_ONLY"', '"OTHER"', "argocd must set"),
+        (CONFIG, "/mcp/readonly", "/mcp/", "github must use the read-only endpoint"),
+        (CONFIG, '"--read-only"', '"--debug"', "aws-mcp must use --read-only"),
         ("mcp/configs/env.example", "GITHUB_PAT=", "GITHUB_PAT=abc", "must have no value"),
         ("mcp/configs/env.example", "GRAFANA_URL=", "OTHER_URL=", "not in an environment example"),
     ],
@@ -158,7 +169,46 @@ def test_reserved_skill_name_is_reported(repo):
     assert any("reserved" in error for error in validate(repo))
 
 
+@pytest.mark.parametrize(
+    ("command", "args", "pinned"),
+    [
+        ("npx", ["-y", "@azure/mcp@3.0.0", "server"], True),
+        ("npx", ["-y", "a@1.2.3-beta.1"], True),
+        ("npx", ["-y", "a@^1.2.3"], False),
+        ("npx", ["-y", "a@1"], False),
+        ("npx", ["-y", "a@next"], False),
+        ("npx", ["-y", "a", "b@1.2.3"], False),
+        ("npx", ["-p", "a", "b@1.2.3"], False),
+        ("npx", ["--package=a@1.2.3", "a"], True),
+        ("npx.cmd", ["-y", "a"], False),
+        ("npx", ["-y"], False),
+        ("uvx", ["a==1.2.3"], True),
+        ("uvx", ["a[x]==1.2rc1"], True),
+        ("uvx", ["a>=1.2.3"], False),
+        ("uvx", ["a==1.*"], False),
+        ("uvx", ["--python", "3.13", "a"], False),
+        ("uvx", ["--python", "3.13", "--from", "a==1.2.3", "python"], True),
+        ("uvx", ["--from", "a", "python"], False),
+        ("uvx", ["--with", "b", "a==1.2.3"], False),
+        ("uvx", ["--with", "b==1.2.3", "a"], False),
+        ("uvx", ["--from", "git+https://example.com/a@" + "0" * 40, "a"], True),
+        ("uvx", ["--from", "git+https://example.com/a@main", "a"], False),
+        ("docker", ["run", "-i", "--rm", "o/a:1.4.1"], True),
+        ("docker", ["run", "-e", "KEY", "localhost:5000/a:1.4.1"], True),
+        ("docker", ["run", "o/a@sha256:" + "0" * 64], True),
+        ("docker", ["run", "o/a:latest"], False),
+        ("docker", ["run", "o/a", "x:1.4.1"], False),
+        ("docker", ["run", "localhost:5000/a"], False),
+        ("${AKS_MCP_PATH}", ["--access-level", "readonly"], True),
+    ],
+)
+def test_launched_packages_are_pinned(command, args, pinned):
+    errors = []
+    check_pins(Path("x.json"), "server", {"command": command, "args": args}, errors)
+    assert (not errors) == pinned
+
+
 def test_investigation_agents_have_no_shell():
     for path in (ROOT / ".claude/agents").glob("azure-*.md"):
-        text = path.read_text(encoding="utf-8")
-        assert ("'Bash'" in text) == (path.stem == "azure-infrastructure-engineer")
+        tools = front_matter(path, [])[0]["tools"]
+        assert ("Bash" in tools) == (path.stem == "azure-infrastructure-engineer")

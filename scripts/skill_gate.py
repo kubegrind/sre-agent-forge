@@ -157,10 +157,12 @@ def summarize(report: dict) -> dict:
 def scan_problems(summary: dict, entry: dict) -> list[str]:
     """Findings that nobody reviewed, and blocking findings without a recorded exception."""
     security = entry["security"]
+    # A skill that waits for its review has no recorded findings.
+    reviewed = security.get("findings", {})
     problems = [
-        f"{finding} found {count} times, {security['findings'].get(finding, 0)} reviewed"
+        f"{finding} found {count} times, {reviewed.get(finding, 0)} reviewed"
         for finding, count in summary["findings"].items()
-        if count > security["findings"].get(finding, 0)
+        if count > reviewed.get(finding, 0)
     ]
     blocking = any(finding.startswith(BLOCKING) for finding in summary["findings"])
     if (blocking or summary["severity"] in BLOCKING) and not security.get("exception"):
