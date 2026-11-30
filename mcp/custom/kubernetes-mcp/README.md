@@ -172,6 +172,7 @@ allowlist in `gateway.py`, the method to `service.py`, the registration to `serv
 | `401` | Expired token: create a new one or refresh cloud credentials |
 | `403` | Missing RBAC: compare with `deploy/rbac.yaml` |
 | `log_deleted: true` | The kubelet deleted the container and its log, common in a crash loop. Use events, the exit code in `describe_pod`, or a log store |
+| `newest_may_be_missing: true` | More events or ReplicaSets than the server reads in one call (10 pages of 500, or the request timeout), or a later page failed (`fetch_error`). The newest may be absent: name a pod, or use a log store |
 | `400` on logs | Pod has several containers, container not started, or no previous instance |
 | `Metrics API not found` | Install metrics-server |
 | `Namespace is outside KUBERNETES_MCP_ALLOWED_NAMESPACES` | Adjust the allowlist |
