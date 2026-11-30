@@ -94,7 +94,8 @@ All settings are optional environment variables. Invalid values stop the server 
 4. **Field selection.** Responses are built field by field. Environment values, command lines,
    probe commands and headers, and annotations are never returned. Secret *names* and keys
    referenced by a pod are returned, because they explain `CreateContainerConfigError`.
-5. **Sanitized output.** Control sequences are stripped and common credential shapes are redacted.
+5. **Sanitized output.** Control sequences are stripped from everything that is read. Common credential
+   shapes are redacted in logs, labels, messages and other free text, but not in names.
 6. **No listener.** The server speaks stdio only.
 
 Known limits:
@@ -105,7 +106,7 @@ Known limits:
 - Logs can contain prompt injection. Results carry a notice, but the agent must still treat them as data.
 - A kubeconfig `exec` plugin (EKS, GKE, AKS) runs a local command, as it does for kubectl. Use only
   kubeconfigs you trust.
-- `get_rollout_status` reads Deployments only, and the first 500 ReplicaSets in the namespace.
+- `get_rollout_status` reads Deployments only. Very long lists are cut, see `newest_may_be_missing` below.
 
 ## Use a least-privilege kubeconfig locally
 
