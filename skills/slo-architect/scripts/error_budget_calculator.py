@@ -49,11 +49,20 @@ def burn_rate_for_consumption(window_hours: float, consume_fraction: float, slo_
 
     burn_rate = consume_fraction * (slo_window_hours / window_hours)
     """
+    if window_hours <= 0:
+        raise ValueError("alert windows must be positive")
     slo_window_hours = slo_window_days * 24
     return consume_fraction * (slo_window_hours / window_hours)
 
 
 def print_report(budget, fast_window_hours, fast_consume_pct, slow_window_hours, slow_consume_pct):
+    fast_burn = burn_rate_for_consumption(
+        fast_window_hours, fast_consume_pct / 100, budget["window_days"]
+    )
+    slow_burn = burn_rate_for_consumption(
+        slow_window_hours, slow_consume_pct / 100, budget["window_days"]
+    )
+
     print(f"SLO target: {budget['target_pct']}% over {budget['window_days']}-day window")
     print(f"Allowed failure fraction: {budget['allowed_failure_fraction']:.6f}")
     print(f"Error budget: {budget['budget_minutes']:.2f} minutes over the window")
@@ -69,9 +78,6 @@ def print_report(budget, fast_window_hours, fast_consume_pct, slow_window_hours,
     )
     print()
 
-    fast_burn = burn_rate_for_consumption(
-        fast_window_hours, fast_consume_pct / 100, budget["window_days"]
-    )
     fast_threshold = fast_burn * budget["allowed_failure_fraction"]
     print(
         f"  FAST BURN (page): {fast_window_hours}h window, burns {fast_consume_pct}% of budget if sustained"
@@ -79,9 +85,6 @@ def print_report(budget, fast_window_hours, fast_consume_pct, slow_window_hours,
     print(f"    burn-rate multiplier: {fast_burn:.2f}x")
     print(f"    error-rate alert threshold: {fast_threshold * 100:.4f}%")
 
-    slow_burn = burn_rate_for_consumption(
-        slow_window_hours, slow_consume_pct / 100, budget["window_days"]
-    )
     slow_threshold = slow_burn * budget["allowed_failure_fraction"]
     print(
         f"  SLOW BURN (ticket): {slow_window_hours}h window, burns {slow_consume_pct}% of budget if sustained"
@@ -139,17 +142,16 @@ def main():
 
     try:
         budget = compute_budget(args.target, args.window_days, args.requests_per_day)
+        print_report(
+            budget,
+            args.fast_window_hours,
+            args.fast_consume_pct,
+            args.slow_window_hours,
+            args.slow_consume_pct,
+        )
     except ValueError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
-
-    print_report(
-        budget,
-        args.fast_window_hours,
-        args.fast_consume_pct,
-        args.slow_window_hours,
-        args.slow_consume_pct,
-    )
 
 
 if __name__ == "__main__":
