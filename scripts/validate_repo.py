@@ -154,6 +154,11 @@ def vendor_skills(root: Path, errors: list[str]) -> set[str]:
         return set()
     ignored = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
     pages = {name: (root / name).read_text(encoding="utf-8") for name in UPSTREAM_PAGES}
+    if (
+        f") {skill_gate.SKILLSPECTOR_VERSION} without an LLM"
+        not in pages["docs/upstream-skills.md"]
+    ):
+        errors.append("docs/upstream-skills.md: does not name the SkillSpector version in use")
     for name, source in lock["sources"].items():
         check_source(path, name, source, pages, errors)
     for name, entry in lock["skills"].items():
@@ -197,6 +202,9 @@ def check_lock_entry(path: Path, name: str, entry: dict, lock: dict, errors: lis
         errors.append(f"{path}: {name}: unknown source")
     for problem in skill_gate.lock_problems(entry):
         errors.append(f"{path}: {name}: {problem}")
+    scanner = f"SkillSpector {skill_gate.SKILLSPECTOR_VERSION}"
+    if entry.get("security", {}).get("scanner") != scanner:
+        errors.append(f"{path}: {name}: must be reviewed with {scanner}")
     if entry.get("integration") not in INTEGRATIONS:
         errors.append(f"{path}: {name}: integration must be one of {INTEGRATIONS}")
 
