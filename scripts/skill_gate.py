@@ -19,7 +19,9 @@ from urllib.parse import unquote
 
 Files = dict[str, bytes]
 
-# v2.13.7
+# The release of the commit below. The validator requires it in every review of the lock file, so
+# a new scanner needs new reviews.
+SKILLSPECTOR_VERSION = "2.13.7"
 SKILLSPECTOR = (
     "git+https://github.com/NVIDIA/SkillSpector.git@c323ad4c43e3c8f2de051572cc25b2711d11e648"
 )
