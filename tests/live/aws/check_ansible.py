@@ -16,13 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import pins  # noqa: E402
 from signals import classify  # noqa: E402
 
 GUIDE = ".claude/agents/ansible-automation-engineer.md"
-UVX = [
-    *("uvx", "-q", "--python", "3.13", "--exclude-newer", "2026-11-28T00:00:00Z"),
-    *("--from", "ansible-core==2.22.0"),
-]
 FILE = "/tmp/sre-ansible"  # noqa: S108
 
 
@@ -125,7 +122,7 @@ def main(argv: list[str]) -> int:
         for name, text, extra, succeeds, finding, expected in CASES:
             path.write_text(text, encoding="utf-8")
             result = subprocess.run(  # noqa: S603
-                [*UVX, "ansible-playbook", "-i", inventory, *extra, str(path)],
+                [*pins.ANSIBLE_UVX, "ansible-playbook", "-i", inventory, *extra, str(path)],
                 stdin=subprocess.DEVNULL,
                 capture_output=True,
                 text=True,

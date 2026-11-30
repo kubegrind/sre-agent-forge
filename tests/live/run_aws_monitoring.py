@@ -13,7 +13,6 @@ import http.server
 import json
 import os
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -37,12 +36,6 @@ calls = 0
 def expect(condition: object, message: str) -> None:
     if not condition:
         problems.append(message)
-
-
-def free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
 
 
 def profile(folder: Path, name: str, endpoint: str, keys: bool = True) -> str:
@@ -72,7 +65,7 @@ class Server:
         calls += 1
         reply = self.session.request("tools/call", {"name": tool, "arguments": arguments})
         result = reply.get("result", {})
-        text = " ".join(part.get("text", "") for part in result.get("content", []))
+        text = check_mcp_tools.text_of(result)
         text = text or json.dumps(reply.get("error", result))
         expect(CANARY not in text, f"{tool}: a credential is in the output")
         return "error" not in reply and not result.get("isError"), text
@@ -242,7 +235,7 @@ def check_errors(folder: Path) -> None:
 
 
 def main() -> int:
-    port = free_port()
+    port = check_mcp_tools.free_port()
     uvx = shutil.which("uvx")
     moto = subprocess.Popen(  # noqa: S603
         [
@@ -258,6 +251,7 @@ def main() -> int:
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        start_new_session=os.name != "nt",
     )
     endpoint = f"http://127.0.0.1:{port}"
     try:
@@ -275,13 +269,7 @@ def main() -> int:
             check_reads(endpoint, Path(folder))
             check_errors(Path(folder))
     finally:
-        if os.name == "nt":
-            subprocess.run(  # noqa: S603
-                ["taskkill", "/F", "/T", "/PID", str(moto.pid)],  # noqa: S607
-                capture_output=True,
-                check=False,
-            )
-        moto.kill()
+        check_mcp_tools.kill_tree(moto)
         moto.wait()
     print(
         "\n".join(problems)

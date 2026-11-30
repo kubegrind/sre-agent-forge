@@ -47,10 +47,7 @@ def main() -> int:
     ):
 
         def call(name: str, arguments: dict, host: str = HOST) -> tuple[bool, str]:
-            params = {"name": name, "arguments": {**arguments, "host": host}}
-            result = session.call("tools/call", params)
-            text = " ".join(part.get("text", "") for part in result.get("content", []))
-            return not result.get("isError"), text
+            return session.call_tool(name, {**arguments, "host": host})
 
         for name, arguments, expected in READS:
             ok, text = call(name, arguments)

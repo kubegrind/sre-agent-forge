@@ -36,10 +36,9 @@ def read(kubeconfig: str, namespaces: list[str], results: dict[str, dict]) -> No
     ):
 
         def call(name: str, **arguments: object) -> dict:
-            result = session.call("tools/call", {"name": name, "arguments": arguments})
-            text = " ".join(part.get("text", "") for part in result.get("content", []))
+            ok, text = session.call_tool(name, arguments)
             key = " ".join([name, *map(str, arguments.values())])
-            results[key] = {"error": bool(result.get("isError")), "text": text}
+            results[key] = {"error": not ok, "text": text}
             return results[key]
 
         call("list_namespaces")

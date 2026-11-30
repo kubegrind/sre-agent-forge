@@ -93,21 +93,51 @@ def test_timeout_is_for_one_call(session):
 @pytest.mark.parametrize("name", ["hang", "child"])
 def test_call_without_an_answer_times_out(session, name):
     start = time.monotonic()
-    with pytest.raises(SystemExit, match=f"tools/call {name}: no answer within 4 seconds"):
+    expected = f"tools/call {name}: no answer within 4 seconds"
+    with pytest.raises(check_mcp_tools.SessionError, match=expected):
         session.call("tools/call", {"name": name})
     assert time.monotonic() - start < 30
 
 
 def test_closed_connection_is_not_called_a_timeout(session):
     for _ in range(2):
-        with pytest.raises(SystemExit, match="tools/call exit: the server closed the connection"):
+        with pytest.raises(check_mcp_tools.SessionError, match="exit: the server closed"):
             session.call("tools/call", {"name": "exit"})
 
 
 def test_error_reply(session):
     assert session.request("tools/call", {"name": "0.0"})["error"] == {"name": "0.0"}
-    with pytest.raises(SystemExit, match="tools/call"):
+    with pytest.raises(check_mcp_tools.SessionError, match="tools/call"):
         session.call("tools/call", {"name": "0.0"})
+    with pytest.raises(check_mcp_tools.SessionError, match="tools/call"):
+        session.call_tool("0.0", {})
+
+
+@pytest.mark.parametrize(
+    ("result", "expected"),
+    [
+        ({"content": [{"text": "a"}, {"type": "image"}, {"text": "b"}]}, (True, "a  b")),
+        ({"content": [{"text": "no"}], "isError": True}, (False, "no")),
+        ({}, (True, "")),
+    ],
+)
+def test_call_tool(session, monkeypatch, result, expected):
+    monkeypatch.setattr(session, "call", lambda method, params: result)
+    assert session.call_tool("a", {}) == expected
+
+
+@pytest.mark.parametrize("main", ["tools", "policy"])
+def test_session_error_is_reported_without_a_traceback(monkeypatch, capsys, main):
+    def fail(*_):
+        raise check_mcp_tools.SessionError("no answer")
+
+    monkeypatch.setattr(check_mcp_tools, "Session", fail)
+    if main == "tools":
+        monkeypatch.setattr(sys, "argv", ["check_mcp_tools.py", "azure"])
+        assert check_mcp_tools.main() == 1
+    else:
+        assert check_mcp_policy.main(["azure"]) == 1
+    assert capsys.readouterr().err == "azure: no answer\n"
 
 
 @pytest.mark.parametrize(
@@ -124,16 +154,16 @@ def test_collected_results_survive_a_later_failure(tmp_path, monkeypatch, script
         def __exit__(self, *_):
             pass
 
-        def call(self, method, params):
+        def call_tool(self, name, arguments):
             self.calls += 1
             if self.calls > 2:
-                raise SystemExit("no answer")
-            return {"content": [{"text": params["name"]}]}
+                raise check_mcp_tools.SessionError("no answer")
+            return True, name
 
     monkeypatch.setattr(check_mcp_tools, "Session", Failing)
     main = runpy.run_path(str(check_mcp_tools.ROOT / "tests/live/aws" / script))["main"]
     output = tmp_path / "out.json"
-    with pytest.raises(SystemExit, match="no answer"):
+    with pytest.raises(check_mcp_tools.SessionError, match="no answer"):
         main([str(output), *arguments])
     saved = json.loads(output.read_text(encoding="utf-8"))
     assert len(saved["host"] if script == "collect.py" else saved) == 2
