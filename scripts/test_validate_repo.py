@@ -1,11 +1,13 @@
 """Each test breaks a copy of the repo in one way and expects the validator to notice."""
 
+import json
 import shutil
 from pathlib import Path
 
 import pytest
+import server_rules
 from install_skills import load_lock
-from validate_repo import check_pins, front_matter, validate
+from validate_repo import front_matter, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT = ".claude/agents/kubernetes-troubleshooter.md"
@@ -128,8 +130,8 @@ def test_repository_is_valid(repo):
         (PROMETHEUS, "--mcp.tools=ready", "--mcp.tools=ready,quit", "must name read tools"),
         (PROMETHEUS, "--no-dangerous", "--dangerous", "must use --no-dangerous"),
         (PROMETHEUS, "127.0.0.1:0", ":8080", "must use --web.listen-address"),
-        (CONFIG, "--usage-stats=disabled", "--usage-stats=enabled", "grafana must use"),
-        (CONFIG, '"--disable-write"', '"--debug"', "grafana must use"),
+        (CONFIG, "--usage-stats=disabled", "--usage-stats=enabled", "grafana: must use"),
+        (CONFIG, '"--disable-write"', '"--debug"', "grafana: must use"),
         (LINUX, "get_disk_usage'", "read_file'", "denied by the linux-mcp policy"),
         (ANSIBLE, "__jobs_list'", "__credentials_list'", "not in the read-only AAP toolset"),
         (ANSIBLE, "__jobs_list'", "__hosts_list'", "not in the read-only AAP toolset"),
@@ -148,10 +150,10 @@ def test_repository_is_valid(repo):
         (CONFIG, "argocd-mcp@0.9.0", "argocd-mcp", "pin a version"),
         (CONFIG, "mcp-grafana@2.2.0", "mcp-grafana", "pin a version"),
         (CONFIG, "terraform-mcp-server:1.4.1", "terraform-mcp-server", "pin a version"),
-        (CONFIG, '"MCP_READ_ONLY": "true"', '"MCP_READ_ONLY": "false"', "argocd must set"),
-        (CONFIG, '"MCP_READ_ONLY"', '"OTHER"', "argocd must set"),
-        (CONFIG, "/mcp/readonly", "/mcp/", "github must use the read-only endpoint"),
-        (CONFIG, '"--read-only"', '"--debug"', "aws-mcp must use --read-only"),
+        (CONFIG, '"MCP_READ_ONLY": "true"', '"MCP_READ_ONLY": "false"', "argocd: must set"),
+        (CONFIG, '"MCP_READ_ONLY"', '"OTHER"', "argocd: must set"),
+        (CONFIG, "/mcp/readonly", "/mcp/", "github: must use the read-only endpoint"),
+        (CONFIG, '"--read-only"', '"--debug"', "aws-mcp: must use --read-only"),
         ("mcp/configs/env.example", "GITHUB_PAT=", "GITHUB_PAT=abc", "must have no value"),
         ("mcp/configs/env.example", "GRAFANA_URL=", "OTHER_URL=", "not in an environment example"),
     ],
@@ -203,9 +205,74 @@ def test_reserved_skill_name_is_reported(repo):
     ],
 )
 def test_launched_packages_are_pinned(command, args, pinned):
-    errors = []
-    check_pins(Path("x.json"), "server", {"command": command, "args": args}, errors)
-    assert (not errors) == pinned
+    assert (not server_rules.pins({"command": command, "args": args})) == pinned
+
+
+def configured():
+    servers = {}
+    for path in (ROOT / "mcp/configs").glob("*.example.json"):
+        servers |= json.loads(path.read_text(encoding="utf-8"))["mcpServers"]
+    return servers
+
+
+def test_rules_and_configured_servers_match():
+    assert server_rules.SERVER_RULES.keys() == configured().keys()
+    assert all(server_rules.SERVER_RULES.values())
+
+
+@pytest.mark.parametrize("name", server_rules.SERVER_RULES)
+def test_another_program_under_a_known_name_is_reported(name):
+    assert server_rules.problems(name, configured()[name]) == []
+    for other in (
+        {"command": "npx", "args": ["-y", "other@1.0.0", "--read-only"]},
+        {"command": "other", "args": []},
+        {"type": "http", "url": "https://example.com/mcp"},
+    ):
+        assert server_rules.problems(name, other), other
+
+
+@pytest.mark.parametrize(
+    ("name", "change", "expected"),
+    [
+        ("terraform", {"env": {"TFE_TOKEN": "${TFE_TOKEN}"}}, "must not receive credentials"),
+        (
+            "terraform",
+            {"args": ["run", "--env=TFE_TOKEN", "hashicorp/terraform-mcp-server:1.4.1"]},
+            "must not receive credentials",
+        ),
+        (
+            "azure-devops",
+            {"args": ["-y", "@azure-devops/mcp@2.11.0", "o", "-d", "core", "wiki"]},
+            "must limit -d",
+        ),
+        ("azure-devops", {"args": ["-y", "@azure-devops/mcp@2.11.0", "o"]}, "must limit -d"),
+        ("azure-arm", {"args": ["-y", "@azure/mcp@3.0.0", "--read-only"]}, "must use --tool"),
+        ("aks-mcp", {"args": ["--access-level", "admin", "readonly"]}, "access-level readonly"),
+        (
+            "coolify",
+            {"headers": {"Authorization": "Bearer ${COOLIFY_ROOT_TOKEN}"}},
+            "must use COOLIFY_READ_TOKEN",
+        ),
+        ("kubernetes-mcp", {"args": ["run", "kubernetes-mcp"]}, "must run the locked server"),
+    ],
+)
+def test_weakened_server_is_reported(name, change, expected):
+    found = server_rules.problems(name, {**configured()[name], **change})
+    assert any(expected in problem for problem in found), found
+
+
+def test_renamed_server_is_reported(repo):
+    """Renaming a server in the configuration and in every agent must not lose its rules."""
+    for path in (repo / CONFIG, *(repo / ".claude/agents").glob("*.md")):
+        text = path.read_text(encoding="utf-8").replace('"argocd": {', '"argocd-two": {')
+        text = text.replace("mcp__argocd__", "mcp__argocd-two__").replace(
+            "`argocd`", "`argocd-two`"
+        )
+        path.write_text(
+            text.replace('"MCP_READ_ONLY": "true"', '"MCP_READ_ONLY": "false"'), "utf-8"
+        )
+    errors = validate(repo)
+    assert len(errors) == 1 and "argocd-two: has no rules" in errors[0]
 
 
 def test_investigation_agents_have_no_shell():

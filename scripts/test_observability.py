@@ -11,6 +11,7 @@ from pathlib import Path
 import check_promql
 import promql_examples
 import pytest
+import server_rules
 import validate_repo
 import yaml
 
@@ -114,7 +115,7 @@ def test_prometheus_tools_are_exposed_by_the_configuration():
     server = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["prometheus"]
     allowed = {arg.split("=")[1] for arg in server["args"] if arg.startswith("--mcp.tools=")}
     used = {t.split("__")[-1] for t in agent()[0]["tools"] if t.startswith("mcp__prometheus__")}
-    assert used <= allowed | validate_repo.PROMETHEUS_CORE_TOOLS
+    assert used <= allowed | server_rules.PROMETHEUS_CORE_TOOLS
     assert allowed <= used
 
 
