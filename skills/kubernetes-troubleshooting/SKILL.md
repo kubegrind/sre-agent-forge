@@ -23,6 +23,7 @@ Work through a Kubernetes problem in a fixed order.
 - Resource usage over time from Prometheus, use kubernetes-metrics alongside this skill
 - GPUs, device plugins, DCGM or CUDA, use gpu-kubernetes-troubleshooting instead; the node's operating system, use linux-troubleshooting instead
 - The cluster is AKS and the cause is on the Azure side, use Microsoft's aks-troubleshooting (see docs/azure.md); Azure authorization failures, use azure-rbac-review
+- `ImagePullBackOff` caused by the registry itself (auth, tag, platform, rate limit), use docker-registry-operations alongside this skill; containers on a plain Docker host, use docker-runtime-troubleshooting instead
 
 ## Steps
 

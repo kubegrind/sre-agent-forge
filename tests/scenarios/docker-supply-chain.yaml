@@ -1,0 +1,44 @@
+# Invented evidence. Causes are rows of the Signals table in the guide.
+kind: simulated
+guide: skills/docker-supply-chain-security/SKILL.md
+scenarios:
+  - name: critical-cves
+    causes: [Critical vulnerabilities in the image]
+    evidence: |
+      $ docker scout quickview shop/api:2.4
+        Target     │  shop/api:2.4        │    2C    11H    23M    4L
+          digest   │  4b1c0f7a9d2e
+        Base image │  debian:12           │    2C     9H    20M    4L
+  - name: unsigned-image
+    causes: [Signature missing or not from the expected signer]
+    evidence: |
+      Error: no matching signatures: none of the expected identities matched what was in the certificate
+  - name: no-provenance
+    causes: [No provenance or SBOM attached]
+    evidence: |
+      $ docker buildx imagetools inspect shop/api:2.4 --format '{{json .Provenance}}'
+      {"SLSA":null}
+      $ docker buildx imagetools inspect shop/api:2.4 --format '{{json .SBOM}}'
+      {"SPDX":null}
+      "Provenance": null
+  - name: content-trust
+    causes: [Depends on retired Docker Content Trust]
+    evidence: |
+      - name: Push signed image
+        env:
+          DOCKER_CONTENT_TRUST=1
+        run: docker trust sign shop/api:2.4
+  - name: unpinned-base
+    causes: [Unpinned base or deploy reference]
+    evidence: |
+      FROM node AS build
+      FROM gcr.io/distroless/nodejs22-debian12:latest
+  - name: verified-image
+    causes: []
+    evidence: |
+      FROM node:22.12-bookworm-slim@sha256:4b1c0f7a9d2e6b3c8f1a0e5d7c9b2a4f6e8d0c1b3a5f7e9d1c3b5a7f9e1d3c5b AS build
+        Target     │  shop/api:2.5        │    0C     0H     2M    1L
+      Verification for shop/api@sha256:4b1c0f7a --
+      The following checks were performed on each of these signatures:
+        - The cosign claims were validated
+        - The code-signing certificate was verified using trusted certificate authority certificates

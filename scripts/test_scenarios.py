@@ -45,13 +45,35 @@ REQUIRED = {
         "dcgm-exporter-unavailable",
         "cuda-compatibility",
     },
+    "docker-runtime": {
+        "restart-loop",
+        "oom-killed",
+        "health-check-failure",
+        "cpu-throttling",
+        "disk-pressure",
+        "dns-failure",
+        "network-connectivity",
+    },
+    "docker-compose": {"dependency-unhealthy", "external-network-missing"},
+    "docker-registry": {"rate-limit", "repository-missing", "expired-ecr-token", "wrong-platform"},
+    "docker-security": {
+        "privileged-container",
+        "socket-mount",
+        "dangerous-capability",
+        "privilege-escalation-combined",
+    },
+    "docker-supply-chain": {"critical-cves", "unsigned-image", "content-trust"},
 }
 # Commands that change a host or a cluster. Guides may name some of them as forbidden in the notes.
 MUTATING = re.compile(
     r"systemctl (?:restart|stop|start|enable|disable|mask)|\bkill\b|\brm -|\bmkfs|\bsudo\b|"
     r"(?:apt|apt-get|dnf|yum) (?:install|remove|update|upgrade)|sysctl -w|\bmount -|\bfsck\b|"
     r"kubectl (?:apply|delete|patch|scale|create|edit|drain|cordon|exec|debug|rollout restart)|"
-    r"kubectl get secrets?|nvidia-smi (?:-r|--gpu-reset)"
+    r"kubectl get secrets?|nvidia-smi (?:-r|--gpu-reset)|"
+    r"docker (?:container )?(?:rm|rmi|kill|stop|start|restart|exec|run|cp|commit|push|pause|update|"
+    r"login|tag|build|pull)\b|docker \w+ (?:prune|rm)\b|"
+    r"docker compose (?:up|down|rm|restart|stop|start|kill|pull|push|exec|run|create)\b|"
+    r"docker scout (?:push|repo|watch|vex|attestation add|enroll)\b|docker trust (?:sign|key|signer)"
 )
 
 
@@ -77,6 +99,12 @@ def test_signals_do_not_match_healthy_output(area):
         "status: NOERROR\n3 received, 0% packet loss\nnvidia.com/gpu:  8\n"
         "Ready   True   KubeletReady\nnvidia-device-plugin-daemonset-x7k2p 1/1 Running 0\n"
         "state: ready\nok: [web-1]\nansible_password: {{ vault_password }}\n"
+        "a1b2c3d4e5f6   shop/web:3.1   Up 3 hours (healthy)   0.0.0.0:8080->80/tcp   web\n"
+        '{"Status":"running","OOMKilled":false,"ExitCode":0,"RestartCount":0}\n'
+        '{"Privileged":false,"CapDrop":["ALL"],"User":"10001:10001","PidMode":""}\n'
+        '{"Type":"volume","Source":"/var/lib/docker/volumes/shop_data/_data"}\n'
+        "POSTGRES_PASSWORD_FILE=/run/secrets/db_password\nnr_throttled 0\n"
+        "FROM node:22.12-bookworm-slim@sha256:4b1c AS build\n"
     )
     for patterns, cause in signals(SETS[area]["guide"]):
         for pattern in patterns:
@@ -95,9 +123,28 @@ def test_evidence_commands_are_read_only(guide):
 
 
 def test_mutating_commands_are_recognized():
-    for command in ("systemctl restart x", "kubectl delete pod x", "sudo df", "rm -rf /x"):
+    for command in (
+        "systemctl restart x",
+        "kubectl delete pod x",
+        "sudo df",
+        "rm -rf /x",
+        "docker exec x sh",
+        "docker container rm -f x",
+        "docker system prune -a",
+        "docker compose down -v",
+        "docker scout push x",
+    ):
         assert MUTATING.search(command)
-    for command in ("systemctl status x", "kubectl get nodes", "dnf history list"):
+    for command in (
+        "systemctl status x",
+        "kubectl get nodes",
+        "dnf history list",
+        "docker inspect x",
+        "docker logs --tail 5 x",
+        "docker compose ps -a",
+        "docker system df",
+        "docker scout cves x",
+    ):
         assert not MUTATING.search(command)
 
 

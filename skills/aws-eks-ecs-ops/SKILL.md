@@ -21,6 +21,7 @@ ECS task and service troubleshooting, and the EKS integration points between Kub
 - Root-cause investigation spanning CloudTrail/CloudWatch across multiple services, or a multi-system outage, use aws-incident-response (AWS-specific evidence) or incident-response (overall triage/postmortem framework) instead
 - IAM policy or permission boundary review beyond a quick role-has-the-permission-it-needs check, use aws-iam-security-review instead
 - Authoring/optimizing the Dockerfile or Helm chart itself rather than troubleshooting a deployed workload, use docker-development or helm-chart-builder instead
+- The image pull fails for a registry reason that is not IAM or networking (tag, platform, Docker Hub rate limit), use docker-registry-operations instead
 - VPC/subnet/routing/DNS design at the network layer rather than the container's networking config, use cloud-networking instead
 
 ## Steps

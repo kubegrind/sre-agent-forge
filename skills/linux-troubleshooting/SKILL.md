@@ -21,6 +21,7 @@ Find the cause of a Linux host problem without changing the host.
 - A live outage across several services, use incident-response alongside this skill
 - The question is about metrics over time in Prometheus, use host-metrics instead
 - Database engine tuning, use database-administration instead
+- A Docker container or the Docker daemon on the host fails, use docker-runtime-troubleshooting instead; come back here when the host itself is short of resources
 
 ## Steps
 

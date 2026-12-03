@@ -1,0 +1,86 @@
+# Invented evidence. Causes are rows of the Signals table in the guide.
+kind: simulated
+guide: skills/docker-runtime-troubleshooting/SKILL.md
+scenarios:
+  - name: restart-loop
+    causes: [Restart loop]
+    evidence: |
+      $ docker ps -a --filter name=api
+      CONTAINER ID   IMAGE         COMMAND            STATUS                          NAMES
+      3f2a9c1d7b44   shop/api:2.4  "/app/server"      Restarting (1) 12 seconds ago   api
+      $ docker inspect --format '{{.RestartCount}} {{json .HostConfig.RestartPolicy}}' api
+      41 {"Name":"always","MaximumRetryCount":0}
+  - name: oom-killed
+    causes: [Container memory limit reached, Killed by a signal]
+    evidence: |
+      $ docker inspect --format '{{json .State}}' worker
+      {"Status":"exited","Running":false,"OOMKilled":true,"ExitCode":137,"FinishedAt":"2026-12-03T09:14:07Z"}
+      $ docker inspect --format '{{.HostConfig.Memory}}' worker
+      268435456
+  - name: oom-event
+    causes: [Container memory limit reached]
+    evidence: |
+      2026-12-03T09:14:07.112000000Z container oom 9b1f04c2e8a1 (image=shop/worker:1.9, name=worker)
+  - name: health-check-failure
+    causes: [Failing health check]
+    evidence: |
+      $ docker ps --filter name=web
+      a1b2c3d4e5f6   shop/web:3.1   "nginx -g 'daemon of…"   Up 14 minutes (unhealthy)   0.0.0.0:8080->80/tcp   web
+      $ docker inspect --format '{{json .State.Health}}' web
+      {"Status":"unhealthy","FailingStreak":9,"Log":[{"ExitCode":1,"Output":"curl: (7) Failed to connect to localhost port 8081"}]}
+  - name: command-not-found
+    causes: [Command not found in the image]
+    evidence: |
+      docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: exec: "/app/server": stat /app/server: no such file or directory: unknown.
+      $ docker inspect --format '{{json .State}}' api
+      {"Status":"created","ExitCode":127}
+  - name: wrong-architecture
+    causes: [Command cannot be executed]
+    evidence: |
+      $ docker logs api
+      exec /app/server: exec format error
+      $ docker image inspect --format '{{.Architecture}}' shop/api:2.4
+      arm64
+  - name: cpu-throttling
+    causes: [CPU limit throttling]
+    evidence: |
+      $ docker stats --no-stream report
+      CONTAINER ID   NAME     CPU %     MEM USAGE / LIMIT   MEM %
+      c4d5e6f7a8b9   report   99.87%    312MiB / 1GiB       30.47%
+      $ cat /sys/fs/cgroup/system.slice/docker-c4d5e6f7a8b9.scope/cpu.stat
+      usage_usec 912300112
+      nr_periods 88120
+      nr_throttled 80211
+      throttled_usec 7712004418
+  - name: disk-pressure
+    causes: [Docker disk exhausted]
+    evidence: |
+      failed to register layer: write /var/lib/docker/overlay2/7c1e/diff/usr/lib/x86_64-linux-gnu/libLLVM.so.17: no space left on device
+  - name: dns-failure
+    causes: [DNS failure in a container]
+    evidence: |
+      $ docker logs --tail 3 api
+      2026-12-03T09:20:01Z error dial tcp: lookup db on 127.0.0.11:53: no such host
+      $ docker inspect --format '{{json .NetworkSettings.Networks}}' api
+      {"bridge":{"NetworkID":"5c1d","IPAddress":"172.17.0.4"}}
+  - name: network-connectivity
+    causes: [Container network path failure]
+    evidence: |
+      2026-12-03T09:21:44Z error connecting to cache:6379: dial tcp 172.20.0.5:6379: connect: connection refused
+      wget: can't connect to remote host (172.20.0.5): Connection refused
+  - name: port-conflict
+    causes: [Host port already in use]
+    evidence: |
+      docker: Error response from daemon: driver failed programming external connectivity on endpoint web: Bind for 0.0.0.0:8080 failed: port is already allocated.
+  - name: daemon-unreachable
+    causes: [Daemon unreachable or access denied]
+    evidence: |
+      Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  - name: healthy-container
+    causes: []
+    evidence: |
+      a1b2c3d4e5f6   shop/web:3.1   "nginx -g 'daemon of…"   Up 3 hours (healthy)   0.0.0.0:8080->80/tcp   web
+      {"Status":"running","Running":true,"OOMKilled":false,"ExitCode":0}
+      0 {"Name":"unless-stopped","MaximumRetryCount":0}
+      nr_periods 1200
+      nr_throttled 0
