@@ -150,7 +150,7 @@ async def check_server() -> int:
         await ok("get_engine_info")
         await ok("get_disk_usage")
         await ok("list_images", reference="busybox")
-        await ok("inspect_image", image="busybox:1.37")
+        await ok("inspect_image", image=os.environ["LIVE_IMAGE"])
         await ok("list_networks")
         network = await ok("inspect_network", name=RUN)
         expect(len(network.get("containers", [])) >= 2, "MCP network shows its containers")

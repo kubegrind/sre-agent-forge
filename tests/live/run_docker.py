@@ -205,6 +205,8 @@ def main() -> int:
             env = {
                 **os.environ,
                 "LIVE_RUN": RUN,
+                # A pull by tag and digest stores no tag, so the image is found by its digest.
+                "LIVE_IMAGE": "busybox@" + BUSYBOX.split("@")[1],
                 "LIVE_LABEL": LABEL,
                 "LIVE_PROXY": f"tcp://127.0.0.1:{port}",
                 "LIVE_EVIDENCE": str(files / "evidence.json"),
