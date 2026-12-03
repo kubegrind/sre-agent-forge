@@ -126,6 +126,7 @@ When `docker-mcp` is configured, prefer it over shell commands. It never returns
 - Access to the Docker socket is root on the host, even for commands that only read. Use the read-only `docker-mcp` behind a socket proxy, or run commands as the user, never give an agent the socket.
 - Do not run `docker exec`, `docker run`, `docker cp`, `docker restart` or anything that removes. `exec` starts a process in production, and `cp` reads arbitrary files.
 - `docker logs` reads the engine's local copy. With a remote log driver it works through dual logging, unless `cache-disabled` is set. An empty log is not proof of a quiet container: check the driver.
+- Exit `137` with `OOMKilled: false` and no `oom` event does not rule out memory. When the kernel kills a child process rather than the container's main process, the engine may not flag it; this repository's CI saw it. Check the container's `memory.events` (`oom_kill`) under its cgroup and the host kernel log.
 - `RestartCount` resets when the container is recreated, for example by `docker compose up`.
 - `docker stats` memory excludes the page cache on cgroup v2. A container near its limit in `stats` can still be far from an OOM kill, and the reverse.
 - Containers on the default `bridge` network cannot resolve each other by name. A user-defined network has the embedded resolver at `127.0.0.11`.
