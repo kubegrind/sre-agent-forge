@@ -98,7 +98,9 @@ def create_failures(evidence: dict[str, str]) -> None:
         "16m",
         "--memory-swap",
         "16m",
-        command=[*sh, "sleep 2; head -c 200m /dev/zero | tail"],
+        # The main process must be the one killed. When a child of `sh` was killed instead, a CI
+        # engine reported exit 137 without OOMKilled and without an oom event.
+        command=["tail", "/dev/zero"],
     )
     run(
         "sick",
