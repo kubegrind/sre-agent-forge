@@ -13,6 +13,8 @@
 - **One AWS profile per server.** The CloudWatch and CloudTrail servers start only with a config file that holds one profile, because their tools accept profile names.
 - **This repository is public.** Real hostnames, addresses, inventories and topology stay out of it, also in copied policies and examples. The secret scan does not look for them.
 - **No shell tool counts as read-only.** Filtering command strings cannot make one read-only. A server that runs commands on hosts needs fixed commands, argument validation, output limits and audit logging, designed before it is built.
+- **The Docker socket is root.** No agent and no MCP server gets it, also not read-only: `:ro` on a socket does not limit API calls. `docker-mcp` reaches a proxy that allows only its reads, and both layers are tested against a real engine. The proxy returns environment values to any local process that reaches its port, so run it where local users may read container settings. See [docker.md](docker.md#security).
+- **Some servers send queries out.** `docker-docs`, `microsoft-learn` and the AWS documentation tools send what the agent searches for to their publishers. Keep hostnames, logs and other private data out of searches.
 - **Server limits are tested.** CI starts the Linux and AAP servers and confirms that denied reads and write calls fail inside the server, and that the Linux server does not start without an absolute policy path. [testing.md](testing.md) lists what is simulated.
 
 ## Credentials

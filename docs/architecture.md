@@ -55,4 +55,20 @@ flowchart LR
     X --> G
 ```
 
+## Docker request path
+
+```mermaid
+flowchart LR
+    G[Agent] -->|stdio| V[Validate input]
+    V --> L[Label scope]
+    L --> W[GET-only path and query allowlist]
+    W --> P[Socket proxy: GET allowlist]
+    P --> S[(Docker socket)]
+    S --> F[Field selection]
+    F --> X[Redact, limit, audit]
+    X --> G
+```
+
+The proxy holds the socket; `docker-mcp` never does. See [docker.md](docker.md#security).
+
 The security model is in [security.md](security.md).

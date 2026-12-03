@@ -12,5 +12,6 @@ custom/    Servers built here
 - CloudWatch and Azure Monitor: [docs/cloud-monitoring.md](../docs/cloud-monitoring.md)
 - Prometheus and Grafana: [docs/observability.md](../docs/observability.md)
 - Azure: [docs/azure.md](../docs/azure.md)
+- Docker: [docs/docker.md](../docs/docker.md)
 - Security rules: [docs/security.md](../docs/security.md)
 - Build one: [docs/contributing.md](../docs/contributing.md), modeled on [kubernetes-mcp](custom/kubernetes-mcp/README.md)
