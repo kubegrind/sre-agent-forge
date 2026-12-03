@@ -1,0 +1,42 @@
+# Invented evidence. Causes are rows of the Signals table in the guide.
+kind: simulated
+guide: skills/docker-compose-operations/SKILL.md
+scenarios:
+  - name: dependency-unhealthy
+    causes: [Dependency failed or never became healthy]
+    evidence: |
+      $ docker compose up -d
+       ✔ Container shop-db-1   Error
+      dependency failed to start: container shop-db-1 is unhealthy
+  - name: undefined-service
+    causes: [Invalid Compose model]
+    evidence: |
+      $ docker compose config --quiet
+      service "api" depends on undefined service "database": invalid compose project
+  - name: external-network-missing
+    causes: [External network or volume missing]
+    evidence: |
+      network edge declared as external, but could not be found
+  - name: unset-variable
+    causes: [Unset interpolation variable]
+    evidence: |
+      WARN[0000] The "DB_HOST" variable is not set. Defaulting to a blank string.
+  - name: wrong-project
+    causes: ["Wrong project, file or profile"]
+    evidence: |
+      $ docker compose logs worker
+      no such service: worker
+  - name: port-conflict
+    causes: [Host port already in use]
+    evidence: |
+      Error response from daemon: driver failed programming external connectivity on endpoint shop-web-1: Bind for 0.0.0.0:80 failed: port is already allocated
+  - name: image-pull
+    causes: [Image cannot be pulled]
+    evidence: |
+      Error response from daemon: manifest for shop/api:2.5 not found: manifest unknown: manifest unknown
+  - name: healthy-project
+    causes: []
+    evidence: |
+      NAME         IMAGE           SERVICE   STATUS                   PORTS
+      shop-api-1   shop/api:2.4    api       Up 2 hours (healthy)     8080/tcp
+      shop-db-1    postgres:17.2   db        Up 2 hours (healthy)     5432/tcp

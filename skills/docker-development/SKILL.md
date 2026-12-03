@@ -16,7 +16,10 @@ Write and optimize Dockerfiles and Compose setups.
 
 ## When Not to Use
 - A container built correctly is failing to schedule or crashing at runtime on Kubernetes/ECS, use kubernetes-troubleshooting or aws-eks-ecs-ops instead
+- A container fails on a Docker host, use docker-runtime-troubleshooting instead; a deployed Compose project fails, use docker-compose-operations
+- Reviewing how running containers are configured, use docker-security; image CVEs, SBOMs and signatures, use docker-supply-chain-security
 - Packaging the resulting image's Kubernetes deployment as a Helm chart, use helm-chart-builder for the chart, this skill for the image itself
+- When Docker's official `docker-build-strategies` and `docker-compose-patterns` are installed (`--group docker`), prefer them for detail; this skill is the short version
 
 ## Steps
 

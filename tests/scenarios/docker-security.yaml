@@ -1,0 +1,53 @@
+# Invented evidence. Causes are rows of the Signals table in the guide.
+kind: simulated
+guide: skills/docker-security/SKILL.md
+scenarios:
+  - name: privileged-container
+    causes: [Privileged container]
+    evidence: |
+      /agent true null null [] host default false
+      {"Privileged":true,"CapAdd":null}
+  - name: socket-mount
+    causes: [Docker socket mounted into a container]
+    evidence: |
+      /ci-runner [{"Type":"bind","Source":"/var/run/docker.sock","Destination":"/var/run/docker.sock","RW":false}]
+  - name: dangerous-capability
+    causes: [Dangerous added capability]
+    evidence: |
+      {"CapAdd":["NET_BIND_SERVICE","SYS_ADMIN"],"CapDrop":null}
+  - name: seccomp-disabled
+    causes: [Kernel confinement disabled]
+    evidence: |
+      {"SecurityOpt":["seccomp=unconfined"]}
+  - name: host-pid
+    causes: [Host namespace shared]
+    evidence: |
+      {"PidMode":"host","NetworkMode":"bridge"}
+  - name: root-user
+    causes: [Container runs as root]
+    evidence: |
+      {"User":"","Image":"shop/api:2.4"}
+  - name: tcp-api
+    causes: [Docker API on the network]
+    evidence: |
+      $ cat /etc/docker/daemon.json
+      {"hosts": ["unix:///var/run/docker.sock", "tcp://0.0.0.0:2375"]}
+  - name: host-root-mount
+    causes: [Sensitive host path mounted]
+    evidence: |
+      [{"Type":"bind","Source":"/etc","Destination":"/host/etc","RW":true}]
+  - name: secret-in-environment
+    causes: [Secret in an environment variable]
+    evidence: |
+      DATABASE_PASSWORD=Hunter2-not-real
+  - name: privilege-escalation-combined
+    causes: [Privileged container, Docker socket mounted into a container, Host namespace shared, Container runs as root]
+    evidence: |
+      {"Privileged":true,"PidMode":"host","User":"0"}
+      [{"Source":"/run/docker.sock","Destination":"/run/docker.sock"}]
+  - name: hardened-container
+    causes: []
+    evidence: |
+      {"Privileged":false,"CapAdd":null,"CapDrop":["ALL"],"SecurityOpt":["no-new-privileges:true"],"PidMode":"","NetworkMode":"shop_default","ReadonlyRootfs":true,"User":"10001:10001"}
+      [{"Type":"volume","Source":"/var/lib/docker/volumes/shop_data/_data","Destination":"/data"}]
+      POSTGRES_PASSWORD_FILE=/run/secrets/db_password

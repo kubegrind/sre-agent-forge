@@ -1,0 +1,48 @@
+# Invented evidence. Causes are rows of the Signals table in the guide.
+kind: simulated
+guide: skills/docker-registry-operations/SKILL.md
+scenarios:
+  - name: rate-limit
+    causes: [Docker Hub pull rate limit]
+    evidence: |
+      Error response from daemon: toomanyrequests: You have reached your unauthenticated pull rate limit. https://www.docker.com/increase-rate-limit
+  # Docker appends the registry's denial, so the push row matches too. The guide's step 2 separates them.
+  - name: repository-missing
+    causes: [Repository missing or private, Identity lacks permission on the repository]
+    evidence: |
+      Error response from daemon: pull access denied for shop/api, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+  - name: tag-missing
+    causes: [Tag or digest does not exist]
+    evidence: |
+      Error response from daemon: manifest for shop/api:2.5 not found: manifest unknown: manifest unknown
+  - name: wrong-platform
+    causes: [Image not built for this platform]
+    evidence: |
+      no matching manifest for linux/arm64/v8 in the manifest list entries
+  - name: expired-ecr-token
+    causes: [Missing or expired registry credential]
+    evidence: |
+      Error response from daemon: Head "https://123456789012.dkr.ecr.eu-west-2.amazonaws.com/v2/api/manifests/2.4": no basic auth credentials
+  - name: push-denied
+    causes: [Identity lacks permission on the repository]
+    evidence: |
+      The push refers to repository [registry.example.com/shop/api]
+      denied: requested access to the resource is denied
+  - name: credential-helper
+    causes: [Credential helper broken or missing]
+    evidence: |
+      error getting credentials - err: exec: "docker-credential-desktop": executable file not found in $PATH, out: ``
+  - name: tls-trust
+    causes: [TLS trust or protocol mismatch]
+    evidence: |
+      Error response from daemon: Get "https://registry.example.com/v2/": tls: failed to verify certificate: x509: certificate signed by unknown authority
+  - name: registry-unreachable
+    causes: [Registry unreachable]
+    evidence: |
+      Error response from daemon: Get "https://registry.example.com/v2/": net/http: TLS handshake timeout
+  - name: healthy-pull
+    causes: []
+    evidence: |
+      2.4: Pulling from shop/api
+      Digest: sha256:4b1c0f7a9d2e6b3c8f1a0e5d7c9b2a4f6e8d0c1b3a5f7e9d1c3b5a7f9e1d3c5b
+      Status: Downloaded newer image for shop/api:2.4

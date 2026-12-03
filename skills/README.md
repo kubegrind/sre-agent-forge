@@ -36,6 +36,13 @@ AWS, built from aws/agent-toolkit-for-aws
 - aws-incident-response, cross-service AWS incident triage via CloudTrail/Config/CloudWatch
 - aws-iam-security-review, IAM policy review, least privilege, account security guardrails
 
+Docker, original. Docker's official skills for Dockerfiles, Compose files and destructive commands are upstream (`--group docker`); see `docs/docker.md`
+- docker-runtime-troubleshooting, exit codes, restart loops, OOM kills, health checks, CPU, disk, DNS and network of containers on one engine
+- docker-compose-operations, failing Compose projects: dependencies, service networking, volumes, safe recovery
+- docker-registry-operations, pull and push failures on Docker Hub, ECR, ACR and private registries, rate limits, tags and digests
+- docker-security, privileged containers, capabilities, seccomp, host namespaces, the Docker socket, daemon settings, secrets in the environment
+- docker-supply-chain-security, Scout and other scanners, SBOMs, provenance, cosign and Notation, base images, Docker Content Trust retirement
+
 Azure, custom
 - azure-incident-response, cross-service Azure incident evidence via Resource Health, Azure Monitor, activity log and deployments
 - azure-rbac-review, Azure role assignments, managed identities, least privilege, authorization failures
