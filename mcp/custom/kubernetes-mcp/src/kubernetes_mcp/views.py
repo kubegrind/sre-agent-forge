@@ -1,8 +1,4 @@
-"""Shape raw API objects into compact summaries.
-
-Fields are picked one by one, so anything not named here (annotations, env values, command
-lines, probe commands and headers) is never returned.
-"""
+"""Compact summaries of API objects. Fields not named here are never returned."""
 
 from __future__ import annotations
 
@@ -339,7 +335,6 @@ def service_view(service: Obj) -> Obj:
 
 
 def endpoint_views(slices: Iterable[Obj]) -> list[Obj]:
-    # The same endpoint can appear in more than one slice.
     found: dict[str, Obj] = {}
     for endpoint_slice in slices:
         ports = [

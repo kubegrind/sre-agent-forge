@@ -75,7 +75,6 @@ def test_label_scope_hides_other_containers(engine, make_reader):
         reader.inspect_container("web")
     with pytest.raises(DockerToolError, match="404"):
         reader.get_container_logs("web", 10, None, False)
-    # The logs were never requested.
     assert [path for _, path, _ in engine.requests] == ["/containers/web/json"] * 2
 
 

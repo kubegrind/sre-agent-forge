@@ -1,10 +1,4 @@
-"""The only path to the Docker Engine API: GET requests against an explicit allowlist.
-
-Whoever reaches the Docker API is root on the host, so this layer is not the access control. Put a
-proxy that allows only these requests in front of the socket (see the README). This layer makes
-exec, attach, file copy and export, image export, secrets, plugins, swarm objects and every write
-unreachable from this process even when the proxy is missing or too broad.
-"""
+"""The only path to the Docker API: GET requests on an allowlist, behind the socket proxy."""
 
 from __future__ import annotations
 
@@ -26,9 +20,7 @@ MAX_RESPONSE_BYTES = 16 * 1024 * 1024
 
 _ID = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}"
 _IMAGE = r"[A-Za-z0-9][A-Za-z0-9._/:@-]{0,511}"
-# Path pattern, then the query keys allowed on it. "follow" and "stream=true" are never allowed:
-# they hold the connection open. archive, export, attach, exec and get are absent on purpose:
-# they read files or whole filesystems, or run commands.
+# archive, export, attach, exec and image get are left out: they read files or run commands.
 _RULES: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
     (re.compile(pattern), frozenset(keys))
     for pattern, keys in (
@@ -98,7 +90,6 @@ class ReadOnlyGateway:
         if truncated:
             raise DockerToolError("Response too large. Narrow the filter.")
         try:
-            # Stripped here rather than per field, so that no field can be forgotten.
             return strip_all(json.loads(body))
         except (ValueError, RecursionError) as exc:
             raise DockerToolError("Docker API returned invalid JSON.") from exc

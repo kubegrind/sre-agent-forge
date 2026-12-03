@@ -59,7 +59,7 @@ class Settings:
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
         env = os.environ if env is None else env
-        # No default: the server never falls back to the root-equivalent local socket by itself.
+        # No default: never fall back to the local socket.
         raw = env.get(f"{PREFIX}HOST", "").strip()
         endpoint = parse_endpoint(raw) if raw else None
         scope = env.get(f"{PREFIX}CONTAINER_LABEL", "").strip() or None

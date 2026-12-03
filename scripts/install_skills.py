@@ -46,7 +46,6 @@ OVERLAYS = "docs/overlays"
 SIGNATURE_FILE = "skill.oms.sig"
 MAX_ARCHIVE_BYTES = 200 * 1024 * 1024
 MAX_FILE_BYTES = 20 * 1024 * 1024
-# Dependencies of the verifier are resolved as of this date.
 SIGNATURE_TOOL = (
     "-q --python 3.12 --exclude-newer 2026-11-28T00:00:00Z --with certifi==2026.11.20 "
     "--with pyopenssl==26.4.0 --from model-signing==1.1.1 model_signing"
@@ -133,7 +132,6 @@ class Archive:
         self.members: dict[str, tarfile.TarInfo] = {}
         self._tar = tarfile.open(fileobj=io.BytesIO(data), mode="r:gz")
         for member in self._tar:
-            # The archive has a single top-level folder.
             parts = PurePosixPath(member.name).parts[1:]
             if parts and not member.isdir():
                 self.members["/".join(parts)] = member
@@ -147,10 +145,7 @@ class Archive:
         return self._tar.extractfile(member).read()
 
     def skill(self, name: str, entry: dict) -> Files:
-        """The files of one skill. A link is followed only if the lock file declares it.
-
-        With `include`, only the named files are taken, and all of them must exist.
-        """
+        """The files of one skill, following only links that the lock file declares."""
         root, links = entry["path"], dict(entry.get("symlinks", {}))
         include = entry.get("include")
         files: Files = {}
@@ -185,7 +180,6 @@ class Archive:
         target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
         if declared is None or link.startswith("/") or target != declared:
             raise InstallError(f"{name}: unsupported archive entry {path} -> {link}")
-        # The target must be a regular file of the same archive, not another link.
         content = self.read(target)
         if content is None:
             raise InstallError(f"{name}: link target {target} not found")
@@ -217,7 +211,6 @@ def entry_file(entry: dict) -> str:
 
 
 def verify(name: str, entry: dict, files: Files) -> None:
-    # A partial skill gets a local SKILL.md, which `prepare` checks after it is added.
     problems = [] if "include" in entry else skill_gate.static_problems(name, files)
     if "SKILL.md not found" in problems:
         raise InstallError(f"{name}: SKILL.md not found at {entry['path']}")
@@ -431,7 +424,7 @@ def relock(lock: dict, source_name: str, archive: Archive, commit: str) -> dict:
     sources = lock["sources"]
     if source_name not in sources:
         raise InstallError(f"{source_name}: unknown source")
-    # License and trust anchor hashes are left alone, so that a change there is a manual decision.
+    # License and trust anchor hashes stay: changing them is a manual decision.
     read_licenses(archive, sources[source_name])
     skills = {}
     for name, entry in lock["skills"].items():

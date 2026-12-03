@@ -1,9 +1,4 @@
-"""Checks that a skill must pass before it is installed.
-
-`static_problems` needs no network and always runs. `scan` runs SkillSpector; its findings are
-compared with the findings a person reviewed and recorded in skills/upstream.lock.json. A clean
-scan is not proof that a skill is safe.
-"""
+"""Checks that an upstream skill must pass before it is installed."""
 
 from __future__ import annotations
 
@@ -19,8 +14,7 @@ from urllib.parse import unquote
 
 Files = dict[str, bytes]
 
-# The release of the commit below. The validator requires it in every review of the lock file, so
-# a new scanner needs new reviews.
+# Every review in the lock file names this version, so a new scanner needs new reviews.
 SKILLSPECTOR_VERSION = "2.13.7"
 SKILLSPECTOR = (
     "git+https://github.com/NVIDIA/SkillSpector.git@c323ad4c43e3c8f2de051572cc25b2711d11e648"
@@ -29,14 +23,12 @@ SCAN_TIMEOUT_SECONDS = 300
 BLOCKING = ("HIGH", "CRITICAL")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 FRONT_MATTER = re.compile(r"---\r?\n(.*?)\r?\n---\r?\n", re.S)
-# Tools a skill must not pre-approve: a skill can otherwise skip the permission prompt.
 DANGEROUS_TOOL = re.compile(
     r"(?<![\w-])(?:Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|WebFetch|Agent|Task)(?![\w-])"
     r"|(?<![\w-])\*(?![\w-])|mcp__[\w-]+__\*"
 )
-# !`command` in SKILL.md runs the command while the skill loads.
 INJECTED_COMMAND = re.compile(r"(?:^|\s)!`[^`\n]+`|^```!", re.M)
-# Zero-width, bidirectional and tag characters, as numbers so that this file holds none of them.
+# As code points, so this file holds none of these characters.
 HIDDEN_RANGES = (
     (0x200B, 0x200B),
     (0x200E, 0x200F),
@@ -120,7 +112,6 @@ def uvx() -> str:
 
 
 def tool_environment() -> dict[str, str]:
-    # UV_PYTHON would override the Python version these tools need.
     env = {key: value for key, value in os.environ.items() if key != "UV_PYTHON"}
     return {**env, "PYTHONUTF8": "1"}
 
@@ -159,7 +150,6 @@ def summarize(report: dict) -> dict:
 def scan_problems(summary: dict, entry: dict) -> list[str]:
     """Findings that nobody reviewed, and blocking findings without a recorded exception."""
     security = entry["security"]
-    # A skill that waits for its review has no recorded findings.
     reviewed = security.get("findings", {})
     problems = [
         f"{finding} found {count} times, {reviewed.get(finding, 0)} reviewed"

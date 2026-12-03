@@ -82,7 +82,6 @@ class Cluster:
             rbac = ROOT / "mcp/custom/kubernetes-mcp/deploy/rbac.yaml"
             self.kubectl("apply", "-f", str(rbac))
             self.kubectl("create", "namespace", "live")
-            # Pods are refused until the controller has made the namespace's default account.
             for _ in range(60):
                 if self.kubectl("get", "sa", "default", "-n", "live", "-o", "name", check=False):
                     break
@@ -159,7 +158,6 @@ def check(cluster: Cluster) -> list[str]:
             arguments = {"namespace": "live", "pod_name": "crash", "previous": previous}
             for _ in range(30):
                 ok, text = call("get_pod_logs", arguments)
-                # The kubelet may delete the previous container at any time, and then must be reported.
                 gone = previous and '"log_deleted": true' in text and '"logs": ""' in text
                 if ok and ("password" in text or gone):
                     break

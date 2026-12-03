@@ -1,4 +1,3 @@
-# Invented evidence. Causes are rows of the Signals table in the guide.
 kind: simulated
 guide: skills/docker-security/SKILL.md
 scenarios:
@@ -45,7 +44,6 @@ scenarios:
     evidence: |
       {"Privileged":true,"PidMode":"host","User":"0"}
       [{"Source":"/run/docker.sock","Destination":"/run/docker.sock"}]
-  # Docker Engine 29.8.2 sets label=disable on every privileged container.
   - name: privileged-real-engine
     causes: [Privileged container, Kernel confinement disabled]
     evidence: |

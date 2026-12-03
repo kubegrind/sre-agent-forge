@@ -1,7 +1,4 @@
-"""Structural checks for skills, agents, the MCP catalog, example configs and local links.
-
-Run: uv run --no-project --with pyyaml==6.0.4 python scripts/validate_repo.py
-"""
+"""Structural checks for skills, agents, the MCP catalog, example configs and links."""
 
 from __future__ import annotations
 
@@ -35,19 +32,16 @@ CATALOG_SECTIONS = (
     "Related skills",
 )
 MCP_TOOL = re.compile(r"mcp__([a-z0-9-]+)__([a-z0-9_-]+)")
-# A second look at the allowlists in server_rules.py. It cannot know every verb.
 WRITE_WORD = re.compile(
     r"(?:^|[_-])(?:create|update|delete|write|run|sync|apply|patch|merge|push|exec|execute|add|"
     r"remove|set|restart|scale|deploy|rollback|start|stop|cancel|put|post|modify|terminate|drain|"
     r"invoke|trigger|enable|disable|approve|restore|rotate|attach|detach|kill|reboot)(?:[_-]|$)"
 )
-# Read-only despite the name.
 READ_ONLY_TOOLS = {
     "mcp__azure-devops__pipelines_run",
     "mcp__azure-arm__arm_execute_query",
     "mcp__cloudwatch__execute_log_insights_query",
 }
-# Alerts name the secret type and location; the agent must not repeat values.
 SECRET_TOOLS_ALLOWED = {"mcp__github__list_secret_scanning_alerts"}
 AWS_READ_ACTION = re.compile(
     r"(?:cloudwatch|logs|cloudtrail):(?:Describe|Get|List|Lookup|StartQuery)\w*"
@@ -70,7 +64,6 @@ SKILL_KEYS = {
 }
 INTEGRATIONS = ("usable", "guidance-only")
 SHELL_TOOLS = {"Bash", "Edit", "Write"}
-# Every other agent proposes changes and never runs commands or edits files.
 SHELL_AGENTS = {
     "azure-infrastructure-engineer": {"Bash", "Edit", "Write"},
     "incident-responder": {"Bash"},
@@ -79,7 +72,6 @@ SHELL_AGENTS = {
     "security-auditor": {"Bash"},
     "terraform-engineer": {"Bash", "Edit", "Write"},
 }
-# Reads that can expose credentials or arbitrary files.
 DENIED_LINUX_TOOLS = ("read_file", "read_log_file", "list_files")
 DENIED_AAP_TOOL = re.compile(
     r"credential|setting|variable|activity|authenticator|token|webhook|stdout|launch|relaunch|"
@@ -377,7 +369,6 @@ def check_agent_body(
             errors.append(f"{path}: MCP Servers section does not mention {server}")
     section = re.search(r"^## Skills\n(.*)", body, re.M | re.S)
     for line in section[1].splitlines() if section else []:
-        # Only the part before the dash names skills: - `a` / `b` (description)
         for name in re.findall(r"`([a-z0-9-]+)`", line.split("—")[0]):
             if name not in skills:
                 errors.append(f"{path}: unknown skill {name!r}")

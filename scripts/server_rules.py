@@ -1,9 +1,4 @@
-"""What each MCP server in mcp/configs must look like. A server without an entry here is rejected.
-
-A rule takes the server's configuration and returns its problems. To add a server, add its rules to
-SERVER_RULES: which program or address it is, and what keeps it read-only. Agents may list only the
-tools that `agent_tools_of` returns.
-"""
+"""Rules that each MCP server in mcp/configs must pass. A server without rules is rejected."""
 
 from __future__ import annotations
 
@@ -17,9 +12,8 @@ Rule = Callable[[dict], list[str]]
 
 SECRET_KEY = re.compile(r"token|secret|password|authorization|_key$|pat$", re.I)
 SECRET_TOOL = re.compile(r"secret|appsettings|credential|password|kubectl|connection-?string")
-# The only versions of the AWS servers that were reviewed as read-only.
 AWS_SERVERS = {name: package for name, (package, _) in REVIEWED_TOOLS.items()}
-# prometheus-mcp always loads these, whatever --mcp.tools says.
+# Loaded whatever --mcp.tools says.
 PROMETHEUS_CORE_TOOLS = {
     "docs_list",
     "docs_read",
@@ -33,7 +27,6 @@ PROMETHEUS_CORE_TOOLS = {
     "runbooks_read",
     "series",
 }
-# These stop or reload Prometheus, delete data, or can show internal addresses.
 DENIED_PROMETHEUS_TOOLS = {
     "all",
     "clean_tombstones",
@@ -44,8 +37,7 @@ DENIED_PROMETHEUS_TOOLS = {
     "reload",
     "snapshot",
 }
-# The tools an agent may list, for servers whose configuration does not name its tools. Read what a
-# tool does before adding it here: several of these servers also have write tools.
+# Reviewed read tools of servers whose configuration does not name them.
 AGENT_TOOLS: dict[str, set[str]] = {
     "aks-mcp": {
         "aks_advisor_recommendation",
@@ -134,8 +126,7 @@ AGENT_TOOLS: dict[str, set[str]] = {
     },
 }
 AZURE_DEVOPS_DOMAINS = {"core", "pipelines", "repositories"}
-# Options that name the package to run, options that name a further package, and other options
-# that take a value. The first positional argument is the package if the first kind is absent.
+# (package options, extra package options, other options with a value)
 LAUNCHERS: dict[str, tuple[set[str], set[str], set[str]]] = {
     "npx": ({"-p", "--package"}, set(), set()),
     "uvx": ({"--from"}, {"--with", "-w"}, {"--python", "-p", "--exclude-newer"}),
@@ -184,9 +175,6 @@ def packages(launcher: str, args: list[str]) -> list[str]:
     return found or [""]
 
 
-# --- rules for every server
-
-
 def pins(server: dict) -> list[str]:
     launcher = launcher_of(server)
     if launcher not in LAUNCHERS:
@@ -200,7 +188,6 @@ def pins(server: dict) -> list[str]:
 
 def no_inline_secrets(server: dict) -> list[str]:
     values = {**server.get("env", {}), **server.get("headers", {})}
-    # AZURE_TOKEN_CREDENTIALS names a credential type and holds no secret.
     values.pop("AZURE_TOKEN_CREDENTIALS", None)
     return [
         f"{key} must be a variable reference"
@@ -216,9 +203,6 @@ def no_secret_tools(server: dict) -> list[str]:
 
 
 COMMON_RULES: tuple[Rule, ...] = (pins, no_inline_secrets, no_secret_tools)
-
-
-# --- rules that are built for one server
 
 
 def runs(launcher: str, package: str) -> Rule:
@@ -249,7 +233,7 @@ def uses(*required: str) -> Rule:
 
 
 def no_env(server: dict) -> list[str]:
-    # TFE_TOKEN would turn on HCP Terraform tools. It can also be passed as a docker option.
+    # TFE_TOKEN would enable HCP Terraform tools.
     options = {"-e", "--env", "--env-file"}
     passed = any(arg.split("=")[0] in options for arg in server.get("args", []))
     return ["must not receive credentials"] if passed or server.get("env") else []
@@ -272,7 +256,6 @@ def local_server(name: str) -> Rule:
 
 
 def docker_host(server: dict) -> list[str]:
-    # The value is the user's: a proxy address. A fixed socket path here would skip the proxy.
     kept = server.get("env", {}).get("DOCKER_MCP_HOST") == "${DOCKER_MCP_HOST}"
     return [] if kept else ["must take DOCKER_MCP_HOST from the environment"]
 
@@ -289,7 +272,6 @@ def argocd(server: dict) -> list[str]:
 
 
 def azure_devops(server: dict) -> list[str]:
-    # The server has no read-only switch, so fewer domains mean fewer write tools.
     args = server.get("args", [])
     domains = args[args.index("-d") + 1 :] if "-d" in args else []
     if not domains or not set(domains) <= AZURE_DEVOPS_DOMAINS:
@@ -304,7 +286,6 @@ def linux(server: dict) -> list[str]:
         "LINUX_MCP_HOST_MODE": "remote-only",
         "LINUX_MCP_VERIFY_HOST_KEYS": "True",
         "LINUX_MCP_REDACTION__ENABLED": "true",
-        # No default: a relative path would depend on the working directory.
         "LINUX_MCP_POLICY_PATH": "${LINUX_MCP_POLICY_PATH}",
     }
     kept = (
@@ -329,7 +310,7 @@ def aws(name: str) -> Rule:
             "'source_profile') and sys.exit",
             "os.environ.pop(k)",
         ):
-            # A tool call can name any profile of the file, so the file must hold only one.
+            # Tool calls can name any profile in the file.
             if not any(guard in arg for arg in args):
                 problems.append("must refuse other profiles")
         return problems
@@ -345,7 +326,6 @@ def prometheus_allowlist(server: dict) -> set[str]:
 def prometheus_tools(server: dict) -> list[str]:
     tools = prometheus_allowlist(server)
     if not tools or tools & DENIED_PROMETHEUS_TOOLS or any("," in tool for tool in tools):
-        # Without an allowlist the server also exposes quit and reload.
         return ["must name read tools with --mcp.tools"]
     return []
 
@@ -356,7 +336,6 @@ def aap(server: dict) -> list[str]:
 
 
 def coolify(server: dict) -> list[str]:
-    # The abilities of the token are the only limit, so its name must say what it is.
     kept = server.get("headers", {}).get("Authorization") == "Bearer ${COOLIFY_READ_TOKEN}"
     return [] if kept else ["must use COOLIFY_READ_TOKEN"]
 
@@ -366,7 +345,7 @@ SERVER_RULES: dict[str, tuple[Rule, ...]] = {
     "aks-mcp": (command("${AKS_MCP_PATH}"), aks),
     "argocd": (runs("npx", "argocd-mcp"), argocd),
     "aws-mcp": (runs("uvx", "mcp-proxy-for-aws-cli"), uses("--read-only")),
-    # Proxied tools can sign in with an account other than the pinned credential.
+    # Proxied tools can sign in with another account.
     "azure": (runs("npx", "@azure/mcp"), uses("--read-only", "--disable-proxy-tools", "--tool")),
     "azure-arm": (runs("npx", "@azure/mcp"), uses("--read-only", "--tool")),
     "azure-devops": (runs("npx", "@azure-devops/mcp"), azure_devops),

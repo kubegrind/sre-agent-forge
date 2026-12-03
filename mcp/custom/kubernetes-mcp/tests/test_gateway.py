@@ -54,7 +54,6 @@ def test_request_is_get_with_bearer_token(api):
 
 
 def test_host_with_path_prefix_is_supported(api):
-    # Rancher-style API server address.
     api.add_list("/k8s/clusters/c-1/api/v1/pods")
     result = build_gateway(api.url + "/k8s/clusters/c-1", Settings()).get_json("/api/v1/pods")
     assert result["items"] == []

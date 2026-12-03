@@ -1,10 +1,6 @@
-"""Check the PromQL of the observability skills with promtool, and run the scenarios on it.
+"""Parse the PromQL examples and evaluate the scenarios with promtool.
 
-  python scripts/check_promql.py              uses a pinned Prometheus image, needs Docker
-  PROMTOOL=/path/to/promtool python scripts/check_promql.py
-
-Every example must parse. Every query of a scenario is evaluated by Prometheus's own engine on
-invented series and must give the expected values. No Prometheus server is contacted.
+python scripts/check_promql.py    needs Docker, or PROMTOOL=/path/to/promtool
 """
 
 from __future__ import annotations

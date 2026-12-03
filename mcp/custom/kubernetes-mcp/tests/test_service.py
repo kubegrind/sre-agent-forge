@@ -184,7 +184,6 @@ def test_newest_event_on_a_later_page_is_found(api, reader):
     assert "fetch_error" not in result
     queries = [query for _, path, query, _ in api.requests if path == EVENTS]
     assert [query.get("continue") for query in queries] == [None, ["1"], ["2"]]
-    # A continued list must repeat the selector and the limit of the first request.
     assert all(query["limit"] == ["500"] and "fieldSelector" in query for query in queries)
 
 
@@ -205,7 +204,6 @@ def test_event_pages_are_limited_and_reported(api, reader, monkeypatch):
 
 
 def test_slow_event_pages_stop_at_the_deadline(api, reader, monkeypatch):
-    # Start, after page 1, after page 2. The reader's timeout is 2 seconds.
     ticks = iter([0, 1, 2])
     monkeypatch.setattr(service, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
     api.add_pages(EVENTS, [], [], [], [])
@@ -430,7 +428,6 @@ def test_service_endpoints(api, reader):
         {"addresses": ["10.0.0.2"], "conditions": {"ready": False}},
         {"addresses": ["10.0.0.3"], "conditions": {}},
     ]
-    # The second slice repeats the first: duplicates must not be counted twice.
     api.add_list(SLICES, {"endpoints": endpoints}, {"endpoints": endpoints[:1]})
     result = reader.get_service_endpoints("shop", "web")
     assert (result["ready_endpoints"], result["not_ready_endpoints"]) == (2, 1)

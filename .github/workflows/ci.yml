@@ -5,7 +5,6 @@ on:
   push:
     branches: [main]
   schedule:
-    # Weekly: new vulnerabilities and dead external links appear without a commit.
     - cron: "17 5 * * 1"
   workflow_dispatch:
 
@@ -13,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  # A push to main has its own group, so that every commit there keeps its result.
+  # Each push to main keeps its own result.
   group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 

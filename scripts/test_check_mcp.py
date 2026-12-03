@@ -53,8 +53,7 @@ def test_agent_tools_do_not_depend_on_quotes(tmp_path, monkeypatch, quote):
     assert check_mcp_tools.agent_tools("a") == {"x", "y-z"}
 
 
-# Answers each request after the seconds that it names. "hang" and "child" never answer, and
-# "child" also leaves a child process that keeps the output open.
+# "hang" never answers; "child" also leaves a child process holding the output open.
 FAKE_SERVER = """
 import json, subprocess, sys, time
 for line in sys.stdin:
@@ -195,7 +194,6 @@ def test_linux_start_command_refuses_unsafe_policy_paths(tmp_path, value):
 def test_linux_start_command_accepts_an_absolute_policy_path(tmp_path):
     (tmp_path / "policy.yaml").write_text("rules: []")
     result = run_guard(tmp_path, str(tmp_path / "policy.yaml"))
-    # The guard lets it through, and only the missing server package stops it.
     assert "ModuleNotFoundError" in result.stderr
 
 

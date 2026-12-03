@@ -1,4 +1,4 @@
-"""Compare what collect.py read before and after the faults with the linux-troubleshooting signals.
+"""Check collect.py output before and after the faults against the Linux signals.
 
 python tests/live/aws/check_hosts.py BASELINE.json FAULTS.json
 """
@@ -19,7 +19,6 @@ DISK, CPU = "Disk space or inodes exhausted", "CPU saturation"
 MEMORY, SERVICE = "Memory pressure", "Failed systemd service"
 DNS, NETWORK = "DNS failure", "Network path failure"
 DENIED = ("read_file", "read_log_file", "list_files")
-# PCP is an optional package that these images do not include.
 MAY_FAIL = (*DENIED, "pcp_performance_summary")
 
 

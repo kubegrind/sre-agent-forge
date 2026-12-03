@@ -1,8 +1,4 @@
-"""Structure and limits of the observability agent, skills, scenarios and server configuration.
-
-check_promql.py evaluates the queries; tests/live/run_observability.py uses real servers. These
-tests check files, not a model's reasoning.
-"""
+"""Structure and limits of the observability agent, skills, scenarios and servers."""
 
 import json
 import re
@@ -75,7 +71,6 @@ def test_every_example_has_a_unique_name_and_bounded_window():
 def test_counters_are_rated_and_quantiles_keep_le(name):
     query = KNOWN[name]
     for counter in re.findall(r"\b(\w+_total)\b", query):
-        # Counting series needs no rate.
         rest = re.sub(rf"count by \([^)]*\) \({counter}\b", "", query)
         uses = len(re.findall(rf"\b{counter}\b", rest))
         rated = len(re.findall(rf"(?:rate|increase)\({counter}\b", rest))

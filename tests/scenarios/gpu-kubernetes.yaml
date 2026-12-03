@@ -1,4 +1,3 @@
-# Invented evidence. Causes are rows of the Signals table in the guide.
 kind: simulated
 guide: skills/gpu-kubernetes-troubleshooting/SKILL.md
 scenarios:

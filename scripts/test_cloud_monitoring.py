@@ -1,8 +1,4 @@
-"""Structure, limits and selection rules of the CloudWatch and Azure Monitor integration.
-
-tests/live/run_aws_monitoring.py runs the real servers against a simulated AWS. These tests check
-files, not a model's reasoning.
-"""
+"""Structure and limits of the CloudWatch and Azure Monitor integration."""
 
 import json
 import os
@@ -55,7 +51,7 @@ def test_aws_agents_have_the_skill_tools_and_limits(name):
     for tool in ("get_active_alarms", "get_metric_data", "execute_log_insights_query"):
         assert f"mcp__cloudwatch__{tool}" in tools
     assert "never pass `profile_name`" in body
-    # cloudtrail answers from us-east-1 otherwise, and an empty answer looks like "no change".
+    # Otherwise cloudtrail answers from us-east-1, and empty looks like "no change".
     assert re.search(r"\balways pass `region`", body, re.I)
     assert "`unmask`" in body and "aws-monitoring-policy.json" in body
 
@@ -109,9 +105,6 @@ def test_skill_warns_about_the_wrong_region():
     assert "wrong-region" in SCENARIOS
 
 
-# --- workflow
-
-
 @pytest.mark.parametrize("path", [query_examples.INSIGHTS, query_examples.KQL])
 def test_workflow_covers_every_step(path):
     text = path.read_text(encoding="utf-8").lower()
@@ -143,7 +136,6 @@ def test_scenario_is_complete(name):
         tools, body = agent(name_)
         names = {tool.split("__")[-1] for tool in tools}
         missing = set(scenario["steps"]) - names
-        # An agent that lacks one step names the gap; the first agent must have them all.
         assert not missing or name_ != scenario["agents"][0], missing
         assert set(scenario["skills"]) & skills_of(body)
     for query in scenario.get("queries", []):
@@ -154,9 +146,6 @@ def test_every_agent_has_a_scenario():
     used = {name for scenario in SCENARIOS.values() for name in scenario["agents"]}
     assert used >= set(AWS_AGENTS) | set(AZURE_AGENTS)
     assert {"missing-credentials", "permission-denied", "secret-in-log"} <= SCENARIOS.keys()
-
-
-# --- queries
 
 
 @pytest.mark.parametrize("name", KQL)
@@ -180,9 +169,6 @@ def test_bad_examples_are_reported():
     for text in ("x\n", "// a\n", "// a\nT\n\n// a\nT\n"):
         with pytest.raises(ValueError, match="bad example"):
             query_examples.named(text, "// ")
-
-
-# --- AWS servers
 
 
 @pytest.mark.parametrize("server", ["cloudwatch", "cloudtrail"])
@@ -274,9 +260,6 @@ def test_policy_allows_reads_and_denies_unmasking():
         re.search(r":(?:Put|Create|Delete|Set|Enable|Disable|Tag|Stop)", a) for a in allowed
     )
     assert {"logs:StartQuery", "cloudwatch:GetMetricData", "cloudtrail:LookupEvents"} <= allowed
-
-
-# --- partial upstream skill
 
 
 def test_cloudwatch_skill_holds_no_script_and_no_rejected_part():

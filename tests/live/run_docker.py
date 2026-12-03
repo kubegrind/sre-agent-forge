@@ -1,13 +1,6 @@
-"""Live test: docker-mcp and the Docker skills against a real engine, with containers that fail.
+"""Live test: docker-mcp and the Docker skills against a real engine and failing containers.
 
-  python tests/live/run_docker.py
-
-Needs Docker with Compose v2, and uv. It creates one network, one Compose project and labelled
-containers that crash, run out of memory, fail health checks, are throttled, fill a tmpfs, fail DNS
-and connections, and run with risky settings. It starts the read-only socket proxy from
-mcp/custom/docker-mcp/deploy, runs tests/live/check_docker.py against it, and removes everything it
-created, also on failure. One test container mounts the Docker socket read-only to give the
-security skill a real example; it only sleeps.
+python tests/live/run_docker.py
 """
 
 from __future__ import annotations
@@ -85,11 +78,7 @@ def socket_group() -> str:
 
 
 def create_oom(attempts: int = 3) -> int:
-    """A container killed at its memory limit. Returns the attempts until the engine flagged it.
-
-    On GitHub's Ubuntu runners the engine sometimes reports exit 137 without OOMKilled and without
-    an oom event, on the same image where other runs flag it. Returns 0 if it never did.
-    """
+    """Attempts until the engine flagged the OOM kill, or 0. Some engines do not flag it."""
     name = f"{RUN}-oom"
     for attempt in range(1, attempts + 1):
         if attempt > 1:
@@ -123,11 +112,9 @@ def create_failures(evidence: dict[str, str]) -> None:
         command=[*sh, "dd if=/dev/zero of=/full/f bs=64k count=64; sleep 600"],
     )
     run("target", "--network", RUN, "--network-alias", "target", command=["sleep", "600"])
-    # On the default bridge, other containers cannot be resolved by name.
     run(
         "dns", command=[*sh, "while :; do wget -q -T 2 -O- http://target:8080/ 2>&1; sleep 2; done"]
     )
-    # Same network, name resolves, nothing listens.
     run(
         "conn",
         "--network",
@@ -215,7 +202,6 @@ def main() -> int:
             env = {
                 **os.environ,
                 "LIVE_RUN": RUN,
-                # A pull by tag and digest stores no tag, so the image is found by its digest.
                 "LIVE_IMAGE": "busybox@" + BUSYBOX.split("@")[1],
                 "LIVE_LABEL": LABEL,
                 "LIVE_PROXY": f"tcp://127.0.0.1:{port}",

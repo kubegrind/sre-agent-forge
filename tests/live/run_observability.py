@@ -1,9 +1,6 @@
-"""Live test: the official Prometheus and Grafana MCP servers against real Prometheus and Grafana.
+"""Live test: the Prometheus and Grafana MCP servers against real, throwaway instances.
 
-  python tests/live/run_observability.py
-
-Needs Docker. Everything runs on one throwaway network and is removed afterwards. The service under
-test is invented, and its metrics are scraped for real. No Kubernetes metrics are involved.
+python tests/live/run_observability.py
 """
 
 from __future__ import annotations
@@ -72,7 +69,6 @@ def main() -> int:
                 options=repo,
             )
             start("node", NODE)
-            # Lifecycle and admin APIs are on, so that a write tool would work if it were exposed.
             start(
                 "prometheus",
                 PROMETHEUS,

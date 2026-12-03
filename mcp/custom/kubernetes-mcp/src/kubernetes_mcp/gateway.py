@@ -1,8 +1,4 @@
-"""The only path to the Kubernetes API: GET requests against an explicit allowlist.
-
-RBAC is the real access control. This layer makes Secrets, ConfigMaps, exec, port-forward,
-proxy and every write unreachable from this process even when RBAC is too broad.
-"""
+"""The only path to the Kubernetes API: GET requests on an allowlist. RBAC is the access control."""
 
 from __future__ import annotations
 
@@ -43,7 +39,7 @@ _ALLOWED_PATHS = tuple(
         rf"/apis/metrics\.k8s\.io/v1beta1/namespaces/{_N}/pods",
     )
 )
-# "follow" and "watch" are absent on purpose: they hold the connection open.
+# No follow or watch: they hold the connection open.
 _ALLOWED_QUERY = frozenset(
     {
         "limit",
@@ -75,7 +71,7 @@ def load_configuration(settings: Settings) -> client.Configuration:
         if mode == "in-cluster":
             config.load_incluster_config(client_configuration=configuration)
         else:
-            # persist_config=False: never write refreshed tokens back to the user's file.
+            # Never write refreshed tokens back to the user's file.
             config.load_kube_config(
                 context=settings.context,
                 client_configuration=configuration,
@@ -99,7 +95,6 @@ class ReadOnlyGateway:
         self._lock = threading.Lock()
 
     def _client(self) -> client.ApiClient:
-        # Lazy, so the server starts and lists tools without a reachable cluster.
         with self._lock:
             if self._api is None:
                 configuration = self._configuration or load_configuration(self._settings)
@@ -111,7 +106,6 @@ class ReadOnlyGateway:
         if truncated:
             raise KubernetesToolError("Response too large. Narrow the namespace or selector.")
         try:
-            # Stripped here rather than per field, so that no field can be forgotten.
             parsed = strip_all(json.loads(body))
         except (ValueError, RecursionError) as exc:
             raise KubernetesToolError("Kubernetes API returned invalid JSON.") from exc
@@ -152,7 +146,7 @@ class ReadOnlyGateway:
             header_params={"Accept": accept},
             auth_settings=["BearerToken"],
         )
-        # Check what is actually sent, after the client built the URL.
+        # Check the URL the client actually built.
         base = urlsplit(api.configuration.host).path.rstrip("/")
         check_path(urlsplit(url).path.removeprefix(base))
         if method != "GET":
@@ -164,7 +158,7 @@ class ReadOnlyGateway:
                 raise _status_error(response.status, path)
             return response.response.read(max_bytes, decode_content=True)
         finally:
-            # close() rather than release_conn(): the body may be only partly read.
+            # The body may be partly read, so close instead of releasing the connection.
             response.response.close()
 
 

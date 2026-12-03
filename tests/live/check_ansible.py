@@ -1,7 +1,4 @@
-"""Runs inside the client container of run_linux.py: real ansible-core output against the signals.
-
-The playbooks only touch a temporary folder of the container.
-"""
+"""Runs in the client container of run_linux.py: real ansible-core output against the signals."""
 
 from __future__ import annotations
 
@@ -53,7 +50,6 @@ def main() -> int:
         for name, text, cause in CASES:
             book.write_text(text, encoding="utf-8")
             code, output = play(book)
-            # ansible-core quotes the failing task, which can match other signals as well.
             if not code or cause not in classify(GUIDE, output):
                 found = classify(GUIDE, output)
                 problems.append(f"{name}: expected {cause!r}, found {found}: {output[-300:]}")

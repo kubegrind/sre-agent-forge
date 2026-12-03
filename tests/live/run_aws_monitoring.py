@@ -1,9 +1,6 @@
-"""The official CloudWatch and CloudTrail MCP servers against a simulated AWS (moto), on this machine.
+"""The CloudWatch and CloudTrail MCP servers against a simulated AWS (moto).
 
-  uv run --no-project --with boto3==1.44.13 python tests/live/run_aws_monitoring.py
-
-Needs uv. No AWS account is contacted: the profile points at localhost and holds invented keys. A
-second part answers every call with AccessDenied. Logs Insights is only emulated by moto.
+uv run --no-project --with boto3==1.44.13 python tests/live/run_aws_monitoring.py
 """
 
 from __future__ import annotations
@@ -130,7 +127,7 @@ def check_reads(endpoint: str, folder: Path) -> None:
         expect(check_mcp_tools.agent_tools("cloudwatch") <= exposed, "an agent tool is missing")
         ok, text = server.call("get_active_alarms")
         expect(ok and "cpu-high" in text, f"get_active_alarms: {text[:200]}")
-        # moto lacks alarm history and query definitions, so these only show a clean failure.
+        # moto lacks these, so only a clean failure is checked.
         for tool, arguments in (
             ("get_alarm_history", {"alarm_name": "cpu-high"}),
             ("describe_log_groups", {"log_group_name_prefix": "/app"}),
@@ -173,7 +170,6 @@ def check_reads(endpoint: str, folder: Path) -> None:
         expect("ResourceNotFound" in failed, f"a missing log group gave no error: {text[:200]}")
     with Server("cloudtrail", config) as server:
         ok, text = server.call("lookup_events", start_time=start, end_time=end, max_results=5)
-        # moto has no event history. What matters is a clear answer, not a crash.
         expect(text, "lookup_events gave no answer")
 
 
@@ -225,11 +221,9 @@ def check_errors(folder: Path) -> None:
             with Server(name, config) as server:
                 ok, text = server.call(tool, **arguments)
                 if tool == "execute_log_insights_query":
-                    # The call succeeds, and the result says that the query failed, and why.
                     failed = failed_query(text)
                     expect(any(w in failed for w in words), f"{tool}, {label}: {text[:200]}")
                 else:
-                    # The server hides the reason. The skill tells the agent not to guess it.
                     expect(not ok and tool in text, f"{tool}, {label}: {text[:200]}")
     denied.shutdown()
 
@@ -263,7 +257,6 @@ def main() -> int:
                 time.sleep(1)
         else:
             raise SystemExit("moto did not start")
-        # Credentials that the servers must ignore.
         os.environ |= {"AWS_ACCESS_KEY_ID": "OTHER", "AWS_SECRET_ACCESS_KEY": "OTHER"}
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             check_reads(endpoint, Path(folder))
