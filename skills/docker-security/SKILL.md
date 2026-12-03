@@ -74,7 +74,7 @@ Each signal is a pattern to look for in the evidence.
 | `"CapAdd":\s?\[[^\]]*"(?:CAP_)?(?:SYS_ADMIN\|SYS_MODULE\|SYS_PTRACE\|DAC_READ_SEARCH\|ALL)"`, `--cap-add[= ](?:CAP_)?(?:SYS_ADMIN\|SYS_MODULE\|SYS_PTRACE\|DAC_READ_SEARCH\|ALL)\b` | Dangerous added capability | The syscall the process needs; drop the rest |
 | `seccomp[=:]unconfined`, `apparmor[=:]unconfined`, `label[=:]disable` | Kernel confinement disabled | The profile that failed; a custom profile instead of none |
 | `"(?:Pid\|Ipc\|Network\|Userns\|UTS)Mode":\s?"host"`, `(?:pid\|ipc\|network_mode\|userns_mode):\s?"?host` | Host namespace shared | Whether host networking or PID is really needed |
-| `"User":\s?""`, `"User":\s?"(?:root\|0)(?::0)?"` | Container runs as root | A `USER` in the image, or `--user` with a non-zero UID |
+| `"[Uu]ser":\s?(?:""\|null)`, `"[Uu]ser":\s?"(?:root\|0)(?::0)?"` | Container runs as root | A `USER` in the image, or `--user` with a non-zero UID |
 | `tcp://0\.0\.0\.0:2375`, `-H tcp://\S*:2375`, `"Hosts":\s?\[[^\]]*tcp://` | Docker API on the network | TLS with client certificates, or SSH, or no TCP at all |
 | `"Source":\s?"/(?:(?:etc\|root\|proc\|sys\|boot\|var/lib/docker(?!/volumes/))(?:/[^"]*)?)?"` | Sensitive host path mounted | Read-only, a narrower path, or a named volume |
 | `(?:PASSWORD\|SECRET\|TOKEN\|API_KEY\|PRIVATE_KEY)(?!_FILE)\w*=(?!/run/secrets/)\S` | Secret in an environment variable | Mounted secrets instead; rotate if it was exposed |

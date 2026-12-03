@@ -146,6 +146,8 @@ jobs:
         run: uv run --no-project --python 3.13 python tests/live/run_linux.py
       - name: Prometheus and Grafana servers against real systems
         run: uv run --no-project --python 3.13 python tests/live/run_observability.py
+      - name: docker-mcp and the Docker skills against a real engine
+        run: uv run --no-project --python 3.13 python tests/live/run_docker.py
       - name: kubernetes-mcp against a real cluster
         run: |
           curl -fsSL -o "$RUNNER_TEMP/kind" \
