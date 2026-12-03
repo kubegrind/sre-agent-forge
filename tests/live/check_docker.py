@@ -27,6 +27,11 @@ COMPOSE = "skills/docker-compose-operations/SKILL.md"
 REGISTRY = "skills/docker-registry-operations/SKILL.md"
 SECURITY = "skills/docker-security/SKILL.md"
 results: list[tuple[bool, str]] = []
+# When the engine never flagged the OOM kill, the guide can only see a kill by signal. That is the
+# right answer for that evidence, and the run says so instead of claiming the memory diagnosis.
+OOM_FLAGGED = EVIDENCE["oom-attempts"] != "0"
+OOM_CAUSE = {"Container memory limit reached"} if OOM_FLAGGED else {"Killed by a signal"}
+OOM_EVENT = {"Container memory limit reached"} if OOM_FLAGGED else set()
 
 
 def expect(condition: object, message: str) -> None:
@@ -50,13 +55,8 @@ def server(scope: str) -> StdioServerParameters:
 
 def check_cli() -> None:
     """Real CLI output, classified by the guides as if a user pasted it."""
-    expect_causes(
-        RUNTIME,
-        EVIDENCE["events"],
-        {"Container memory limit reached", "Failing health check"},
-        "CLI events",
-    )
-    expect_causes(RUNTIME, EVIDENCE["state-oom"], {"Container memory limit reached"}, "CLI OOM")
+    expect_causes(RUNTIME, EVIDENCE["events"], {*OOM_EVENT, "Failing health check"}, "CLI events")
+    expect_causes(RUNTIME, EVIDENCE["state-oom"], OOM_CAUSE, "CLI OOM")
     expect_causes(RUNTIME, EVIDENCE["state-sick"], {"Failing health check"}, "CLI health")
     expect_causes(RUNTIME, EVIDENCE["ps"], {"Restart loop"}, "CLI ps restart loop")
     expect_causes(RUNTIME, EVIDENCE["logs-dns"], {"DNS failure in a container"}, "CLI DNS")
@@ -105,7 +105,7 @@ async def check_server() -> int:
         listed = await ok("list_containers", all=True)
         expect(listed.get("count", 0) >= 10, f"list_containers sees the run: {listed.get('count')}")
         oom = await ok("inspect_container", name=f"{RUN}-oom")
-        expect_causes(RUNTIME, json.dumps(oom), {"Container memory limit reached"}, "MCP OOM")
+        expect_causes(RUNTIME, json.dumps(oom), OOM_CAUSE, "MCP OOM")
         sick = await ok("inspect_container", name=f"{RUN}-sick")
         expect_causes(RUNTIME, json.dumps(sick), {"Failing health check"}, "MCP health")
         crash = await ok("inspect_container", name=f"{RUN}-crash")
@@ -140,7 +140,7 @@ async def check_server() -> int:
         expect_causes(
             RUNTIME,
             json.dumps(events),
-            {"Container memory limit reached", "Failing health check"},
+            {*OOM_EVENT, "Failing health check"},
             "MCP events",
         )
         expect(events.get("exec_events_hidden", 0) > 0, "MCP hides health check exec events")
@@ -197,6 +197,13 @@ def check_audit(calls: int) -> None:
 
 
 def main() -> int:
+    if OOM_FLAGGED:
+        print(f"NOTE the engine flagged the OOM kill on attempt {EVIDENCE['oom-attempts']}")
+    else:
+        print(
+            "NOTE the engine did not flag the OOM kill in 3 attempts (exit 137, OOMKilled false, "
+            "no oom event). The memory diagnosis was not verified in this run; only the fallback"
+        )
     check_cli()
     calls = asyncio.run(check_server())
     check_proxy()
