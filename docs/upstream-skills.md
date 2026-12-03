@@ -47,6 +47,7 @@ Restart Claude Code afterwards.
 | [ansible/aap-skills](https://github.com/ansible/aap-skills) | Ansible (Red Hat) | `1090eb3e2fb6` | Apache-2.0 | Hash |
 | [prometheus/prometheus-mcp](https://github.com/prometheus/prometheus-mcp) | Prometheus | `7c35348e5368` | Apache-2.0 | Hash |
 | [grafana/skills](https://github.com/grafana/skills) | Grafana Labs | `8fb72a527961` | Apache-2.0 | Hash |
+| [docker/skills](https://github.com/docker/skills) | Docker | `2d71e50eb001` (release v0.3.1) | Apache-2.0 | Hash |
 
 ## Skills
 
@@ -78,6 +79,10 @@ All are official upstream, and `aws-cloudwatch` is adapted. `python scripts/inst
 | `tune-prometheus-config` | `observability` | Prometheus performance | Same |
 | `promql` | `observability` | Writing and fixing queries | Prometheus or compatible |
 | `prometheus-cardinality-troubleshooter` | `observability` | Safe remediation of cardinality | Same |
+| `docker-build-strategies` | `docker` | Writing and reviewing Dockerfiles: multi-stage, cache, secrets, non-root | Docker 23.0 or later |
+| `docker-compose-patterns` | `docker` | Writing and reviewing `compose.yaml` | Docker Compose v2 |
+| `docker-destructive-guardrails` | `docker` | When `rm`, `kill`, `stop` and `prune` need confirmation | Docker CLI |
+| `docker-docs` | `docker` | Current answers from Docker's documentation | The `docker-docs` MCP server or web access to docs.docker.com |
 
 - Generic Linux, Ansible and GPU troubleshooting needs none of these products. `linux-troubleshooting`, `gpu-kubernetes-troubleshooting` and `ansible-automation-engineer` work without them. The GPU Operator, Dynamo, Run:ai, OpenShift AI and AAP are optional.
 - The `aap-*` skills are for Ansible Automation Platform, not for Ansible in general.
@@ -88,6 +93,11 @@ All are official upstream, and `aws-cloudwatch` is adapted. `python scripts/inst
 - The Prometheus skills are the runbooks of `prometheus-mcp`, at the commit of the release that is used. Some mention `config` and `flags`, which the example does not enable.
 - `promql` shows a `labeldrop` of a label in one example. `prometheus-cardinality-troubleshooter` explains why not to do that, and the agent follows it.
 - `prometheus-cardinality-troubleshooter` refers to Grafana Cloud skills that are not installed.
+
+- The Docker skills are for writing images and Compose files and for guarding destructive commands. Diagnosing running containers is in the original skills listed in [docker.md](docker.md).
+- They mention Docker skills that are not installed: `docker-project-foundations`, and the Sandboxes and Docker Agent skills, which are out of scope here.
+- `docker-docs` sends search queries to Docker's public endpoint. Keep hostnames, logs and other private data out of them.
+- `docker-destructive-guardrails` lets an agent remove its own stopped test containers without asking. `docker-sre` has no shell, so it only recommends commands.
 
 ## Run:ai
 

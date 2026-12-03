@@ -89,6 +89,16 @@
         "LICENSE-CODE": "91f7258203fd43ba6d6f7f72b644eaedee9e3430f035c053beb6f34052f045e2",
         "ThirdPartyNotices.md": "003243302b1b7e5d932d6b17424a418cd82f88047de46f47d59c07936d24f7bd"
       }
+    },
+    "docker": {
+      "repository": "docker/skills",
+      "organization": "Docker",
+      "label": "official",
+      "commit": "2d71e50eb00191c971fb51a40e6cb713d7b63b1b",
+      "license": "Apache-2.0",
+      "license_files": {
+        "LICENSE": "3bb33f65872155f0801efc9f6732e2868eb338c5ed6a81eec5c775c1382761cb"
+      }
     }
   },
   "skills": {
@@ -1300,6 +1310,117 @@
         "severity": "LOW",
         "findings": {}
       }
+    },
+    "docker-build-strategies": {
+      "source": "docker",
+      "group": "docker",
+      "path": "skills/docker-build-strategies",
+      "sha256": "f6dfcbb87be8f01a95782093baa93d6b6529407cea56c4120e232adc4adbfb38",
+      "requires": [
+        "Docker 23.0 or later for BuildKit by default"
+      ],
+      "integrated": "2026-12-03",
+      "audited": "2026-12-03",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 65,
+        "severity": "HIGH",
+        "findings": {
+          "HIGH:PE3": 35,
+          "LOW:TM1": 5,
+          "MEDIUM:PE2": 2,
+          "MEDIUM:RP1": 10
+        },
+        "exception": "Reviewed 2026-12-03. PE3: credential files named in rules that forbid copying them, in BuildKit secret mounts, in .dockerignore and in a grep that detects them; ssh-keyscan into known_hosts during a build. RP1 and PE2: docker run and curl against images that the evals build locally. TM1: apt cache cleanup."
+      },
+      "notes": "scripts/verify-build.sh runs docker build. evals/ hold Docker's own test prompts and are not followed by agents here. The ssh-keyscan examples trust the first key they see; pin the fingerprint in production builds."
+    },
+    "docker-compose-patterns": {
+      "source": "docker",
+      "group": "docker",
+      "path": "skills/docker-compose-patterns",
+      "sha256": "2ad5239f146f2eee1dcc879b7689b975614e7df21f1a388614d55b94637f5a6a",
+      "requires": [
+        "Docker Compose v2"
+      ],
+      "integrated": "2026-12-03",
+      "audited": "2026-12-03",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 57,
+        "severity": "HIGH",
+        "findings": {
+          "HIGH:AR2": 1,
+          "HIGH:PE3": 1,
+          "HIGH:PE4": 1
+        },
+        "exception": "Reviewed 2026-12-03. AR2: a sentence explaining that the latest tag is mutable. PE3: .env listed in .gitignore. PE4: a check that services do not mount the Docker socket."
+      },
+      "notes": "scripts/verify-compose.sh runs docker compose config --quiet, which reads only. Example files use ${VAR:-secret} defaults for local development."
+    },
+    "docker-destructive-guardrails": {
+      "source": "docker",
+      "group": "docker",
+      "path": "skills/docker-destructive-guardrails",
+      "sha256": "289ad49d83199f6056bfc507911763715e99eb7bf34f290cb1d601814c7c89c4",
+      "requires": [
+        "Docker CLI"
+      ],
+      "integrated": "2026-12-03",
+      "audited": "2026-12-03",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 20,
+        "severity": "LOW",
+        "findings": {
+          "MEDIUM:EA2": 3,
+          "MEDIUM:RP1": 1
+        }
+      },
+      "notes": "Its Tier 1 lets an agent remove its own stopped test containers without asking. docker-sre has no shell and never removes anything, so Tier 1 does not apply to it."
+    },
+    "docker-docs": {
+      "source": "docker",
+      "group": "docker",
+      "path": "skills/docker-docs",
+      "sha256": "be6917c55c7645f78c5bb928b00132de4d675c7691ac2d16b427c63e3c4a4b54",
+      "requires": [
+        "The docker-docs MCP server, or web access to docs.docker.com"
+      ],
+      "integrated": "2026-12-03",
+      "audited": "2026-12-03",
+      "verification": "hash",
+      "validation": "passed",
+      "local_modifications": "none",
+      "integration": "usable",
+      "security": {
+        "status": "approved",
+        "scanner": "SkillSpector 2.13.7",
+        "score": 48,
+        "severity": "MEDIUM",
+        "findings": {
+          "HIGH:MP3": 1,
+          "HIGH:PE3": 1,
+          "MEDIUM:E1": 4
+        },
+        "exception": "Reviewed 2026-12-03. MP3: a sentence that forbids running commands found in docs. PE3: a table row naming the access tokens docs section. E1: curl requests to docs.docker.com and the docs MCP endpoint."
+      },
+      "notes": "Search queries go to Docker's public docs endpoint, https://ai-backend-service.docker.com/mcp. Do not put hostnames, logs or other private data in a query."
     }
   },
   "rejected": {
