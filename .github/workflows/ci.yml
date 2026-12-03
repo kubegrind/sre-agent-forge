@@ -154,18 +154,19 @@ jobs:
           chmod +x "$RUNNER_TEMP/kind"
           uv run --no-project --python 3.13 python tests/live/run_kubernetes.py "$RUNNER_TEMP/kind"
 
-  kubernetes-mcp:
-    name: kubernetes-mcp / Python ${{ matrix.python }}
+  custom-servers:
+    name: ${{ matrix.server }} / Python ${{ matrix.python }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        server: [kubernetes-mcp, docker-mcp]
         # Oldest supported, and the image version.
         python: ["3.11", "3.13"]
     defaults:
       run:
-        working-directory: mcp/custom/kubernetes-mcp
+        working-directory: mcp/custom/${{ matrix.server }}
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
@@ -176,7 +177,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
-          cache-dependency-glob: mcp/custom/kubernetes-mcp/uv.lock
+          cache-dependency-glob: mcp/custom/${{ matrix.server }}/uv.lock
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -188,26 +189,34 @@ jobs:
           uvx pip-audit@2.10.1 --disable-pip --require-hashes --requirement requirements-audit.txt
 
   docker:
-    name: kubernetes-mcp image
-    needs: kubernetes-mcp
+    name: ${{ matrix.server }} image
+    needs: custom-servers
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [kubernetes-mcp, docker-mcp]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build --tag kubernetes-mcp:ci mcp/custom/kubernetes-mcp
+      - run: docker build --tag "$SERVER:ci" "mcp/custom/$SERVER"
+        env:
+          SERVER: ${{ matrix.server }}
       - name: Smoke test the hardened container
+        env:
+          SERVER: ${{ matrix.server }}
         run: |
-          test "$(docker inspect --format '{{.Config.User}}' kubernetes-mcp:ci)" = "10001:10001"
+          test "$(docker inspect --format '{{.Config.User}}' "$SERVER:ci")" = "10001:10001"
           request='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}'
           { echo "$request"; sleep 5; } | timeout 60 docker run --rm -i --read-only --cap-drop ALL \
-            --security-opt no-new-privileges --network none kubernetes-mcp:ci | tee response.json
-          grep -q '"name":"kubernetes-mcp"' response.json
+            --security-opt no-new-privileges --network none "$SERVER:ci" | tee response.json
+          grep -q "\"name\":\"$SERVER\"" response.json
       - name: Scan the image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: kubernetes-mcp:ci
+          image-ref: ${{ matrix.server }}:ci
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"

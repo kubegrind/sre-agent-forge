@@ -14,6 +14,7 @@ from validate_repo import (
     allowed_tools,
     check_aap_config,
     check_mcp_tool,
+    custom_tools,
     front_matter,
     validate,
 )
@@ -196,6 +197,18 @@ def test_broken_or_missing_lock_file_is_reported(repo):
     assert any("upstream.lock.json" in error for error in validate(repo))
 
 
+def test_drift_between_copied_server_code_is_reported(repo):
+    path = repo / "mcp/custom/docker-mcp/src/docker_mcp/redaction.py"
+    path.write_text(path.read_text(encoding="utf-8") + "\n# changed\n", encoding="utf-8")
+    assert any("redaction.py: differs" in error for error in validate(repo))
+
+
+def test_tools_of_custom_servers_are_read_from_their_code():
+    assert {"list_pods", "get_pod_logs"} <= custom_tools(ROOT, "kubernetes-mcp")
+    assert {"inspect_container", "get_events"} <= custom_tools(ROOT, "docker-mcp")
+    assert "audited" not in custom_tools(ROOT, "docker-mcp")
+
+
 def test_reserved_skill_name_is_reported(repo):
     (repo / "skills/azure-kusto").mkdir()
     assert any("reserved" in error for error in validate(repo))
@@ -283,7 +296,14 @@ def test_another_program_under_a_known_name_is_reported(name):
             {"headers": {"Authorization": "Bearer ${COOLIFY_ROOT_TOKEN}"}},
             "must use COOLIFY_READ_TOKEN",
         ),
-        ("kubernetes-mcp", {"args": ["run", "kubernetes-mcp"]}, "must run the locked server"),
+        ("kubernetes-mcp", {"args": ["run", "kubernetes-mcp"]}, "must run the locked kubernetes"),
+        ("docker-mcp", {"args": ["run", "docker-mcp"]}, "must run the locked docker-mcp"),
+        (
+            "docker-mcp",
+            {"env": {"DOCKER_MCP_HOST": "unix:///var/run/docker.sock"}},
+            "must take DOCKER_MCP_HOST from the environment",
+        ),
+        ("docker-docs", {"url": "https://example.com/mcp"}, "must use https://ai-backend"),
     ],
 )
 def test_weakened_server_is_reported(name, change, expected):

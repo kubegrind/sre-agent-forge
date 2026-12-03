@@ -68,6 +68,7 @@ AGENT_TOOLS: dict[str, set[str]] = {
         "pipelines_run",
         "repo_pull_request",
     },
+    "docker-docs": {"search_docker_docs"},
     "github": {
         "actions_list",
         "get_commit",
@@ -254,11 +255,26 @@ def no_env(server: dict) -> list[str]:
     return ["must not receive credentials"] if passed or server.get("env") else []
 
 
-def kubernetes(server: dict) -> list[str]:
-    args = server.get("args", [])
-    local = any(arg.endswith("/mcp/custom/kubernetes-mcp") for arg in args)
-    right = server.get("command") == "uv" and local and args[-1] == "kubernetes-mcp"
-    return [] if right and "--locked" in args else ["must run the locked server of this repository"]
+def local_server(name: str) -> Rule:
+    """A custom server of this repository, run from its lock file."""
+
+    def rule(server: dict) -> list[str]:
+        args = server.get("args", [])
+        local = any(arg.endswith(f"/mcp/custom/{name}") for arg in args)
+        right = server.get("command") == "uv" and local and args[-1:] == [name]
+        return (
+            []
+            if right and "--locked" in args
+            else [f"must run the locked {name} of this repository"]
+        )
+
+    return rule
+
+
+def docker_host(server: dict) -> list[str]:
+    # The value is the user's: a proxy address. A fixed socket path here would skip the proxy.
+    kept = server.get("env", {}).get("DOCKER_MCP_HOST") == "${DOCKER_MCP_HOST}"
+    return [] if kept else ["must take DOCKER_MCP_HOST from the environment"]
 
 
 def aks(server: dict) -> list[str]:
@@ -362,7 +378,9 @@ SERVER_RULES: dict[str, tuple[Rule, ...]] = {
         address("https://api.githubcopilot.com/mcp/readonly", "must use the read-only endpoint"),
     ),
     "grafana": (runs("uvx", "mcp-grafana"), uses("--disable-write", "--usage-stats=disabled")),
-    "kubernetes-mcp": (kubernetes,),
+    "docker-docs": (address("https://ai-backend-service.docker.com/mcp"),),
+    "docker-mcp": (local_server("docker-mcp"), docker_host),
+    "kubernetes-mcp": (local_server("kubernetes-mcp"),),
     "linux-mcp": (runs("uvx", "linux-mcp-server"), linux),
     "microsoft-learn": (address("https://learn.microsoft.com/api/mcp"),),
     "prometheus": (

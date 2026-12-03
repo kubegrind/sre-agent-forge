@@ -86,6 +86,7 @@ DENIED_AAP_TOOL = re.compile(
     r"survey|ad_hoc"
 )
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", ".pytest_cache", ".ruff_cache"}
+CUSTOM_SERVERS = ("kubernetes-mcp", "docker-mcp")
 
 
 def front_matter(path: Path, errors: list[str]) -> tuple[dict, str]:
@@ -243,19 +244,37 @@ def check_guidance_only(
                 errors.append(f"{path}: {name} must be marked as guidance only")
 
 
-def kubernetes_tools(root: Path) -> set[str]:
-    """Tool functions are the ones decorated with @server.tool(...)."""
-    path = root / "mcp/custom/kubernetes-mcp/src/kubernetes_mcp/server.py"
+def custom_tools(root: Path, name: str) -> set[str]:
+    """Tool functions of a custom server: decorated with @server.tool(...) or with @tool."""
+    package = name.replace("-", "_")
+    path = root / f"mcp/custom/{name}/src/{package}/server.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
+
+    def is_tool(decorator: ast.expr) -> bool:
+        if isinstance(decorator, ast.Name):
+            return decorator.id == "tool"
+        return (
+            isinstance(decorator, ast.Call)
+            and isinstance(decorator.func, ast.Attribute)
+            and decorator.func.attr == "tool"
+        )
+
     return {
         node.name
         for node in ast.walk(tree)
-        if isinstance(node, ast.FunctionDef)
-        and any(
-            isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute) and d.func.attr == "tool"
-            for d in node.decorator_list
-        )
+        if isinstance(node, ast.FunctionDef) and any(map(is_tool, node.decorator_list))
     }
+
+
+def check_shared_copies(root: Path, errors: list[str]) -> None:
+    """Custom servers are separate packages, so shared code is copied. The copies must not drift."""
+    first, *others = (
+        root / f"mcp/custom/{name}/src/{name.replace('-', '_')}/redaction.py"
+        for name in CUSTOM_SERVERS
+    )
+    for path in others:
+        if path.read_bytes() != first.read_bytes():
+            errors.append(f"{path.relative_to(root)}: differs from {first.relative_to(root)}")
 
 
 def check_aap_config(root: Path, errors: list[str]) -> set[str]:
@@ -290,7 +309,8 @@ def check_linux_policy(root: Path, errors: list[str]) -> None:
 def allowed_tools(root: Path, servers: dict, aap_tools: set[str]) -> dict[str, set[str]]:
     """Per server, the only tools that an agent may list."""
     allowed = {name: server_rules.agent_tools_of(name, server) for name, server in servers.items()}
-    return {**allowed, "kubernetes-mcp": kubernetes_tools(root), "aap-mcp": aap_tools}
+    custom = {name: custom_tools(root, name) for name in CUSTOM_SERVERS}
+    return {**allowed, **custom, "aap-mcp": aap_tools}
 
 
 def check_agents(root: Path, skills: set[str], servers: dict, errors: list[str]) -> None:
@@ -449,6 +469,7 @@ def validate(root: Path) -> list[str]:
     servers = check_configs(root, errors)
     check_agents(root, skills, servers, errors)
     check_catalog(root, skills, errors)
+    check_shared_copies(root, errors)
     check_links(root, errors)
     return [error.replace(str(root), "").lstrip("\\/") for error in errors]
 

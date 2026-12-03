@@ -4,7 +4,8 @@ Integrations for this repo. Upstream repositories, versions and read-only option
 2026-11-29; recheck before upgrading. Entries were verified against upstream documentation. The
 Azure, AKS, Azure DevOps, Linux and AAP servers were started to list their tools, and the limits of the
 last two were tested offline. Prometheus and Grafana were called in throwaway
-containers. CloudWatch and CloudTrail were called with
+containers. docker-mcp was called against Docker Engine 29.8.2 through its proxy, and the tools of
+the Docker docs server and the `mcp/dockerhub` image were listed on 2026-12-03. CloudWatch and CloudTrail were called with
 temporary read-only credentials on a test account. No other tool was called against a live account.
 
 | Integration | Publisher | Status | In example config | Entry |
@@ -16,7 +17,8 @@ temporary read-only credentials on a test account. No other tool was called agai
 | Prometheus | Prometheus project | Official, release candidate | [Yes](../configs/prometheus-mcp.example.json), read tool allowlist | [prometheus.md](prometheus.md) |
 | Grafana | Grafana Labs | Official | Yes, writes disabled | [grafana.md](grafana.md) |
 | Argo CD | argoproj-labs | Argo community, not core Argo | Yes, read-only mode | [argocd.md](argocd.md) |
-| Docker | Docker | Official; no local-engine inspection | No | [docker.md](docker.md) |
+| Docker docs, Hub, MCP Gateway | Docker | Official; no engine inspection | [Docs search only](../configs/docker-mcp.example.json) | [docker.md](docker.md) |
+| Docker Engine | This repo | Custom, implemented, behind a read-only proxy | [Yes](../configs/docker-mcp.example.json) | [docker-engine.md](docker-engine.md) |
 | Cloudflare | Cloudflare | Official | Documentation server only | [cloudflare.md](cloudflare.md) |
 | Coolify | coollabs | Official, built in | Yes, `read` token | [coolify.md](coolify.md) |
 | Azure | Microsoft | Official | [Yes](../configs/azure-mcp.example.json), read-only allowlist | [azure.md](azure.md) |

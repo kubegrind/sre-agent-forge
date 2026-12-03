@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "docker-mcp": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "${SRE_AGENT_FORGE_DIR:-.}/mcp/custom/docker-mcp",
+        "run",
+        "--locked",
+        "--no-dev",
+        "docker-mcp"
+      ],
+      "env": {
+        "DOCKER_MCP_HOST": "${DOCKER_MCP_HOST}",
+        "DOCKER_MCP_CONTAINER_LABEL": "${DOCKER_MCP_CONTAINER_LABEL:-}",
+        "DOCKER_MCP_AUDIT_LOG": "${DOCKER_MCP_AUDIT_LOG:-}"
+      }
+    },
+    "docker-docs": {
+      "type": "http",
+      "url": "https://ai-backend-service.docker.com/mcp"
+    }
+  }
+}

@@ -77,9 +77,9 @@ Each signal is a pattern to look for in the evidence.
 
 | Signal | Probable cause | Check next |
 |---|---|---|
-| `"OOMKilled":\s?true`, `OOMKilled=true`, `container oom [0-9a-f]`, `Memory cgroup out of memory` | Container memory limit reached | Limit against `docker stats`, growth over time, heap settings that ignore the limit |
-| `Restarting \(\d+\)`, `"Restarting":\s?true`, `"RestartCount":\s?([3-9]\|\d{2,})` | Restart loop | The exit code and the last log lines before each `die` event |
-| `"Status":\s?"unhealthy"`, `\(unhealthy\)`, `health_status: unhealthy` | Failing health check | The health log output, the probe command, `start_period` against real start time |
+| `"OOMKilled":\s?true`, `OOMKilled=true`, `container oom [0-9a-f]`, `"action":\s?"oom"`, `Memory cgroup out of memory` | Container memory limit reached | Limit against `docker stats`, growth over time, heap settings that ignore the limit |
+| `Restarting \(\d+\)`, `"Restarting":\s?true`, `"(?:RestartCount\|restart_count)":\s?([3-9]\|\d{2,})` | Restart loop | The exit code and the last log lines before each `die` event |
+| `"[Ss]tatus":\s?"unhealthy"`, `\(unhealthy\)`, `health_status: unhealthy` | Failing health check | The health log output, the probe command, `start_period` against real start time |
 | `Exited \(127\)`, `"ExitCode":\s?127`, `executable file not found in \$PATH`, `not found or does not exist`, `exec: "[^"]+": stat \S+: no such file or directory` | Command not found in the image | `Entrypoint` and `Cmd`, the stage the binary was copied from, `$PATH` |
 | `Exited \(126\)`, `"ExitCode":\s?126`, `exec format error`, `could not be invoked` | Command cannot be executed | Image architecture against the host, execute bit, shebang line endings |
 | `Exited \(13[79]\)`, `"ExitCode":\s?13[79]` | Killed by a signal | `OOMKilled`, `kill` and `stop` events, kernel log, a segfault in the logs for 139 |
@@ -88,7 +88,21 @@ Each signal is a pattern to look for in the evidence.
 | `Temporary failure in name resolution`, `server misbehaving`, `[Nn]o such host`, `Could not resolve host`, `bad address '` | DNS failure in a container | Network type: the default bridge has no name resolution between containers. `Dns` options, the host resolver |
 | `Connection refused`, `[Cc]onnection timed out`, `No route to host`, `Network is unreachable`, `i/o timeout` | Container network path failure | Both containers on one network, the port the target listens on, `0.0.0.0` against `127.0.0.1` inside the target |
 | `Cannot connect to the Docker daemon`, `Is the docker daemon running`, `permission denied while trying to connect to the Docker daemon socket` | Daemon unreachable or access denied | `systemctl status docker`, the daemon log, the context and `DOCKER_HOST`, socket group |
-| `nr_throttled [1-9]`, `throttled_usec [1-9]` | CPU limit throttling | `NanoCpus` or `CpuQuota` against demand, `docker stats` near the limit |
+| `nr_throttled [1-9]`, `throttled_usec [1-9]`, `"throttled_periods":\s?[1-9]` | CPU limit throttling | `NanoCpus` or `CpuQuota` against demand, `docker stats` near the limit |
+
+## MCP Tools
+
+When `docker-mcp` is configured, prefer it over shell commands. It never returns environment variable values, and it cannot exec, copy files or change anything.
+
+| Area | Tool |
+|---|---|
+| Engine | `get_engine_info`, `get_disk_usage` |
+| State and health | `list_containers`, `inspect_container` |
+| Logs and events | `get_container_logs`, `get_events` (exec events of health checks hidden unless `include_exec`) |
+| CPU and memory | `get_container_stats` (`throttled_periods`, `limit_set`), `get_container_processes` |
+| Filesystem | `get_container_changes` |
+| Network | `list_networks`, `inspect_network` |
+| Image | `list_images`, `inspect_image` |
 
 ## Output Format
 1. **Symptom** and scope: container, image with digest, engine, host
@@ -111,7 +125,7 @@ Each signal is a pattern to look for in the evidence.
 ## Notes
 - Access to the Docker socket is root on the host, even for commands that only read. Use the read-only `docker-mcp` behind a socket proxy, or run commands as the user, never give an agent the socket.
 - Do not run `docker exec`, `docker run`, `docker cp`, `docker restart` or anything that removes. `exec` starts a process in production, and `cp` reads arbitrary files.
-- `docker logs` returns nothing when the log driver is not `json-file`, `local` or `journald`, unless the daemon has dual logging. An empty log is not proof of a quiet container.
+- `docker logs` reads the engine's local copy. With a remote log driver it works through dual logging, unless `cache-disabled` is set. An empty log is not proof of a quiet container: check the driver.
 - `RestartCount` resets when the container is recreated, for example by `docker compose up`.
 - `docker stats` memory excludes the page cache on cgroup v2. A container near its limit in `stats` can still be far from an OOM kill, and the reverse.
 - Containers on the default `bridge` network cannot resolve each other by name. A user-defined network has the embedded resolver at `127.0.0.11`.

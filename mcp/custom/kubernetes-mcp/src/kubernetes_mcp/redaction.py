@@ -1,4 +1,4 @@
-"""Sanitize cluster-controlled text before it reaches the model.
+"""Sanitize text from the inspected system before it reaches the model.
 
 Redaction is best effort: it catches common credential shapes, not every possible secret.
 Patterns avoid unbounded overlapping repeats because they run on untrusted input.
@@ -88,7 +88,7 @@ def redact(text: str) -> str:
 
 
 def clean(value: object, max_length: int = 1024) -> str | None:
-    """Sanitize a short cluster-controlled field such as an event message."""
+    """Sanitize a short untrusted field such as an event message."""
     if value is None:
         return None
     # Bound the work, then redact before cutting so a secret is not split.

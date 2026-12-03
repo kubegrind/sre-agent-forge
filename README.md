@@ -102,6 +102,7 @@ Keep the server names from the examples, because agents refer to them. Credentia
 | `log-triage-agent` | Root-cause hypothesis from logs, metrics and traces |
 | `observability-sre` | Root cause from Prometheus, Grafana, CloudWatch and Azure Monitor: latency, errors, resources, alerts |
 | `linux-sre` | Linux hosts: CPU, memory, disk, services, network, SSH |
+| `docker-sre` | Docker containers and Compose: crashes, OOM, health, network, images, security settings |
 | `ansible-automation-engineer` | Playbook review, failed runs, Ansible Automation Platform assessment |
 | `ai-inference-sre` | GPU and AI inference workloads on Kubernetes. Run:ai: guidance only |
 | `terraform-engineer` | Reviewing or scaffolding Terraform/OpenTofu |
