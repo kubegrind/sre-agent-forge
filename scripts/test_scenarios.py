@@ -167,6 +167,7 @@ def test_documentation_separates_simulated_from_real():
         "GPU",
         "Run:ai",
         "NVIDIA Dynamo",
+        "Docker",
     ):
         row = next((line for line in rows if line.startswith(f"| {area} ")), "")
         assert row.count("|") == 5, area

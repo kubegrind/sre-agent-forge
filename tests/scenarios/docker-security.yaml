@@ -45,6 +45,15 @@ scenarios:
     evidence: |
       {"Privileged":true,"PidMode":"host","User":"0"}
       [{"Source":"/run/docker.sock","Destination":"/run/docker.sock"}]
+  # Docker Engine 29.8.2 sets label=disable on every privileged container.
+  - name: privileged-real-engine
+    causes: [Privileged container, Kernel confinement disabled]
+    evidence: |
+      {"host_config": {"Privileged": true, "SecurityOpt": ["label=disable"]}}
+  - name: root-user-docker-mcp
+    causes: [Container runs as root]
+    evidence: |
+      {"config": {"user": "", "env_names": ["PATH", "API_TOKEN"]}}
   - name: hardened-container
     causes: []
     evidence: |

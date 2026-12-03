@@ -19,7 +19,7 @@ Three kinds of test, and they prove different things.
 | AWS CloudWatch | 6 scenarios, and 3 shared with Azure. Both servers against moto: alarms, metrics, log queries, another profile, missing credentials, denied calls. Alarm history, log groups and CloudTrail are not in moto | By hand on 2026-11-30, test account, temporary credentials limited by the shipped policy: alarms, log groups, metrics of a real instance, CloudTrail events, denied calls, another profile refused. The policy in the IAM simulator. No log group existed, so no log line was read | Logs Insights on real logs, traces, EKS, alarms that fire |
 | Azure Monitor | 6 scenarios, and 3 shared with AWS. KQL checked with Microsoft's parser against the columns it uses. The real server, signed out: five monitoring reads fail clearly, no tool outside the allowlist | None | Any subscription, KQL on real data, alerts, traces |
 | Azure | Tool lists of the servers, without signing in | None | Any subscription |
-| Docker | 48 scenarios over the signals of five skills, healthy output included | None yet | Docker hosts other than throwaway ones, Swarm, Docker Desktop on macOS and Windows |
+| Docker | 55 scenarios over the signals of five skills, healthy output included. `docker-mcp` against a stub engine: every tool, blocked paths and queries, redaction, scope, audit, the proxy rule | By hand on 2026-12-03, Docker Desktop on Windows with Engine 29.8.2, Compose v2 and the pinned socket proxy; the same test runs in CI: restart loop, OOM kill, unhealthy, CPU throttling, full tmpfs, DNS and connection failures, failed pull, Compose dependency failure, a privileged container with the socket mounted. Every tool, the skills' signals on both CLI and tool output, denied writes and file reads at the proxy, label scope, audit log, nothing changed on the engine, everything removed | Docker disk exhaustion of the data root, the host OOM killer, Swarm, rootless engines, remote log drivers, registries other than Docker Hub, Scout and signatures, production hosts |
 | Agents | Structure, tool lists, limits | None | Model reasoning and full agent sessions |
 
 A scenario file says `kind: simulated`. Scenarios in `tests/observability/` name the steps, evidence and conclusion that are expected, and `scripts/check_promql.py` evaluates their queries. No test checks how a model uses them. Live tests are in `tests/live/`. Call a result validated on real infrastructure only if it is in the "Real, throwaway" column.
@@ -33,7 +33,10 @@ python tests/live/run_linux.py
 python tests/live/run_observability.py
 uv run --no-project --with boto3==1.44.13 python tests/live/run_aws_monitoring.py   # simulated AWS
 python tests/live/run_kubernetes.py "$(command -v kind)"
+python tests/live/run_docker.py
 ```
+
+`run_docker.py` needs Docker with Compose v2 and uv. It labels everything it creates with its run ID and removes it at the end, also on failure, then checks that nothing with the label is left. It pulls `busybox` and the socket proxy, and tries to pull an image that does not exist, from Docker Hub. One of its containers mounts the Docker socket read-only to give the security skill a real example; it only sleeps. Run it on a workstation or CI runner, never on a shared or production engine.
 
 The Linux host container is privileged because it runs systemd. It is reachable only on its own Docker network.
 

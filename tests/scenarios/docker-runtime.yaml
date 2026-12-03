@@ -76,6 +76,27 @@ scenarios:
     causes: [Daemon unreachable or access denied]
     evidence: |
       Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+  # The next ones repeat what Docker Engine 29.8.2 returned in tests/live/run_docker.py.
+  - name: dns-default-bridge-busybox
+    causes: [DNS failure in a container]
+    evidence: |
+      wget: bad address 'target:8080'
+  - name: connection-refused-busybox
+    causes: [Container network path failure]
+    evidence: |
+      wget: can't connect to remote host (172.19.0.2): Connection refused
+  - name: full-tmpfs
+    causes: [Docker disk exhausted]
+    evidence: |
+      dd: error writing '/full/f': No space left on device
+  - name: oom-docker-mcp
+    causes: [Container memory limit reached, Killed by a signal]
+    evidence: |
+      {"state": {"Status": "exited", "Running": false, "Restarting": false, "OOMKilled": true, "ExitCode": 137}}
+  - name: throttled-docker-mcp
+    causes: [CPU limit throttling]
+    evidence: |
+      {"cpu_percent": 9.98, "cpu_limit_nano": 100000000, "throttling": {"periods": 282, "throttled_periods": 282}}
   - name: healthy-container
     causes: []
     evidence: |
