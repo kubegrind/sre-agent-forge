@@ -2,7 +2,7 @@
 
 ## Requirements
 - Claude Code
-- For MCP servers: [uv](https://docs.astral.sh/uv/) and Python 3.11 or later, Docker (Terraform), Node.js (Argo CD, MCP Inspector)
+- For MCP servers: [uv](https://docs.astral.sh/uv/) and Python 3.11 or later, Docker (Terraform, and the socket proxy of `docker-mcp`), Node.js (Argo CD, MCP Inspector)
 - Read-only credentials for the systems you connect
 
 ## Use in other projects
@@ -50,6 +50,9 @@ See [observability.md](observability.md#setup).
 
 ## Linux and Ansible Automation Platform
 Copy `mcp/configs/ansible-linux-environment.example` values into `.env`. `LINUX_MCP_POLICY_PATH` must be an absolute path: earlier versions had a relative default, and the server now refuses to start without it. Then follow the pages for [Linux](../mcp/catalog/linux.md) and [AAP](../mcp/catalog/ansible-automation-platform.md).
+
+## Docker
+Start the read-only socket proxy, then copy the entries of `mcp/configs/docker-mcp.example.json` and the values of `mcp/configs/docker-environment.example`. See [docker.md](docker.md#quick-start).
 
 ## Upstream skills
 `python scripts/install_skills.py` lists the groups. See [upstream-skills.md](upstream-skills.md).

@@ -1,6 +1,6 @@
 # SRE Agent Forge
 
-Claude Code agents, skills and MCP integrations for SRE and platform work: Kubernetes, Linux, monitoring, GPU inference, Ansible, Terraform, Argo CD, AWS, Azure, incident response and code review.
+Claude Code agents, skills and MCP integrations for SRE and platform work: Kubernetes, Docker, Linux, monitoring, GPU inference, Ansible, Terraform, Argo CD, AWS, Azure, incident response and code review.
 
 - **Agents** run an investigation with a fixed workflow, tool list and output format.
 - **Skills** hold the operational knowledge agents and Claude use.
@@ -89,6 +89,7 @@ Set the variables it names ([how](docs/setup.md#mcp-servers)), start `claude`, a
 | CloudWatch, CloudTrail | `aws-monitoring.example.json` | [Cloud monitoring](docs/cloud-monitoring.md#aws-setup) |
 | Prometheus | `prometheus-mcp.example.json` | [Observability](docs/observability.md#setup) |
 | Linux hosts over SSH | `linux-mcp.example.json` | [Linux](mcp/catalog/linux.md) |
+| Docker Engine, through a read-only proxy | `docker-mcp.example.json` | [Docker](docs/docker.md#quick-start) |
 | Ansible Automation Platform | `aap-mcp.example.json` | [AAP](mcp/catalog/ansible-automation-platform.md) |
 
 Keep the server names from the examples, because agents refer to them. Credentials and permissions for each server are in the [catalog](mcp/catalog/README.md).
@@ -129,9 +130,19 @@ Setup, skills, an example report and limits are in [docs/observability.md](docs/
 
 AWS CloudWatch and Azure Monitor work with the same agent, and with the incident, Linux, Kubernetes and Azure agents: see [docs/cloud-monitoring.md](docs/cloud-monitoring.md).
 
+## Docker
+
+`docker-sre` investigates containers and Compose projects on a Docker engine: restart loops, OOM kills, health checks, CPU, disk, DNS, image pulls and risky settings. It reads through a custom read-only server behind a socket proxy, so the agent never holds the Docker socket.
+
+```
+Use the docker-sre agent: the api container keeps restarting since 10:00
+```
+
+Quick start, sample report, security and tested versions are in [docs/docker.md](docs/docker.md).
+
 ## MCP integrations
 
-Supported: GitHub, AWS, Terraform, CloudWatch, CloudTrail, Prometheus, Grafana, Argo CD, Docker, Cloudflare, Coolify, Microsoft's Azure, AKS and Azure DevOps servers, Red Hat's Linux server, the Ansible Automation Platform server, and a custom read-only [Kubernetes server](mcp/custom/kubernetes-mcp/README.md). See the [catalog](mcp/catalog/README.md) for status; some entries are documentation only.
+Supported: GitHub, AWS, Terraform, CloudWatch, CloudTrail, Prometheus, Grafana, Argo CD, Docker docs, Cloudflare, Coolify, Microsoft's Azure, AKS and Azure DevOps servers, Red Hat's Linux server, the Ansible Automation Platform server, and custom read-only servers for [Kubernetes](mcp/custom/kubernetes-mcp/README.md) and the [Docker Engine](mcp/custom/docker-mcp/README.md). See the [catalog](mcp/catalog/README.md) for status; some entries are documentation only.
 
 ## Problems
 
@@ -141,6 +152,7 @@ Supported: GitHub, AWS, Terraform, CloudWatch, CloudTrail, Prometheus, Grafana, 
 | An agent reports a missing skill | Run `python scripts/install_skills.py --group <group>` and restart |
 | `linux-mcp` does not start | Set `LINUX_MCP_POLICY_PATH` to the absolute path of your policy file ([how](mcp/catalog/linux.md#configuration)) |
 | A server fails or is missing in `/mcp` | Run its command by hand, and check its variables and that you approved it |
+| `docker-mcp` says `DOCKER_MCP_HOST is not set` or cannot reach the API | Start the socket proxy and set the variable ([how](docs/docker.md#quick-start)) |
 | `npx` servers fail on Windows | Set `command` to `cmd`, and put `/c`, `npx` first in `args` |
 | 401 or 403 from a tool | Expired sign-in, or a missing role: see the server's catalog page |
 

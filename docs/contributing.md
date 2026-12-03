@@ -28,11 +28,13 @@ uv run --no-project python scripts/install_skills.py --all --scan
 uvx ruff@0.17.6 check scripts skills tests
 uvx ruff@0.17.6 format --check scripts skills tests
 
-cd mcp/custom/kubernetes-mcp
+cd mcp/custom/kubernetes-mcp   # and the same in mcp/custom/docker-mcp
 uv sync --locked
 uv run ruff check . && uv run ruff format --check .
 uv run pytest
 ```
+
+The custom servers are separate packages, so `redaction.py` is copied between them. The validator fails if the copies differ: change both.
 
 What is simulated and what runs against real systems is in [testing.md](testing.md). Scenarios in `tests/scenarios/` hold invented evidence. A test checks that the Signals table of the guide classifies each one, so add a scenario with each new signal.
 
