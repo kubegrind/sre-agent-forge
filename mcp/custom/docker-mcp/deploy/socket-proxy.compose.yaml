@@ -1,0 +1,34 @@
+# A read-only Docker API for docker-mcp. Review it before you run it.
+#
+#   DOCKER_SOCKET_GID=$(stat -c %g /var/run/docker.sock) docker compose -f socket-proxy.compose.yaml up -d
+#   export DOCKER_MCP_HOST=tcp://127.0.0.1:23750
+#
+# The proxy sees the real socket, docker-mcp sees only the proxy. The proxy allows GET for the
+# paths below and HEAD for /_ping, and answers every other request with 403 or 405.
+# Every local process can reach 127.0.0.1:23750, and the proxy returns raw API answers, including
+# environment variable values. Run it on hosts where local users may read container settings.
+name: docker-mcp-proxy
+services:
+  socket-proxy:
+    # wollomatic/socket-proxy 1.14.0. Release images are signed with cosign; see its README.
+    image: docker.io/wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+    restart: unless-stopped
+    user: "65534:${DOCKER_SOCKET_GID:?set DOCKER_SOCKET_GID to the group of the Docker socket}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 64
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:23750:2375"
+    command:
+      - "-listenip=0.0.0.0"
+      # Published on 127.0.0.1 only. Clients arrive from the bridge gateway, so allow the network.
+      - "-allowfrom=0.0.0.0/0"
+      - "-watchdoginterval=30"
+      - "-stoponwatchdog"
+      - "-allowHEAD=/_ping"
+      # Keep in step with _RULES in src/docker_mcp/gateway.py; tests/test_proxy.py checks it.
+      - "-allowGET=(/v1\\.[0-9]+)?/(_ping|version|info|containers/json|containers/[A-Za-z0-9][A-Za-z0-9_.-]*/(json|logs|stats|top|changes)|events|images/json|images/[A-Za-z0-9][A-Za-z0-9._/:@-]*/(json|history)|networks(/[A-Za-z0-9][A-Za-z0-9_.-]*)?|volumes|system/df)"

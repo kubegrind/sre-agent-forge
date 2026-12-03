@@ -33,6 +33,7 @@ Official MCP servers are preferred. A custom server fills a gap recorded in the 
 | `log-triage-agent` | `kubernetes-mcp`, `grafana`, `aws-mcp` |
 | `observability-sre` | `prometheus`, `grafana`, `cloudwatch`, `cloudtrail`, `aws-mcp`, `azure`, `microsoft-learn`, `kubernetes-mcp`, `argocd`, `github` |
 | `linux-sre` | `linux-mcp`, `cloudwatch` |
+| `docker-sre` | `docker-mcp`, `docker-docs`, `azure` |
 | `ansible-automation-engineer` | `aap-mcp` |
 | `ai-inference-sre` | `kubernetes-mcp`, `grafana` |
 | `terraform-engineer` | `terraform`, `github`, `aws-mcp` |

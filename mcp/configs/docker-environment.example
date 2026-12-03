@@ -1,0 +1,7 @@
+# docker-mcp. See mcp/custom/docker-mcp/README.md.
+# The read-only socket proxy, never the Docker socket itself, for example tcp://127.0.0.1:23750
+DOCKER_MCP_HOST=
+# Optional: only containers with this label, key or key=value
+DOCKER_MCP_CONTAINER_LABEL=
+# Optional: absolute path of a JSON-lines audit log, outside the repository
+DOCKER_MCP_AUDIT_LOG=

@@ -91,7 +91,11 @@
         "--tool",
         "wellarchitectedframework_serviceguide_get",
         "--tool",
-        "get_azure_bestpractices_get"
+        "get_azure_bestpractices_get",
+        "--tool",
+        "acr_registry_list",
+        "--tool",
+        "acr_registry_repository_list"
       ],
       "env": {
         "AZURE_TOKEN_CREDENTIALS": "${AZURE_TOKEN_CREDENTIALS:-AzureCliCredential}",
