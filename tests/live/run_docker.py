@@ -84,6 +84,23 @@ def socket_group() -> str:
     return found.stdout.strip()
 
 
+def create_oom(attempts: int = 3) -> int:
+    """A container killed at its memory limit. Returns the attempts until the engine flagged it.
+
+    On GitHub's Ubuntu runners the engine sometimes reports exit 137 without OOMKilled and without
+    an oom event, on the same image where other runs flag it. Returns 0 if it never did.
+    """
+    name = f"{RUN}-oom"
+    for attempt in range(1, attempts + 1):
+        if attempt > 1:
+            docker("rm", "-f", name)
+        run("oom", "-m", "16m", "--memory-swap", "16m", command=["tail", "/dev/zero"])
+        docker("wait", name, timeout=60)
+        if docker("inspect", "--format", "{{.State.OOMKilled}}", name).stdout.strip() == "true":
+            return attempt
+    return 0
+
+
 def create_failures(evidence: dict[str, str]) -> None:
     sh = ["sh", "-c"]
     run(
@@ -92,16 +109,7 @@ def create_failures(evidence: dict[str, str]) -> None:
         "always",
         command=[*sh, "echo starting; echo password=hunter2-live; exit 3"],
     )
-    run(
-        "oom",
-        "-m",
-        "16m",
-        "--memory-swap",
-        "16m",
-        # The main process must be the one killed. When a child of `sh` was killed instead, a CI
-        # engine reported exit 137 without OOMKilled and without an oom event.
-        command=["tail", "/dev/zero"],
-    )
+    evidence["oom-attempts"] = str(create_oom())
     run(
         "sick",
         *("--health-cmd", "false", "--health-interval", "1s", "--health-retries", "2"),
