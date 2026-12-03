@@ -77,6 +77,10 @@ Thumbs.db
 /skills/cost-analysis/
 /skills/cost-estimation/
 /skills/cost-optimization/
+/skills/docker-build-strategies/
+/skills/docker-compose-patterns/
+/skills/docker-destructive-guardrails/
+/skills/docker-docs/
 /skills/dynamo-troubleshoot/
 /skills/find-top-resource-consumers/
 /skills/investigate-error-rates/

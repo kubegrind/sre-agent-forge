@@ -27,7 +27,7 @@ claude
 Agents and skills load automatically in this folder. Optional steps:
 
 - **Windows:** if skills do not appear, run `powershell -ExecutionPolicy Bypass -File scripts/fix-skills-link.ps1`.
-- **Upstream skills:** run `python scripts/install_skills.py --group <group>` to add reviewed skills from Microsoft (`azure`), NVIDIA (`gpu-ai`), Red Hat (`linux`), Ansible (`ansible`), Prometheus and Grafana (`observability`), AWS (`aws`), then restart Claude Code. See [docs/upstream-skills.md](docs/upstream-skills.md).
+- **Upstream skills:** run `python scripts/install_skills.py --group <group>` to add reviewed skills from Microsoft (`azure`), NVIDIA (`gpu-ai`), Red Hat (`linux`), Ansible (`ansible`), Prometheus and Grafana (`observability`), AWS (`aws`), Docker (`docker`), then restart Claude Code. See [docs/upstream-skills.md](docs/upstream-skills.md).
 
 To use them in another project, see [docs/setup.md](docs/setup.md#use-in-other-projects).
 
