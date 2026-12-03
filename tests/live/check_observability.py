@@ -250,7 +250,6 @@ def check_grafana() -> None:
             ),
         }
         for tool in sorted(used - calls.keys()):
-            # These need Loki, which this test does not run.
             expect("loki" in tool, f"{tool} is not tested")
         for tool, (arguments, expected) in calls.items():
             ok, text = server.call(tool, **arguments)

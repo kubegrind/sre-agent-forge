@@ -1,4 +1,4 @@
-"""Read a throwaway cluster through kubernetes-mcp with a read-only kubeconfig, into one file.
+"""Read a throwaway cluster through kubernetes-mcp.
 
 python tests/live/aws/collect_cluster.py OUTPUT.json READER_KUBECONFIG NAMESPACE [NAMESPACE ...]
 """
@@ -22,7 +22,6 @@ def main(argv: list[str]) -> int:
     try:
         read(kubeconfig, namespaces, results)
     finally:
-        # Keep what was read if a later call fails.
         Path(output).write_text(json.dumps(results, indent=1), encoding="utf-8")
     return 0
 

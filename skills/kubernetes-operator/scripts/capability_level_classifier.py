@@ -75,7 +75,6 @@ def main():
             )
     args = parser.parse_args()
     have = vars(args)
-    # Level 1 is the floor: an operator being assessed already installs.
     have["automated_install"] = True
 
     highest_satisfied = 1

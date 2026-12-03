@@ -35,7 +35,6 @@ class Settings:
             raise SettingsError(f"{PREFIX}AUTH_MODE must be one of: {', '.join(AUTH_MODES)}")
         raw = env.get(f"{PREFIX}ALLOWED_NAMESPACES", "")
         names = [name.strip() for name in raw.split(",") if name.strip()]
-        # A value such as "," must not silently mean "every namespace".
         if raw.strip() and not names:
             raise SettingsError(f"{PREFIX}ALLOWED_NAMESPACES is set but names no namespace")
         try:

@@ -62,7 +62,6 @@ def test_structured_result(api, server):
     assert result.structured_content == {"count": 0, "pods": [], "truncated": False}
 
 
-# Every parameter of every tool, with values that differ from each other and from the defaults.
 CALLS = {
     "list_namespaces": {"limit": 7},
     "list_pods": {"namespace": "shop", "label_selector": "app=web", "limit": 7},
@@ -201,7 +200,6 @@ def test_no_control_sequence_reaches_the_output(name, api, server):
         },
     )
     for path, (status, body) in api.routes.items():
-        # An empty or different continue token would start another page.
         api.routes[path] = (status, poison(body))
     arguments = {"scope": "nodes"} if name == "get_resource_usage" else CALLS[name]
     result = call(server, name, arguments)
@@ -239,7 +237,6 @@ def test_bad_calls_are_errors_and_never_reach_the_api(name, arguments, api, serv
     try:
         assert call(server, name, arguments).is_error
     except Exception as exc:
-        # An unknown tool may surface as a protocol error instead of a tool error.
         assert name == "delete_pod", exc
     assert api.requests == []
 

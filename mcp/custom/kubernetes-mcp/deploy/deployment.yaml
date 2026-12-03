@@ -1,5 +1,4 @@
-# Idle pod that an MCP client enters with `kubectl exec -i`. The server speaks stdio only, so
-# there is no network listener to protect; access is controlled by RBAC on pods/exec here.
+# Idle pod entered with `kubectl exec -i`; RBAC on pods/exec controls access.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,7 +26,6 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kubernetes-mcp
-          # Replace with your registry and an immutable tag or digest.
           image: kubernetes-mcp:0.1.0
           command:
             - python

@@ -1,8 +1,4 @@
-"""Sanitize text from the inspected system before it reaches the model.
-
-Redaction is best effort: it catches common credential shapes, not every possible secret.
-Patterns avoid unbounded overlapping repeats because they run on untrusted input.
-"""
+"""Best-effort redaction of credential shapes, and removal of control characters."""
 
 from __future__ import annotations
 
@@ -91,6 +87,5 @@ def clean(value: object, max_length: int = 1024) -> str | None:
     """Sanitize a short untrusted field such as an event message."""
     if value is None:
         return None
-    # Bound the work, then redact before cutting so a secret is not split.
     text = redact(str(value)[: max_length * 8])
     return text if len(text) <= max_length else text[:max_length] + "...[truncated]"

@@ -27,11 +27,9 @@ import json
 import sys
 from datetime import date, datetime
 
-# Days after full rollout before a release flag is debt.
 RELEASE_GRACE_DAYS = 14
 EVALUATION_WINDOW_DAYS = 30
 
-# Flag types that are long-lived by design and exempt from staleness debt.
 EXEMPT_TYPES = {"ops", "permission"}
 
 
@@ -44,7 +42,6 @@ def parse_date(s):
 def is_unused(flag: dict, as_of: date) -> bool:
     if flag.get("evaluation_count_last_30d") != 0:
         return False
-    # A flag newer than the evaluation window may not have shipped yet.
     created = parse_date(flag.get("created_date"))
     return created is None or (as_of - created).days >= EVALUATION_WINDOW_DAYS
 

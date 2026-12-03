@@ -146,7 +146,6 @@ def create_server(settings: Settings, gateway: ReadOnlyGateway | None = None) ->
 
 
 def main() -> None:
-    # stdout carries the MCP protocol, so logs go to stderr.
     logging.basicConfig(level=logging.INFO, stream=sys.stderr)
     try:
         settings = Settings.from_env()

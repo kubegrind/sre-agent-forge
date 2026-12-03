@@ -59,9 +59,6 @@ def run(script, *arguments):
     return subprocess.run(command, capture_output=True, text=True, timeout=60, check=False)
 
 
-# --- error budget
-
-
 def test_error_budget():
     budget = slo["compute_budget"](99.9, 30, 1_000_000)
     assert budget["budget_minutes"] == pytest.approx(43.2)
@@ -99,9 +96,6 @@ def test_alert_window_must_be_positive(option, hours):
     assert result.stdout == ""
 
 
-# --- token cost
-
-
 def test_token_cost():
     with_cache, without = tokens["compute_cost"](5000, 800, 4000, 3.0, 15.0, 0.3)
     assert with_cache == pytest.approx(0.0162)
@@ -135,9 +129,6 @@ def test_token_report():
     assert result.returncode == 0
     assert "(40.0%)" in result.stdout
     assert "$162.00" in result.stdout and "$4,860.00" in result.stdout
-
-
-# --- risk score
 
 
 @pytest.mark.parametrize(
@@ -178,8 +169,6 @@ def test_risk_report_is_ordered_by_weight(tmp_path):
     assert run(RISK, path).returncode == 1
 
 
-# --- operator capability level
-
 LEVEL_3 = ("--backup-restore", "--failure-recovery", "--storage-lifecycle")
 LEVEL_4 = ("--metrics", "--alerts", "--log-processing")
 LEVEL_5 = ("--auto-scaling", "--auto-healing", "--auto-tuning")
@@ -194,7 +183,6 @@ LEVEL_5 = ("--auto-scaling", "--auto-healing", "--auto-tuning")
         (("--seamless-upgrades", *LEVEL_3[:2]), 2),
         (("--seamless-upgrades", *LEVEL_3, *LEVEL_4), 4),
         (("--seamless-upgrades", *LEVEL_3, *LEVEL_4, *LEVEL_5), 5),
-        # Levels are cumulative: a higher one does not count without those below it.
         ((*LEVEL_3, *LEVEL_4, *LEVEL_5), 1),
         (("--seamless-upgrades", *LEVEL_4), 2),
     ],

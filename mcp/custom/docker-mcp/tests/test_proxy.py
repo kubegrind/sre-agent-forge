@@ -13,7 +13,6 @@ COMPOSE = Path(__file__).resolve().parent.parent / "deploy/socket-proxy.compose.
 def proxy_rule() -> re.Pattern[str]:
     line = next(line for line in COMPOSE.read_text().splitlines() if '"-allowGET=' in line)
     pattern = line.split('"-allowGET=', 1)[1].rsplit('"', 1)[0].replace("\\\\", "\\")
-    # socket-proxy anchors the expression itself.
     return re.compile(f"^{pattern}$")
 
 

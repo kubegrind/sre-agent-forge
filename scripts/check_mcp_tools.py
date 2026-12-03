@@ -25,10 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE_POLICY = ROOT / "mcp/configs/linux-mcp-policy.example.yaml"
-# For one request, not for a session.
 TIMEOUT_SECONDS = 240
-# These servers publish no annotations. The API calls of the named tools were read in the pinned
-# version, and only read. A new version needs a new review.
+# No annotations upstream: reviewed as read-only in these versions only.
 REVIEWED_TOOLS = {
     "cloudwatch": (
         "awslabs.cloudwatch-mcp-server==0.3.2",
@@ -96,11 +94,7 @@ def free_port() -> int:
 
 
 def kill_tree(process: subprocess.Popen) -> None:
-    """Kill a process that was started with `start_new_session`, and its children.
-
-    Launchers such as npx start a child process. kill() would leave it running, and a reader of its
-    output would wait forever.
-    """
+    """Kill a process started with `start_new_session`, and its children, such as npx's."""
     if os.name == "nt":
         subprocess.run(  # noqa: S603
             ["taskkill", "/F", "/T", "/PID", str(process.pid)],  # noqa: S607
@@ -119,8 +113,6 @@ class Session:
     def __init__(self, server: dict, home: str, extra: dict[str, str] | None = None) -> None:
         if "command" not in server:
             raise SessionError("only local servers can be checked")
-        # linux-mcp refuses to start without the absolute path of a policy.
-        # The AWS servers refuse to start without a config file that holds one profile.
         aws = Path(home).resolve() / "aws-config"
         aws.write_text("[profile check]\nregion = eu-west-2\n", encoding="utf-8")
         variables = {
@@ -132,8 +124,7 @@ class Session:
         args = [expand(arg, variables) for arg in server.get("args", [])]
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith(CREDENTIAL_PREFIXES)}
         env |= {k: expand(v, variables) for k, v in server.get("env", {}).items()}
-        # "prod" and an empty profile keep the server away from any signed-in account. Other values
-        # let Azure MCP fall back to an interactive sign-in, silently on Windows.
+        # Other values let Azure MCP fall back to an interactive sign-in.
         env |= {
             "AZURE_CONFIG_DIR": home,
             "AZURE_TOKEN_CREDENTIALS": "prod",
@@ -170,7 +161,6 @@ class Session:
         kill_tree(self.process)
         self.process.wait()
         for pipe in (self.process.stdin, self.process.stdout):
-            # Unsent input of a dead server cannot be flushed.
             with contextlib.suppress(OSError):
                 pipe.close()
 

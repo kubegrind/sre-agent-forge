@@ -44,7 +44,6 @@ WRITE_TOOLS = ("job_templates_launch_create", "jobs_relaunch_create", "hosts_des
 
 
 def starts(server: dict, policy: str | None, home: str) -> bool:
-    # None is what a client that does not expand an unset variable passes on.
     policy = "${LINUX_MCP_POLICY_PATH}" if policy is None else policy
     command = shutil.which(server["command"])
     env = {**os.environ, **server["env"], "LINUX_MCP_POLICY_PATH": policy}
@@ -59,7 +58,7 @@ def starts(server: dict, policy: str | None, home: str) -> bool:
         timeout=check_mcp_tools.TIMEOUT_SECONDS,
         check=False,
     )
-    # A traceback could quote the start command, so match the message at the start of a line.
+    # A traceback can quote the command, so match at the start of a line.
     return not re.search(r"^linux-mcp: LINUX_MCP_POLICY_PATH must be", result.stderr, re.M)
 
 
@@ -67,7 +66,6 @@ def check_policy_path(server: dict) -> list[str]:
     """Without a policy the server allows every tool on every host, so it must not start."""
     problems = []
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
-        # A permissive policy in the working directory must not be picked up.
         planted = Path(home) / "mcp/configs"
         planted.mkdir(parents=True)
         for path in (planted / "linux-mcp-policy.example.yaml", Path(home) / "policy.yaml"):
@@ -91,7 +89,6 @@ def check_policy_path(server: dict) -> list[str]:
 def check_linux() -> list[str]:
     server = check_mcp_tools.find_server("linux-mcp")
     problems = check_policy_path(server)
-    # The shipped policy, not one that the local environment points at.
     server["env"]["LINUX_MCP_POLICY_PATH"] = str(check_mcp_tools.EXAMPLE_POLICY)
     with (
         tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home,
@@ -102,7 +99,7 @@ def check_linux() -> list[str]:
         for name, arguments in DENIED_CALLS:
             ok, text = session.call_tool(name, arguments)
             denied = not ok and any(reason in text for reason in DENIALS)
-            # On Windows the server rejects Linux log paths before it reads the policy.
+            # Windows rejects Linux log paths before the policy is read.
             windows = os.name == "nt" and name == "read_log_file"
             invalid = windows and "Path must be absolute" in text
             if not (denied or invalid):

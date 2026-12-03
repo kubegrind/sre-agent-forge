@@ -11,7 +11,6 @@ metadata:
 stringData:
   value: EXAMPLE-CANARY-VALUE-2
 ---
-# No node has a GPU, so the real scheduler rejects this pod.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -25,7 +24,6 @@ spec:
         limits:
           nvidia.com/gpu: 1
 ---
-# Crashes once. In a crash loop the kubelet soon deletes the previous container and its log.
 apiVersion: v1
 kind: Pod
 metadata:

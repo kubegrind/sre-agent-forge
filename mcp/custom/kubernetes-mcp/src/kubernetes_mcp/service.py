@@ -15,9 +15,8 @@ from kubernetes_mcp.redaction import redact
 Obj = dict[str, Any]
 
 LOG_DELETED = re.compile(r"unable to retrieve container logs for \S+")
-# Fetched before trimming, so the newest lines survive and redaction sees whole values.
 RAW_LOG_BYTES = 2 * 1024 * 1024
-# The API lists objects by name and not by age, so a list is read in full before it is cut.
+# Lists come back sorted by name, not age, so they are read in full before they are cut.
 PAGE_SIZE = 500
 MAX_PAGES = 10
 MAX_REVISIONS = 10
@@ -62,7 +61,6 @@ class KubernetesReader:
         """Every item of a list, within limits, and what to report about its completeness."""
         items: list[Obj] = []
         token: str | None = None
-        # Bounds the whole call: a page that has started may still use its own timeout.
         deadline = time.monotonic() + self._settings.request_timeout_seconds
         for number in range(MAX_PAGES):
             try:
@@ -74,7 +72,6 @@ class KubernetesReader:
             except KubernetesToolError as exc:
                 if number == 0:
                     raise
-                # Partial evidence beats none, but say what is missing.
                 return items, {"newest_may_be_missing": True, "fetch_error": str(exc)}
             items += _items(payload)
             token = _token(payload)
@@ -101,7 +98,6 @@ class KubernetesReader:
         limit = self._limit(limit)
         allowed = sorted(self._settings.allowed_namespaces)
         if allowed:
-            # Read only the permitted namespaces; no cluster-wide list is needed.
             items = [self._gateway.get_json(f"/api/v1/namespaces/{n}") for n in allowed[:limit]]
             truncated = len(allowed) > limit
         else:
@@ -166,12 +162,11 @@ class KubernetesReader:
             },
             RAW_LOG_BYTES,
         )
-        # The kubelet answers 200 with this text when the container and its log were deleted, which
-        # happens soon in a crash loop. It is not output of the application.
+        # The kubelet answers 200 with this text once a crashed container's log is deleted.
         unavailable = LOG_DELETED.fullmatch(raw.strip()) is not None
         if unavailable:
             raw = ""
-        # limitBytes stops the stream early, which drops the newest lines.
+        # limitBytes would drop the newest lines.
         newest_missing = raw_cut or len(raw.encode()) >= RAW_LOG_BYTES
         encoded = redact(raw).encode()
         cut = len(encoded) > self._settings.max_log_bytes
@@ -213,7 +208,6 @@ class KubernetesReader:
             result["events"] = events.pop("events")
             result |= {f"events_{key}": value for key, value in events.items()}
         except KubernetesToolError as exc:
-            # Partial evidence beats none, but say what is missing.
             result |= {"events": None, "events_error": str(exc)}
         return result
 

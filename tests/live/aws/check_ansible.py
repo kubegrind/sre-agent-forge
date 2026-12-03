@@ -1,9 +1,6 @@
-"""Run real ansible-core over SSH against throwaway hosts, and check the agent's signals.
+"""Run ansible-core over SSH against throwaway hosts and check the signals.
 
-  python tests/live/aws/check_ansible.py INVENTORY
-
-The inventory needs a group `admin` (an account with sudo) and a group `reader` (without sudo).
-Playbooks only touch /tmp/sre-ansible on the hosts.
+python tests/live/aws/check_ansible.py INVENTORY
 """
 
 from __future__ import annotations
@@ -30,7 +27,6 @@ def book(hosts: str, *tasks: str, become: bool = False) -> str:
 
 TOUCH = f"ansible.builtin.copy: {{content: x, dest: {FILE}, mode: '0644'}}"
 REMOVE = f"ansible.builtin.file: {{path: {FILE}, state: absent}}"
-# name, playbook, arguments, succeeds, finding in the output or None, text in the output
 CASES = [
     ("connect", book("admin:reader", "ansible.builtin.ping: {}"), [], True, None, "ok="),
     ("facts", book("admin:reader", "ansible.builtin.setup: {}"), [], True, None, "ok="),

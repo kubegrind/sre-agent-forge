@@ -44,11 +44,7 @@ def compute_budget(target_pct: float, window_days: float, requests_per_day: floa
 
 
 def burn_rate_for_consumption(window_hours: float, consume_fraction: float, slo_window_days: float):
-    """Burn-rate multiplier such that `consume_fraction` of the total SLO
-    budget would be consumed if the error rate held steady for `window_hours`.
-
-    burn_rate = consume_fraction * (slo_window_hours / window_hours)
-    """
+    """Burn rate that consumes `consume_fraction` of the budget in `window_hours`."""
     if window_hours <= 0:
         raise ValueError("alert windows must be positive")
     slo_window_hours = slo_window_days * 24

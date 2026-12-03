@@ -1,10 +1,6 @@
-"""Live test: linux-mcp against a real host, in throwaway containers, then real ansible-core.
+"""Live test: linux-mcp and ansible-core against a throwaway systemd host.
 
-  python tests/live/run_linux.py
-
-Needs Docker. It creates one network and two containers, uses a key made for this run, never reads
-your SSH configuration, and removes what it created. The host container is privileged, because it
-runs systemd, and is reachable only on its own network.
+python tests/live/run_linux.py
 """
 
 from __future__ import annotations
@@ -17,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 RUN = f"sre-live-{uuid.uuid4().hex[:8]}"
-# nokey is allowed by the policy but its host key is not known; other is not in the policy.
+# nokey: allowed, unknown host key. other: not in the policy.
 ALIASES = ("host.example.com", "nokey.example.com", "other.internal")
 
 
@@ -44,7 +40,6 @@ def main() -> int:
         docker("network", "create", RUN)
         aliases = [part for alias in ALIASES for part in ("--network-alias", alias)]
         options = ["--privileged", "--cgroupns=private", "--tmpfs", "/run", "--tmpfs", "/run/lock"]
-        # A real filesystem that the test fills completely.
         options += ["--tmpfs", "/full:size=1m"]
         docker("run", "-d", "--name", host, "--network", RUN, *aliases, *options, "sre-live-linux")
         mount = f"type=bind,source={ROOT},target=/repo,readonly"
@@ -90,7 +85,6 @@ def main() -> int:
         docker("network", "rm", RUN, check=False)
 
 
-# Files, accounts and unit states that a read-only tool must leave alone.
 FINGERPRINT = (
     "find /etc /home /usr /opt /root /full -xdev -type f -printf '%p %s %T@ %m %u\\n' "
     "| sort | sha256sum; systemctl list-unit-files --no-legend | sha256sum; "

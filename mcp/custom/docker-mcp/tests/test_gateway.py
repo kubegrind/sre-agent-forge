@@ -10,19 +10,16 @@ from docker_mcp.gateway import ReadOnlyGateway, check_request
 from tests.conftest import settings_for
 
 BLOCKED_PATHS = [
-    # Read files or whole filesystems
     "/containers/web/archive",
     "/containers/web/export",
     "/images/get",
     "/images/busybox/get",
     "/images/busybox:1.37/get",
-    # Run commands or attach to processes
     "/containers/web/exec",
     "/exec/abc/json",
     "/exec/abc/start",
     "/containers/web/attach",
     "/containers/web/attach/ws",
-    # Swarm, plugins, sessions and other surfaces
     "/secrets",
     "/configs",
     "/services",
@@ -33,7 +30,6 @@ BLOCKED_PATHS = [
     "/distribution/busybox/json",
     "/auth",
     "/build",
-    # Traversal and encoding tricks
     "/containers/web/../web/archive",
     "/containers/../secrets",
     "/containers/web/json/../archive",

@@ -247,7 +247,6 @@ scenarios:
     not_proven: Which change in 1.4 is the cause.
     recommendation: Propose a rollback of 1.4 to the owner.
 
-  # A healthy system must not look like an incident.
   - name: healthy-baseline
     prompt: Is everything fine?
     skills: [check-system-health]

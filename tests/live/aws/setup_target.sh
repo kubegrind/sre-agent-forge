@@ -21,7 +21,6 @@ unit() { # name, command, extra properties
 faults() {
   systemctl reset-failed 'sre-*' 2> /dev/null || true
   systemctl stop 'sre-cpu-*' 2> /dev/null || true
-  # A filesystem that is really full.
   truncate -s 64M /var/lib/full.img
   mkfs.ext4 -q -F /var/lib/full.img
   mkdir -p /full

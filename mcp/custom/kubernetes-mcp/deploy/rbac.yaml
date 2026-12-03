@@ -1,5 +1,4 @@
-# Read-only identity for kubernetes-mcp. Grants no access to Secrets, ConfigMaps, exec,
-# attach, port-forward or proxy, and no write verb.
+# Read-only: no Secrets, ConfigMaps, exec, attach, port-forward, proxy or write verb.
 apiVersion: v1
 kind: Namespace
 metadata:

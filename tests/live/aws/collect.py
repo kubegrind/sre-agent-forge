@@ -1,4 +1,4 @@
-"""Read everything the linux-sre agent can read on real hosts, through linux-mcp, into one file.
+"""Read everything linux-sre can read on real hosts through linux-mcp.
 
 python tests/live/aws/collect.py OUTPUT.json HOST [HOST ...]
 """
@@ -50,7 +50,6 @@ def main(argv: list[str]) -> int:
     try:
         read(hosts, results)
     finally:
-        # Keep what was read if a later call fails.
         Path(output).write_text(json.dumps(results, indent=1), encoding="utf-8")
     return 0
 

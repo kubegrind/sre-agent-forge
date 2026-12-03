@@ -27,8 +27,6 @@ COMPOSE = "skills/docker-compose-operations/SKILL.md"
 REGISTRY = "skills/docker-registry-operations/SKILL.md"
 SECURITY = "skills/docker-security/SKILL.md"
 results: list[tuple[bool, str]] = []
-# When the engine never flagged the OOM kill, the guide can only see a kill by signal. That is the
-# right answer for that evidence, and the run says so instead of claiming the memory diagnosis.
 OOM_FLAGGED = EVIDENCE["oom-attempts"] != "0"
 OOM_CAUSE = {"Container memory limit reached"} if OOM_FLAGGED else {"Killed by a signal"}
 OOM_EVENT = {"Container memory limit reached"} if OOM_FLAGGED else set()

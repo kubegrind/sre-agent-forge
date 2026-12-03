@@ -1,7 +1,4 @@
-"""Offline scenarios: the signals in a guide must classify each piece of evidence, and only that way.
-
-These tests check the guides, not a model's reasoning. They need no host, cluster or AAP.
-"""
+"""Signals in each guide must classify the scenario evidence, and only that way."""
 
 import re
 from pathlib import Path
@@ -64,7 +61,6 @@ REQUIRED = {
     },
     "docker-supply-chain": {"critical-cves", "unsigned-image", "content-trust"},
 }
-# Commands that change a host or a cluster. Guides may name some of them as forbidden in the notes.
 MUTATING = re.compile(
     r"systemctl (?:restart|stop|start|enable|disable|mask)|\bkill\b|\brm -|\bmkfs|\bsudo\b|"
     r"(?:apt|apt-get|dnf|yum) (?:install|remove|update|upgrade)|sysctl -w|\bmount -|\bfsck\b|"
